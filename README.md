@@ -16,6 +16,8 @@ Start with `CONTEXT.md` (goals, rules, decisions) and `docs/bigquery-kb.md` (how
    base64 -w0 service-account.json
    ```
    The account needs read-only roles only: BigQuery Data Viewer and BigQuery Job User on `valify-cloud`.
+
+   **No service account?** A personal Google login also works (see "Credentials: personal Google login" below).
 3. Install and start:
    ```bash
    npm install
@@ -43,6 +45,28 @@ npx vercel env add GOOGLE_SERVICE_ACCOUNT_KEY production
 ```bash
 npx vercel deploy --prod
 ```
+
+## Credentials: personal Google login
+
+Current setup, because a service account could not be created (2026-11-29). The page queries BigQuery as the person who logged in, with that person's access.
+
+1. Install the Google Cloud CLI: https://cloud.google.com/sdk/docs/install
+2. Log in with your Valify Google account (a browser window opens):
+   ```bash
+   gcloud auth application-default login
+   ```
+3. Encode the credential file it created (Mac shown; on Linux use `base64 -w0`):
+   ```bash
+   base64 -i ~/.config/gcloud/application_default_credentials.json | pbcopy
+   ```
+   On Windows the file is `%APPDATA%\gcloud\application_default_credentials.json`.
+4. In Vercel, set `GOOGLE_SERVICE_ACCOUNT_KEY` to that value (Sensitive, Production and Preview), then redeploy.
+
+Know the trade-offs:
+- Everyone who opens the page queries as you, and query costs show under your name.
+- It stops working if your access changes, you leave, you revoke the login, or your company forces Google re-authentication. The Vercel logs then say "Google login expired". Repeat steps 2 to 4.
+- Running `gcloud auth application-default revoke` on your computer also breaks the page.
+- Switch to a service account when an IAM admin can create one; no code change is needed.
 
 ## Where things live
 

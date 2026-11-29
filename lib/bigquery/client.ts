@@ -5,9 +5,14 @@ import { BigQuery, type Query } from "@google-cloud/bigquery";
  * The single read-only BigQuery client for Product Pulse.
  *
  * - Runs on the server only ("server-only" import makes a client bundle fail to build).
- * - Credentials come from GOOGLE_SERVICE_ACCOUNT_KEY (raw JSON or base64 JSON). Never commit the key.
- * - Only SELECT / WITH statements are accepted. The service account should also be granted
- *   read-only roles (BigQuery Data Viewer + BigQuery Job User), so this guard is a second line.
+ * - Credentials come from GOOGLE_SERVICE_ACCOUNT_KEY (raw JSON or base64 JSON). Never commit them.
+ *   Two kinds of JSON work:
+ *     1. A service account key ("type": "service_account"). Preferred, needs an IAM admin to create.
+ *     2. A personal Google login ("type": "authorized_user"), from
+ *        `gcloud auth application-default login`. Queries then run as that person, with their access.
+ *        Current setup (2026-11-29): the project owner cannot create a service account.
+ * - Only SELECT / WITH statements are accepted. The identity should also have read-only roles only,
+ *   so this guard is a second line.
  * - Every query is parameterized and capped by maximumBytesBilled.
  */
 
@@ -23,7 +28,7 @@ function readCredentials(): Record<string, unknown> {
   const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
   if (!raw) {
     throw new Error(
-      "GOOGLE_SERVICE_ACCOUNT_KEY is not set. Add the service account JSON (raw or base64) to .env.local or the Vercel project settings.",
+      "GOOGLE_SERVICE_ACCOUNT_KEY is not set. Add the credential JSON (service account or authorized_user, raw or base64) to .env.local or the Vercel project settings.",
     );
   }
   const text = raw.trim().startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8");
