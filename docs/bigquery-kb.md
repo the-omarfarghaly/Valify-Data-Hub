@@ -625,6 +625,21 @@ A code appears with `status = true` almost never (8 rows in the period: 7 with 4
 - `usage_date` is a **Cairo** date. With raw rows bucketed by `DATE(ts, 'Africa/Cairo')`, 10 of 17 services match exactly for 2026-11-22 to 2026-11-28. The other 7 (ocr, liveness_detection, facial_recognition, ntra_validation, otp, cso_validation, email_otp) are lower in `daily_transactions` by 11 to 115 calls per week. Cause unconfirmed (possibly the client exclusions). See Open Question #24.
 - `daily_transactions` has no error codes, versions or client detail beyond organization, so it cannot answer "whose fault".
 
+### `time` has a third format **[Corrected 2026-11-29]**
+
+- Some `public_transaction.time` values are whole seconds with a full offset: `2026-11-19 20:19:35+00:00` (transaction 29665003). The "safe" pattern in Section 1, `SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%E*S', SUBSTR(time,1,26), 'UTC')`, returns NULL for it and silently drops the row.
+- Pattern that parses all formats seen (drops sub-second precision, fine for daily buckets): `SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(time, 1, 19), 'UTC')`.
+- Frequency: 1 such row in production 2026-11-14 to 2026-11-29. Rare, but it breaks exact reconciliation.
+
+### Error codes vs the Azure DevOps wiki (2026-11-29)
+
+- Generic core codes from the wiki are in `docs/azure-wiki-error-codes.md`. 5015 (`contact_server_admin`, "requires the tech team's input") is the only one present in `public_transaction`: 19,528 production rows, 2026-08-31 to 2026-11-28.
+- 5000, 5002, 5003, 5010 and the uncoded 403 / 400 errors have 0 rows in both environments over the same 90 days. Likely rejected before a transaction row is written (unconfirmed).
+
+### Service Performance query (approved shape pending)
+
+The SQL used by the app is `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts`. Production, 2026-11-22 to 2026-11-28 (Cairo days): 17 services. Stage: 19 services, including stage-only `tun_nid_ocr`, `lby_passport_ocr`, `dza_nid_ocr`, `commercial_register_advanced`, `tax_card`.
+
 ### Open questions added
 
 | # | Question | Source |

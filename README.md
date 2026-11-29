@@ -1,0 +1,68 @@
+# Valify Product Pulse
+
+Internal product analytics dashboard for Product and Tech teams. Built with Next.js (App Router, TypeScript), reading Valify's BigQuery on the server.
+
+Start with `CONTEXT.md` (goals, rules, decisions) and `docs/bigquery-kb.md` (how the data works).
+
+## Run locally
+
+1. Install Node 20 or later.
+2. Copy the env template and add the service account key:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Set `GOOGLE_SERVICE_ACCOUNT_KEY` to the service account JSON, either on one line or base64 encoded:
+   ```bash
+   base64 -w0 service-account.json
+   ```
+   The account needs read-only roles only: BigQuery Data Viewer and BigQuery Job User on `valify-cloud`.
+3. Install and start:
+   ```bash
+   npm install
+   ```
+   ```bash
+   npm run dev
+   ```
+4. Open http://localhost:3000. It redirects to `/service-performance`.
+
+Never commit `.env.local` or any key file. `.gitignore` already excludes them.
+
+## Deploy (Vercel)
+
+1. In Vercel, import the GitHub repository `the-omarfarghaly/Valify-Data-Hub`. The framework preset is Next.js and the defaults work.
+2. In Project > Settings > Environment Variables, add `GOOGLE_SERVICE_ACCOUNT_KEY` (and any optional `BQ_*` overrides from `.env.example`) for Production and Preview.
+3. Every push to the production branch deploys automatically.
+
+CLI alternative:
+```bash
+npx vercel link
+```
+```bash
+npx vercel env add GOOGLE_SERVICE_ACCOUNT_KEY production
+```
+```bash
+npx vercel deploy --prod
+```
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Pages | `app/<page-name>/page.tsx`. Service Performance is `app/service-performance` |
+| BigQuery client (read-only, server only, cost cap) | `lib/bigquery/client.ts` |
+| Caching (12 hour refresh, on-demand refresh) | `lib/bigquery/cache.ts` |
+| Queries and typed data functions | `lib/data/<page-name>.ts`. Service Performance SQL is `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts` |
+| Status thresholds (green, red) | `config/thresholds.ts` |
+| Design tokens | `styles/tokens.css` |
+| Data knowledge | `docs/bigquery-kb.md`, `docs/azure-wiki-error-codes.md` |
+
+## Adding a page or data source
+
+1. Add `lib/data/<page>.ts` with one typed function. Write SQL with `@named` parameters, run it through `runQuery`, and wrap it with `cached(...)`.
+2. Add `app/<page>/page.tsx` as a server component that calls that function.
+3. Confirm every table, field and value in BigQuery first, and record what you learn in `docs/bigquery-kb.md`.
+
+## Data freshness and cost
+
+- Results are cached for 12 hours. `refreshAll()` in `lib/bigquery/cache.ts` clears the cache for an on-demand refresh.
+- The source tables are not partitioned, so a query's cost depends on the columns it reads, not the date range. The Service Performance query scans about 1.8 GB. Each query is capped at 5 GiB (`BQ_MAX_BYTES_BILLED`).
