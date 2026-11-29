@@ -388,6 +388,35 @@
 .right {
   text-align: right;
 }
+/* Sortable column headings: the whole heading is the button. */
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.sortBtn:hover {
+  color: var(--pp-text);
+  background: var(--pp-seg-bg);
+}
+.sortActive {
+  color: var(--pp-text);
+}
+.sortIcon {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
 .td {
   white-space: nowrap;
   padding: 14px 16px;

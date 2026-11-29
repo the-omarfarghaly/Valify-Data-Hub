@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { thresholds } from "@/config/thresholds";
 import { DATA_START, type Environment } from "@/lib/data/service-performance-types";
 import { formatDay } from "@/lib/dates";
 import type { Status, ViewModel, ViewRow } from "@/lib/service-performance/view-model";
+import {
+  describeSort,
+  FIRST_DIR,
+  SORT_LABEL,
+  sortRows,
+  sortToParams,
+  type Sort,
+  type SortKey,
+} from "@/lib/service-performance/sort";
 import { AlertIcon, ClockIcon, InfoIcon, StatusIcon } from "@/components/pulse/icons";
 import s from "@/components/pulse/pulse.module.css";
 
@@ -65,8 +74,49 @@ const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
 const fmtPct = (n: number) => `${n.toFixed(2)}%`;
 const signed = (n: number, digits = 2) => `${n > 0 ? "+" : n < 0 ? "-" : ""}${Math.abs(n).toFixed(digits)}`;
 
-export function ResultsView({ vm, env, prevEnd }: { vm: ViewModel; env: Environment; prevEnd: string }) {
+interface ResultsViewProps {
+  vm: ViewModel;
+  env: Environment;
+  prevEnd: string;
+  initialSort: Sort;
+}
+
+export function ResultsView({ vm, env, prevEnd, initialSort }: ResultsViewProps) {
   const beforeData = prevEnd < DATA_START[env];
+  const [sort, setSort] = useState<Sort>(initialSort);
+  const rows = useMemo(() => sortRows(vm.rows, sort), [vm.rows, sort]);
+
+  const onSort = (key: SortKey) => {
+    const next: Sort =
+      sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: FIRST_DIR[key] };
+    setSort(next);
+    // Keep the sort in the URL without a server round trip, so the sorted view can be shared.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("sort");
+    url.searchParams.delete("dir");
+    for (const [k, v] of Object.entries(sortToParams(next))) url.searchParams.set(k, v);
+    window.history.replaceState(window.history.state, "", url);
+  };
+
+  const th = (key: SortKey, align: "left" | "right", edge = false) => {
+    const active = sort.key === key;
+    return (
+      <th
+        scope="col"
+        aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+        className={`${s.th} ${edge ? s.thEdge : ""} ${align === "right" ? s.right : ""}`}
+      >
+        <button
+          type="button"
+          className={`pp-btn ${s.sortBtn} ${active ? s.sortActive : ""}`}
+          onClick={() => onSort(key)}
+        >
+          {SORT_LABEL[key]}
+          <SortIcon state={active ? sort.dir : null} />
+        </button>
+      </th>
+    );
+  };
   const p = useCountUp();
   const reduced = useReducedMotion();
   const isReload = useIsReload();
@@ -109,24 +159,28 @@ export function ResultsView({ vm, env, prevEnd }: { vm: ViewModel; env: Environm
         ))}
       </section>
 
+      <p className="pp-sr-only" aria-live="polite">
+        Sorted by {describeSort(sort)}
+      </p>
+
       <section aria-label="Services" className={s.tableCard}>
         <div className={`pp-focus ${s.scroll}`} tabIndex={0} role="region" aria-label="Services table, scrolls sideways">
           <table className={s.table}>
-            <caption className="pp-sr-only">Services, worst first</caption>
+            <caption className="pp-sr-only">Services, sorted by {describeSort(sort)}</caption>
             <thead>
               <tr>
-                <th scope="col" className={`${s.th} ${s.thEdge}`}>Service</th>
-                <th scope="col" className={`${s.th} ${s.right}`}>Calls</th>
-                <th scope="col" className={`${s.th} ${s.right}`}>Success rate</th>
-                <th scope="col" className={`${s.th} ${s.right}`}>Change</th>
+                {th("service", "left", true)}
+                {th("calls", "right")}
+                {th("rate", "right")}
+                {th("rateChange", "right")}
                 <th scope="col" className={s.th} title="Will show if failures come from our system or from what users sent. Not ready yet.">
                   Cause
                 </th>
-                <th scope="col" className={`${s.th} ${s.thEdge}`}>Status</th>
+                {th("status", "left", true)}
               </tr>
             </thead>
             <tbody>
-              {vm.rows.map((r, i) => (
+              {rows.map((r, i) => (
                 <Row key={r.service} r={r} i={i} p={p} pop={isReload && !reduced} />
               ))}
             </tbody>
@@ -135,13 +189,13 @@ export function ResultsView({ vm, env, prevEnd }: { vm: ViewModel; env: Environm
       </section>
 
       <p className={s.footnote}>
-        <strong>Success rate</strong> is the share of calls that succeeded. <strong>Change</strong> compares it with the
-        period just before, of the same length. <strong>Worse</strong> means down {thresholds.successRatePts.red} points
+        <strong>Success rate</strong> is the share of calls that succeeded. <strong>Success rate change</strong> is the
+        difference, in percentage points, from the previous period of the same length. <strong>Worse</strong> means down {thresholds.successRatePts.red} points
         or more. <strong>Better</strong> means up {thresholds.successRatePts.green} points or more. <strong>Stable</strong>{" "}
         means anything in between. <strong>Can&rsquo;t compare</strong> means there was no earlier data, or fewer than{" "}
-        {thresholds.minCallsToCompare} calls in one of the two periods. Under <strong>Calls</strong>, a drop of{" "}
+        {thresholds.minCallsToCompare} calls in one of the two periods. Under <strong>Calls</strong>, the change in calls from the previous period is shown, and a drop of{" "}
         {thresholds.volumeChangePct.drop}% or more, or a rise of {thresholds.volumeChangePct.rise}% or more, is flagged.
-        Services with no calls in this period are not shown.
+        Services with no calls in this period are not shown. Select a column heading to sort.
       </p>
     </div>
   );
@@ -168,9 +222,9 @@ function Row({ r, i, p, pop }: { r: ViewRow; i: number; p: number; pop: boolean 
       <td className={`${s.td} ${s.right}`}>
         <div className={s.cellStack}>
           <span className={`${s.bold} ${changeClass}`}>
-            {hasD ? `${arrow}${signed(r.deltaPts!)} points` : "No change to show"}
+            {hasD ? `${arrow}${signed(r.deltaPts!)} points` : "Not comparable"}
           </span>
-          <span className={s.sub}>{r.prevRate !== null ? `Before: ${fmtPct(r.prevRate)}` : "No earlier data"}</span>
+          <span className={s.sub}>{r.prevRate !== null ? `Previous: ${fmtPct(r.prevRate)}` : "No earlier data"}</span>
         </div>
       </td>
       <td className={s.td}>
@@ -209,5 +263,15 @@ function VolumeChange({ r }: { r: ViewRow }) {
       </span>
     );
   }
-  return <span className={s.sub}>{pct} vs before</span>;
+  return <span className={s.sub}>{pct} vs previous</span>;
+}
+
+/** Neutral (both arrows), ascending or descending. Decorative: aria-sort carries the state. */
+function SortIcon({ state }: { state: "asc" | "desc" | null }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className={s.sortIcon} fill="currentColor">
+      <path d="M6 1.5 9 5H3z" opacity={state === "desc" ? 0.25 : state === "asc" ? 1 : 0.45} />
+      <path d="M6 10.5 3 7h6z" opacity={state === "asc" ? 0.25 : state === "desc" ? 1 : 0.45} />
+    </svg>
+  );
 }

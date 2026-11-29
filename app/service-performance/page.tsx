@@ -6,6 +6,7 @@ import { Filters } from "@/components/service-performance/Filters";
 import { LoadingState } from "@/components/service-performance/States";
 import { todayCairo } from "@/lib/dates";
 import { parseFilters } from "@/lib/service-performance/filters";
+import { parseSort } from "@/lib/service-performance/sort";
 import s from "@/components/pulse/pulse.module.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,9 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ServicePerformancePage({ searchParams }: { searchParams: SearchParams }) {
   const today = todayCairo();
-  const { env, period, range } = parseFilters(await searchParams, today);
+  const params = await searchParams;
+  const { env, period, range } = parseFilters(params, today);
+  const sort = parseSort(params);
   const key = `${env}:${range.start}:${range.end}`;
 
   return (
@@ -38,7 +41,7 @@ export default async function ServicePerformancePage({ searchParams }: { searchP
       <main className={s.main}>
         {/* A new key per filter set shows the loading state on every filter change. */}
         <Suspense key={key} fallback={<LoadingState />}>
-          <Results env={env} period={period} range={range} />
+          <Results env={env} period={period} range={range} sort={sort} />
         </Suspense>
       </main>
     </div>

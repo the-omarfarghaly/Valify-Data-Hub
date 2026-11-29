@@ -3,6 +3,7 @@ import type { DateRange, Environment } from "@/lib/data/service-performance-type
 import { formatCairoDateTime } from "@/lib/dates";
 import type { PeriodId } from "@/lib/service-performance/filters";
 import { buildViewModel } from "@/lib/service-performance/view-model";
+import type { Sort } from "@/lib/service-performance/sort";
 import { ErrorState } from "./ErrorState";
 import { RefreshButton } from "./RefreshButton";
 import { ResultsView } from "./ResultsView";
@@ -13,10 +14,11 @@ interface Props {
   env: Environment;
   period: PeriodId;
   range: DateRange;
+  sort: Sort;
 }
 
 /** Results area: table, summary, and the empty, error and not-enough-data states. */
-export async function Results({ env, period, range }: Props) {
+export async function Results({ env, period, range, sort }: Props) {
   let data;
   try {
     data = await getServicePerformance(env, range);
@@ -31,11 +33,11 @@ export async function Results({ env, period, range }: Props) {
   }
   const vm = buildViewModel(data.rows);
   if (vm.total === 0) return <EmptyState env={env} period={period} />;
-  return <ResultsView vm={vm} env={env} prevEnd={data.previous.end} />;
+  return <ResultsView vm={vm} env={env} prevEnd={data.previous.end} initialSort={sort} />;
 }
 
 /** "Updated ... (Cairo time)" line in the header. Shares the same request-deduped query as Results. */
-export async function UpdatedLine({ env, range }: Omit<Props, "period">) {
+export async function UpdatedLine({ env, range }: Pick<Props, "env" | "range">) {
   let queriedAt: string | null = null;
   try {
     queriedAt = (await getServicePerformance(env, range)).queriedAt;

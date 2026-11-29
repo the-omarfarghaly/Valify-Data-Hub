@@ -29,3 +29,5 @@ Built page: `app/service-performance/page.tsx`.
 | 10 | Status pop alternates between two keyframes (`pp-pop-a` / `pp-pop-b`) to replay in place | One keyframe | The table remounts on every filter change, so the animation always replays |
 | 11 | Service name cell is a `td` | Row header (`th scope="row"`) | Screen readers announce the service with each cell |
 | 12 | `Tablet.dc.html` artboard | Same component, responsive CSS from `pulse.css` (art and "soon" nav hidden under 860 px) | No separate tablet layout in the design; checked at 834 px and 390 px with no sideways page scroll |
+| 13 | Fixed order (worst first) | Every column except Cause sorts both ways. First click surfaces problems first (lowest rate, biggest drop, most calls); rows with nothing to compare stay at the bottom. Sort is kept in the URL (`?sort=&dir=`) | Requested 2026-11-29. Headings are buttons with `aria-sort`, and the new order is announced to screen readers |
+| 14 | "Change" column, "Before: x%" | "Success rate change", "Previous: x%"; calls line reads "vs previous" | "Change" did not say change of what, and "before" did not say before what. Requested 2026-11-29 |

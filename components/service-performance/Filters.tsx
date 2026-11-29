@@ -31,7 +31,15 @@ export function Filters({ env, period, range, today }: Props) {
   const ids = useId();
 
   const go = (next: { env: Environment; period: PeriodId; range?: DateRange }) => {
-    startTransition(() => router.push(`${pathname}${filtersToQuery(next)}`, { scroll: false }));
+    // Keep the table sort (set client-side in the URL) when filters change.
+    const q = new URLSearchParams(filtersToQuery(next).replace(/^\?/, ""));
+    const current = new URLSearchParams(window.location.search);
+    for (const k of ["sort", "dir"]) {
+      const v = current.get(k);
+      if (v) q.set(k, v);
+    }
+    const qs = q.toString();
+    startTransition(() => router.push(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false }));
   };
 
   const prev = previousRange(range);
