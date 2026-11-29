@@ -6,15 +6,11 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  line-height: 1.5;
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  font-family: var(--font-display);
 }
 
-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+a {
+  color: inherit;
 }

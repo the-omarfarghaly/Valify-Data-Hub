@@ -1,0 +1,29 @@
+/* Product Pulse shared page styles: motion, skeletons, responsive helpers */
+@keyframes pp-in-a { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes pp-in-b { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes pp-pop-a { from { opacity: 0.35; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes pp-pop-b { from { opacity: 0.35; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes pp-shimmer { from { background-position: -480px 0; } to { background-position: 480px 0; } }
+
+.pp-skel {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(156,163,175,0.16) 0, rgba(156,163,175,0.32) 40%, rgba(156,163,175,0.16) 80%);
+  background-size: 960px 100%;
+  animation: pp-shimmer 1.2s ease-out infinite;
+}
+
+.pp-row td { transition: background-color 150ms ease-out; }
+.pp-row:hover td { background-color: rgba(93,188,195,0.07); }
+
+.pp-btn { transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+.pp-btn:focus-visible { outline: 2px solid #4A90B8; outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .pp-art { display: none; }
+  .pp-nav-soon { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

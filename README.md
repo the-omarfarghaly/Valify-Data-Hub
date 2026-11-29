@@ -52,8 +52,12 @@ npx vercel deploy --prod
 | BigQuery client (read-only, server only, cost cap) | `lib/bigquery/client.ts` |
 | Caching (12 hour refresh, on-demand refresh) | `lib/bigquery/cache.ts` |
 | Queries and typed data functions | `lib/data/<page-name>.ts`. Service Performance SQL is `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts` |
-| Status thresholds (green, red) | `config/thresholds.ts` |
-| Design tokens | `styles/tokens.css` |
+| Status thresholds (Worse, Better, volume flags, minimum calls) | `config/thresholds.ts` |
+| Design tokens and theme (light, dark) | `styles/tokens.css`, motion in `styles/pulse.css` |
+| Design handoff and known differences | `design/service-performance/`, `docs/design-gaps.md` |
+| Status logic (pure, no I/O) | `lib/service-performance/view-model.ts` |
+| URL filters (`?env=&period=&from=&to=`) | `lib/service-performance/filters.ts` |
+| Page components | `components/pulse/` (shared frame), `components/service-performance/` |
 | Data knowledge | `docs/bigquery-kb.md`, `docs/azure-wiki-error-codes.md` |
 
 ## Adding a page or data source
@@ -61,6 +65,10 @@ npx vercel deploy --prod
 1. Add `lib/data/<page>.ts` with one typed function. Write SQL with `@named` parameters, run it through `runQuery`, and wrap it with `cached(...)`.
 2. Add `app/<page>/page.tsx` as a server component that calls that function.
 3. Confirm every table, field and value in BigQuery first, and record what you learn in `docs/bigquery-kb.md`.
+
+## Sharing a view
+
+The filters live in the URL, for example `/service-performance?env=stage&period=7` or `/service-performance?period=custom&from=2026-11-01&to=2026-11-28`. Copy the address bar to share.
 
 ## Data freshness and cost
 

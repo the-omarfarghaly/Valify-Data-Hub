@@ -1,0 +1,75 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1600,
+      "title": "Production, light (default view)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "StageDark.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1960,
+      "title": "Stage, dark mode",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Loading.dc.html",
+      "x": 0,
+      "y": 2080,
+      "w": 1024,
+      "h": 980,
+      "title": "State: Loading (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "Empty.dc.html",
+      "x": 1104,
+      "y": 2080,
+      "w": 1024,
+      "h": 900,
+      "title": "State: Empty (laptop)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Error.dc.html",
+      "x": 2208,
+      "y": 2080,
+      "w": 1024,
+      "h": 820,
+      "title": "State: Error (laptop)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "NoCompare.dc.html",
+      "x": 3312,
+      "y": 2080,
+      "w": 1024,
+      "h": 1000,
+      "title": "State: Not enough data to compare (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "Tablet.dc.html",
+      "x": 0,
+      "y": 3200,
+      "w": 834,
+      "h": 1760,
+      "title": "Tablet, production",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

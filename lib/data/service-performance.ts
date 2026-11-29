@@ -1,5 +1,17 @@
 import "server-only";
+import { cache } from "react";
 import { cached, runQuery, TABLES } from "@/lib/bigquery";
+import { previousRange } from "@/lib/dates";
+import {
+  ENVIRONMENTS,
+  TIMEZONE,
+  type DateRange,
+  type Environment,
+  type PeriodStats,
+  type ServicePerformanceResult,
+} from "./service-performance-types";
+
+export * from "./service-performance-types";
 
 /**
  * Service Performance data.
@@ -16,41 +28,6 @@ import { cached, runQuery, TABLES } from "@/lib/bigquery";
  * Caveat: for liveness_detection and document_verification, status = true is API success,
  * not a pass/approve verdict (see docs/bigquery-kb.md, Table 3 gotchas).
  */
-
-export const ENVIRONMENTS = ["production", "stage"] as const;
-export type Environment = (typeof ENVIRONMENTS)[number];
-
-export const TIMEZONE = "Africa/Cairo";
-
-export interface DateRange {
-  /** Inclusive, YYYY-MM-DD, Cairo date */
-  start: string;
-  /** Inclusive, YYYY-MM-DD, Cairo date */
-  end: string;
-}
-
-export interface PeriodStats {
-  calls: number;
-  successful: number;
-  /** successful / calls, 0 to 1. null when there were no calls. */
-  successRate: number | null;
-}
-
-export interface ServicePerformanceRow {
-  service: string;
-  current: PeriodStats;
-  previous: PeriodStats;
-}
-
-export interface ServicePerformanceResult {
-  environment: Environment;
-  timezone: typeof TIMEZONE;
-  current: DateRange;
-  previous: DateRange;
-  rows: ServicePerformanceRow[];
-  /** ISO timestamp of when BigQuery was queried (cache time, not data time) */
-  queriedAt: string;
-}
 
 export const SERVICE_PERFORMANCE_SQL = `
 WITH bounds AS (
@@ -108,16 +85,6 @@ function stats(calls: number, successful: number): PeriodStats {
   return { calls, successful, successRate: calls > 0 ? successful / calls : null };
 }
 
-/** Same arithmetic as the SQL, so the previous range is known even when no rows come back. */
-export function previousRange(range: DateRange): DateRange {
-  const day = 86_400_000;
-  const start = Date.parse(`${range.start}T00:00:00Z`);
-  const end = Date.parse(`${range.end}T00:00:00Z`);
-  const days = Math.round((end - start) / day) + 1;
-  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-  return { start: iso(start - days * day), end: iso(start - day) };
-}
-
 async function queryServicePerformance(
   environment: Environment,
   range: DateRange,
@@ -143,10 +110,20 @@ async function queryServicePerformance(
   };
 }
 
+const cachedQuery = cached("service-performance:v1", queryServicePerformance, ["service-performance"]);
+
+// Dedupe within one request (several components may ask for the same data). Keyed by primitives.
+const perRequest = cache((environment: Environment, start: string, end: string) =>
+  cachedQuery(environment, { start, end }),
+);
+
 /**
  * Per service, for one environment and date range: volume and success rate for the
  * selected range and the previous equal-length range. Cached for 12 hours.
  */
-export const getServicePerformance = cached("service-performance:v1", queryServicePerformance, [
-  "service-performance",
-]);
+export function getServicePerformance(
+  environment: Environment,
+  range: DateRange,
+): Promise<ServicePerformanceResult> {
+  return perRequest(environment, range.start, range.end);
+}

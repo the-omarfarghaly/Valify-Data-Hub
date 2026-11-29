@@ -1,59 +1,148 @@
 /*
  * Product Pulse design tokens.
  *
- * PLACEHOLDERS: the official Valify design tokens have not been provided yet.
- * These neutral values exist so components can reference tokens from day one.
- * Replace the values (not the names) when the Valify tokens arrive.
+ * Part 1: Valify brand tokens, copied from the Claude Design handoff
+ *         (design/service-performance/ds/valify/styles/tokens.css, Corporate Identity v1.0).
+ *         The Montserrat font faces are loaded with next/font in app/layout.tsx.
+ * Part 2: Product Pulse theme tokens (light and dark), copied from the design's theme
+ *         values in design/service-performance/Main.dc.html.
  *
  * Status rule: color is never the only signal. Every status pairs its color with an icon and text.
  */
 
 :root {
-  /* Surfaces and text */
-  --color-bg: #ffffff;
-  --color-surface: #f6f7f9;
-  --color-border: #dde1e6;
-  --color-text: #161b22;
-  --color-text-muted: #57606a;
-  --color-accent: #1f5fbf;
+  /* Brand palette */
+  --teal: #5DBCC3;
+  --teal-600: #4AA8AF;
+  --teal-50: #EAF7F8;
+  --navy: #2C3E50;
+  --navy-700: #1F2E3D;
+  --navy-50: #EEF2F6;
+  --brand-blue: #4A90B8;
+  --purple: #6B5B95;
+  --supporting-blue: #3498DB;
 
-  /* Status (always used with an icon and a label) */
-  --color-status-healthy: #1a7f37;
-  --color-status-watch: #9a6700;
-  --color-status-degrading: #cf222e;
-  --color-status-unset: #57606a;
+  /* Neutrals */
+  --white: #FFFFFF;
+  --surface: #F7F9FB;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-600: #4B5563;
+  --gray-700: #374151;
+  --gray-900: #111827;
+
+  /* Functional */
+  --success: #10B981;
+  --success-50: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-50: #FFFBEB;
+  --danger: #EF4444;
+  --danger-50: #FEF2F2;
+  --info: #3498DB;
+  --info-50: #EFF6FC;
 
   /* Type */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
+  --font-display: var(--font-montserrat), "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Space and shape */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Shadow */
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, .04), 0 4px 12px rgba(17, 24, 39, .04);
+  --shadow-pop: 0 8px 24px rgba(17, 24, 39, .08);
+  --shadow-seg-on: 0 1px 2px rgba(17, 24, 39, 0.12);
+
+  /* Focus ring */
+  --focus: #4A90B8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0d1117;
-    --color-surface: #161b22;
-    --color-border: #30363d;
-    --color-text: #e6edf3;
-    --color-text-muted: #8d96a0;
-    --color-accent: #4c8fe6;
-    --color-status-healthy: #3fb950;
-    --color-status-watch: #d29922;
-    --color-status-degrading: #f85149;
-    --color-status-unset: #8d96a0;
-  }
+/* Light theme (default) */
+:root {
+  color-scheme: light;
+  --pp-bg: #F7F9FB;
+  --pp-header: #FFFFFF;
+  --pp-card: #FFFFFF;
+  --pp-thead: #F9FAFB;
+  --pp-border: #E5E7EB;
+  --pp-border-strong: #D1D5DB;
+  --pp-text: #111827;
+  --pp-muted: #4B5563;
+  --pp-seg-bg: #F3F4F6;
+  --pp-seg-on: #FFFFFF;
+  --pp-seg-on-text: #2C3E50;
+  --pp-seg-off: #4B5563;
+  --pp-nav-active-bg: #EAF7F8;
+  --pp-nav-active-text: #1F2E3D;
+  --pp-info-bg: #EFF6FC;
+  --pp-info-bd: #BFDBF2;
+  --pp-info-fg: #1D5F8C;
+  --pp-err-bg: #FEF2F2;
+  --pp-err-bd: #FECACA;
+  --pp-err-fg: #B91C1C;
+  --pp-row-hover: rgba(93, 188, 195, 0.07);
+
+  /* Status: Worse, Stable, Better, Can't compare */
+  --st-red-fg: #B91C1C;
+  --st-red-bg: #FEF2F2;
+  --st-red-bd: #FECACA;
+  --st-steady-fg: #374151;
+  --st-steady-bg: #F3F4F6;
+  --st-steady-bd: #E5E7EB;
+  --st-green-fg: #047857;
+  --st-green-bg: #ECFDF5;
+  --st-green-bd: #A7F3D0;
+  --st-none-fg: #4B5563;
+  --st-none-bg: #FFFFFF;
+  --st-none-bd: #9CA3AF;
+
+  /* Volume flag (not in the design; see docs/design-gaps.md). AA on white: 5.0:1 */
+  --st-warn-fg: #B45309;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pp-bg: #131C26;
+  --pp-header: #17222E;
+  --pp-card: #1C2836;
+  --pp-thead: #1F2D3C;
+  --pp-border: #2A3A4C;
+  --pp-border-strong: #3B4D61;
+  --pp-text: #F3F4F6;
+  --pp-muted: #A5AEBB;
+  --pp-seg-bg: #17222E;
+  --pp-seg-on: #2C3E50;
+  --pp-seg-on-text: #FFFFFF;
+  --pp-seg-off: #A5AEBB;
+  --pp-nav-active-bg: rgba(93, 188, 195, 0.16);
+  --pp-nav-active-text: #8FD6DB;
+  --pp-info-bg: rgba(52, 152, 219, 0.12);
+  --pp-info-bd: rgba(52, 152, 219, 0.45);
+  --pp-info-fg: #93C5FD;
+  --pp-err-bg: rgba(239, 68, 68, 0.14);
+  --pp-err-bd: rgba(239, 68, 68, 0.45);
+  --pp-err-fg: #FCA5A5;
+
+  --st-red-fg: #FCA5A5;
+  --st-red-bg: rgba(239, 68, 68, 0.14);
+  --st-red-bd: rgba(239, 68, 68, 0.45);
+  --st-steady-fg: #E5E7EB;
+  --st-steady-bg: rgba(156, 163, 175, 0.14);
+  --st-steady-bd: rgba(156, 163, 175, 0.35);
+  --st-green-fg: #6EE7B7;
+  --st-green-bg: rgba(16, 185, 129, 0.14);
+  --st-green-bd: rgba(16, 185, 129, 0.45);
+  --st-none-fg: #D1D5DB;
+  --st-none-bg: transparent;
+  --st-none-bd: #4B5563;
+
+  --st-warn-fg: #FCD34D;
 }

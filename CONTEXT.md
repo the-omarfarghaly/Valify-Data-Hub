@@ -23,6 +23,7 @@ Product and Tech teams. They open this page when something looks wrong and need 
 - All data comes from Valify's BigQuery (project `valify-cloud`, location `europe-west1`).
 - `docs/bigquery-kb.md` is the starting guide: how the data is organized and how to query it. It is not the full picture.
 - `docs/azure-wiki-error-codes.md` holds error code definitions copied from the Valify Azure DevOps wiki.
+- `docs/error-code-fault-mapping.md` lists which error codes still need a fault owner.
 - Find what you need by querying BigQuery directly: list datasets and tables, read schemas, and run small sample queries to confirm what each field contains.
 - If BigQuery and the knowledge base disagree, trust BigQuery, say so, and update the knowledge base.
 
@@ -42,7 +43,9 @@ Product and Tech teams. They open this page when something looks wrong and need 
 | What "degrading" means | Volume or success rate. They get separate views | Project owner |
 | Views | Success, latency, and volume as separate views, possibly subpages | Project owner |
 | Latency | Not shown until `last_updated` minus `time` is confirmed as response time (KB Open Question #23) | Pending engineering |
-| Thresholds (green, red) | Not set. Must come from the project owner | Pending |
-| Default date range | Proposed: last 7 complete Cairo days vs the 7 days before | Pending approval |
-| Day boundaries | Proposed: Africa/Cairo, matching the Contract Management portal | Pending approval |
-| Design tokens | Valify tokens not yet provided. `styles/tokens.css` holds neutral placeholders | Pending |
+| Thresholds | Loose on purpose: Worse at -2 points, Better at +2 points, volume flagged at -50% or +100%, at least 100 calls in both periods. See `config/thresholds.ts` | Project owner asked Claude to choose, "not super strict" (2026-11-29) |
+| Default date range | Last 30 complete Cairo days vs the 30 days before (the design's default). Presets 7, 30, 90, custom | Design handoff |
+| Day boundaries | Africa/Cairo, matching the Contract Management portal | Built 2026-11-29 |
+| Design | Claude Design handoff in `design/service-performance/`. Differences listed in `docs/design-gaps.md` | Project owner |
+| Design tokens | Valify tokens from the handoff, in `styles/tokens.css` | Design handoff |
+| Fault mapping ("Cause" column) | Only 5015 is confirmed. What is missing is in `docs/error-code-fault-mapping.md` | Pending project owner |

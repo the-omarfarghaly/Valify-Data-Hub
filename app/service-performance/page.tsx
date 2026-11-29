@@ -1,10 +1,46 @@
-// Placeholder. The Service Performance UI is built after the data layer is approved.
-export default function ServicePerformancePage() {
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PulseHeader } from "@/components/pulse/PulseHeader";
+import { Results, UpdatedLine, UpdatedLineFallback } from "@/components/service-performance/DataSections";
+import { Filters } from "@/components/service-performance/Filters";
+import { LoadingState } from "@/components/service-performance/States";
+import { todayCairo } from "@/lib/dates";
+import { parseFilters } from "@/lib/service-performance/filters";
+import s from "@/components/pulse/pulse.module.css";
+
+export const metadata: Metadata = {
+  title: "Service health: Product Pulse",
+};
+
+// Filters come from the URL, so every request renders fresh; BigQuery results are cached (12 hours).
+export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function ServicePerformancePage({ searchParams }: { searchParams: SearchParams }) {
+  const today = todayCairo();
+  const { env, period, range } = parseFilters(await searchParams, today);
+  const key = `${env}:${range.start}:${range.end}`;
+
   return (
-    <main>
-      <h1>Service Performance</h1>
-      <p>Which service is degrading, and is it our fault?</p>
-      <p>This page is being built. Data is not shown yet.</p>
-    </main>
+    <div className={s.page}>
+      <PulseHeader
+        current="service-performance"
+        title="Service health"
+        lead="See which services are working worse or better than before."
+        meta={
+          <Suspense key={key} fallback={<UpdatedLineFallback />}>
+            <UpdatedLine env={env} range={range} />
+          </Suspense>
+        }
+      />
+      <Filters key={`${key}:${period}`} env={env} period={period} range={range} today={today} />
+      <main className={s.main}>
+        {/* A new key per filter set shows the loading state on every filter change. */}
+        <Suspense key={key} fallback={<LoadingState />}>
+          <Results env={env} period={period} range={range} />
+        </Suspense>
+      </main>
+    </div>
   );
 }

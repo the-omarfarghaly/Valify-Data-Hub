@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Service health: Product Pulse</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/valify/styles/tokens.css">
+<link rel="stylesheet" href="pulse.css">
+<script src="ds/valify/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100%; background: {{t.bg}}; color: {{t.text}}; font-family: var(--font-display); font-size: 14px; line-height: 1.45;">
+
+  <header style="border-bottom: 1px solid {{t.border}}; background: {{t.header}}; position: relative; overflow: hidden;">
+    <svg class="pp-art" aria-hidden="true" viewBox="0 0 420 180" style="position: absolute; right: 0; top: 0; width: 420px; height: 180px; pointer-events: none;">
+      <circle cx="360" cy="40" r="120" fill="none" stroke="#5DBCC3" stroke-opacity="0.22" stroke-width="1.5"></circle>
+      <circle cx="360" cy="40" r="88" fill="none" stroke="#4A90B8" stroke-opacity="0.20" stroke-width="1.5"></circle>
+      <circle cx="360" cy="40" r="56" fill="none" stroke="#6B5B95" stroke-opacity="0.18" stroke-width="1.5"></circle>
+      <path d="M150 150 L210 150 L250 110 L290 130 L330 70 L370 90 L420 40" fill="none" stroke="#5DBCC3" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="330" cy="70" r="4" fill="#5DBCC3" fill-opacity="0.6"></circle>
+      <g fill="#4A90B8" fill-opacity="0.18">
+        <circle cx="180" cy="40" r="2"></circle><circle cx="200" cy="40" r="2"></circle><circle cx="220" cy="40" r="2"></circle>
+        <circle cx="180" cy="60" r="2"></circle><circle cx="200" cy="60" r="2"></circle><circle cx="220" cy="60" r="2"></circle>
+        <circle cx="180" cy="80" r="2"></circle><circle cx="200" cy="80" r="2"></circle><circle cx="220" cy="80" r="2"></circle>
+      </g>
+    </svg>
+    <div style="max-width: 1280px; margin: 0 auto; padding: 20px 32px 24px; position: relative; display: flex; flex-direction: column; gap: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <nav aria-label="Product Pulse pages" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; font-weight: 700; font-size: 15px; color: {{t.text}};">
+            <svg role="img" aria-label="Valify" viewBox="0 0 2257 974" style="width: 26px; height: 12px; color: #5DBCC3;"><polygon points="0,1 645,1 645,648 1607,1 2252,1 968,973" fill="currentColor"></polygon></svg>
+            Product Pulse
+          </span>
+          <span class="pp-nav-soon" style="padding: 6px 10px; border-radius: 999px; font-size: 13px; color: {{t.muted}};">Pulse <span style="font-size: 11px; opacity: 0.8;">(soon)</span></span>
+          <span aria-current="page" style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{t.navActiveBg}}; color: {{t.navActiveText}};">Service health</span>
+          <span class="pp-nav-soon" style="padding: 6px 10px; border-radius: 999px; font-size: 13px; color: {{t.muted}};">Journey <span style="font-size: 11px; opacity: 0.8;">(soon)</span></span>
+          <span class="pp-nav-soon" style="padding: 6px 10px; border-radius: 999px; font-size: 13px; color: {{t.muted}};">Definitions <span style="font-size: 11px; opacity: 0.8;">(soon)</span></span>
+        </nav>
+        <button class="pp-btn" type="button" aria-pressed="{{dark}}" onClick="{{toggleDark}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.card}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="width: 16px; height: 16px;"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"></path></svg>
+          {{themeLabel}}
+        </button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; max-width: 760px;">
+        <h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; color: {{t.text}};">Service health</h1>
+        <p style="margin: 0; font-size: 15px; color: {{t.text}};">See which services are working worse or better than before.</p>
+        <p style="margin: 0; font-size: 13px; color: {{t.muted}};">Updated 29 Nov 2026 at 11:30 (Cairo time)</p>
+      </div>
+    </div>
+  </header>
+
+  <div style="position: sticky; top: 0; z-index: 5; background: {{t.bg}}; border-bottom: 1px solid {{t.border}};">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
+      <div role="group" aria-label="Environment" style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: {{t.muted}};">Environment</span>
+        <div style="display: inline-flex; padding: 3px; border-radius: 10px; background: {{t.segBg}}; border: 1px solid {{t.border}};">
+          <button class="pp-btn" type="button" aria-pressed="{{isProd}}" onClick="{{pickProd}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: {{prodBg}}; color: {{prodFg}}; box-shadow: {{prodShadow}};">Production</button>
+          <button class="pp-btn" type="button" aria-pressed="{{isStage}}" onClick="{{pickStage}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: {{stageBg}}; color: {{stageFg}}; box-shadow: {{stageShadow}};">Stage</button>
+        </div>
+      </div>
+      <div role="group" aria-label="Period" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: {{t.muted}};">Period</span>
+        <div style="display: inline-flex; padding: 3px; border-radius: 10px; background: {{t.segBg}}; border: 1px solid {{t.border}}; flex-wrap: wrap;">
+          <sc-for list="{{presets}}" as="pr" hint-placeholder-count="4">
+            <button class="pp-btn" type="button" aria-pressed="{{pr.on}}" onClick="{{pr.pick}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: {{pr.bg}}; color: {{pr.fg}}; box-shadow: {{pr.shadow}};">{{pr.label}}</button>
+          </sc-for>
+        </div>
+        <span style="font-size: 13px; color: {{t.muted}};"><strong style="color: {{t.text}}; font-weight: 600;">{{range.cur}}</strong>, compared with {{range.prev}}</span>
+      </div>
+    </div>
+  </div>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px;">
+
+    <sc-if value="{{isNoCompare}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; border: 1px solid {{t.infoBd}}; background: {{t.infoBg}}; color: {{t.infoFg}};">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="width: 18px; height: 18px; flex: none; margin-top: 1px;"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 7.2v4M8 4.8v.2"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <strong style="font-weight: 600;">Nothing to compare with</strong>
+          <span style="color: {{t.text}};">Our data starts on 2 Dec 2019, so there is no earlier period. You can see calls and success rate, but not whether a service got worse or better. Pick a later period to see changes.</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showSummary}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Status summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <sc-for list="{{summary}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: {{t.card}}; border: 1px solid {{s.bd}}; box-shadow: var(--shadow-card);">
+            <span style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: {{s.bg}}; color: {{s.fg}}; flex: none;">
+              <sc-if value="{{s.isRed}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;"><path d="M8 3v9M4 8.5l4 4 4-4"></path></svg></sc-if>
+              <sc-if value="{{s.isSteady}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width: 20px; height: 20px;"><path d="M3.5 6.5h9M3.5 9.5h9"></path></svg></sc-if>
+              <sc-if value="{{s.isGreen}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;"><path d="M8 13V4M4 7.5l4-4 4 4"></path></svg></sc-if>
+              <sc-if value="{{s.isNone}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="width: 20px; height: 20px;"><circle cx="8" cy="8" r="5.5" stroke-dasharray="2 2"></circle></svg></sc-if>
+            </span>
+            <div style="display: flex; flex-direction: column; gap: 0;">
+              <span style="font-size: 28px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: {{t.text}};">{{s.count}}</span>
+              <span style="font-size: 13px; color: {{t.muted}};"><strong style="color: {{s.fg}}; font-weight: 600;">{{s.label}}</strong> {{s.sub}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+      <section aria-busy="true" aria-label="Loading services" style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <sc-for list="{{skelCards}}" as="k" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: {{t.card}}; border: 1px solid {{t.border}};">
+              <span class="pp-skel" style="width: 40px; height: 40px; border-radius: 12px;"></span>
+              <div style="display: flex; flex-direction: column; gap: 8px;"><span class="pp-skel" style="width: 44px; height: 22px;"></span><span class="pp-skel" style="width: 110px; height: 12px;"></span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border-radius: 14px; background: {{t.card}}; border: 1px solid {{t.border}}; overflow: hidden;">
+          <div style="height: 44px; border-bottom: 1px solid {{t.border}}; background: {{t.thead}};"></div>
+          <sc-for list="{{skelRows}}" as="k" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.4fr 1fr 1.3fr; gap: 24px; align-items: center; padding: 18px 20px; border-bottom: 1px solid {{t.border}};">
+              <span class="pp-skel" style="height: 12px; width: {{k.w}};"></span>
+              <span class="pp-skel" style="height: 12px; width: 70%;"></span>
+              <span class="pp-skel" style="height: 12px; width: 60%;"></span>
+              <span class="pp-skel" style="height: 12px; width: 75%;"></span>
+              <span class="pp-skel" style="height: 12px; width: 50%;"></span>
+              <span class="pp-skel" style="height: 24px; width: 80%; border-radius: 999px;"></span>
+            </div>
+          </sc-for>
+        </div>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Loading data</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{showTable}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Services" style="border-radius: 14px; background: {{t.card}}; border: 1px solid {{t.border}}; box-shadow: var(--shadow-card); overflow: hidden;">
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; min-width: 900px; border-collapse: collapse; font-variant-numeric: tabular-nums;">
+            <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Services, worst first</caption>
+            <thead>
+              <tr style="background: {{t.thead}};">
+                <th scope="col" style="text-align: left; padding: 12px 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Service</th>
+                <th scope="col" style="text-align: right; padding: 12px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Calls</th>
+                <th scope="col" style="text-align: right; padding: 12px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Success rate</th>
+                <th scope="col" style="text-align: right; padding: 12px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Change</th>
+                <th scope="col" title="Will show if failures come from our system or from what users sent. Not ready yet." style="text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Cause</th>
+                <th scope="col" style="text-align: left; padding: 12px 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: {{t.muted}}; border-bottom: 1px solid {{t.border}};">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+                <tr class="pp-row" style="animation-name: {{r.anim}}; animation-duration: 240ms; animation-timing-function: ease-out; animation-fill-mode: both; animation-delay: {{r.delay}}ms;">
+                  <td style="padding: 14px 20px; border-bottom: 1px solid {{t.border}}; font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: {{t.text}};">{{r.name}}</td>
+                  <td style="padding: 14px 16px; border-bottom: 1px solid {{t.border}}; text-align: right; color: {{t.text}};">{{r.vol}}</td>
+                  <td style="padding: 14px 16px; border-bottom: 1px solid {{t.border}}; text-align: right; font-weight: 600; color: {{t.text}};">{{r.sr}}</td>
+                  <td style="padding: 14px 16px; border-bottom: 1px solid {{t.border}}; text-align: right;">
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px;">
+                      <span style="font-weight: 600; color: {{r.chFg}};">{{r.change}}</span>
+                      <span style="font-size: 12px; color: {{t.muted}};">{{r.was}}</span>
+                    </div>
+                  </td>
+                  <td style="padding: 14px 16px; border-bottom: 1px solid {{t.border}};">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: {{t.muted}};">
+                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width: 14px; height: 14px;"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.5V8l2.2 1.4"></path></svg>
+                      Coming soon
+                    </span>
+                  </td>
+                  <td style="padding: 14px 20px; border-bottom: 1px solid {{t.border}};">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 8px; border-radius: 999px; border: 1px {{r.stLine}} {{r.stBd}}; background: {{r.stBg}}; color: {{r.stFg}}; font-size: 13px; font-weight: 600; white-space: nowrap; animation-name: {{r.pop}}; animation-duration: 260ms; animation-timing-function: ease-out; animation-fill-mode: both; animation-delay: {{r.delay}}ms;">
+                      <sc-if value="{{r.isRed}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M8 3v9M4 8.5l4 4 4-4"></path></svg></sc-if>
+                      <sc-if value="{{r.isSteady}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="width: 14px; height: 14px;"><path d="M3.5 6.5h9M3.5 9.5h9"></path></svg></sc-if>
+                      <sc-if value="{{r.isGreen}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M8 13V4M4 7.5l4-4 4 4"></path></svg></sc-if>
+                      <sc-if value="{{r.isNone}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="width: 14px; height: 14px;"><circle cx="8" cy="8" r="5.5" stroke-dasharray="2 2"></circle></svg></sc-if>
+                      {{r.stLabel}}
+                      <span style="font-weight: 500; opacity: 0.9;">{{r.stDelta}}</span>
+                    </span>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <section role="status" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 56px 24px; border-radius: 14px; background: {{t.card}}; border: 1px dashed {{t.borderStrong}};">
+        <svg aria-hidden="true" viewBox="0 0 220 130" style="width: 220px; height: 130px;">
+          <circle cx="110" cy="70" r="56" fill="none" stroke="#5DBCC3" stroke-opacity="0.25" stroke-width="1.5"></circle>
+          <circle cx="110" cy="70" r="38" fill="none" stroke="#4A90B8" stroke-opacity="0.22" stroke-width="1.5"></circle>
+          <circle cx="110" cy="70" r="20" fill="none" stroke="#6B5B95" stroke-opacity="0.22" stroke-width="1.5"></circle>
+          <path d="M20 108 L70 108 L90 96 L130 96 L150 108 L200 108" fill="none" stroke="#5DBCC3" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"></path>
+          <path d="M100 70h20" stroke="#4A90B8" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{t.text}};">No calls in {{envLabel}} for this period</h2>
+        <p style="margin: 0; max-width: 460px; color: {{t.muted}};">Try a longer period, or switch to another environment.</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+          <button class="pp-btn" type="button" onClick="{{pickProd}}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--navy); color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer;">Switch to Production</button>
+          <button class="pp-btn" type="button" onClick="{{pick90}}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid {{t.borderStrong}}; background: transparent; color: {{t.text}}; font: inherit; font-weight: 600; cursor: pointer;">Show last 90 days</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <section role="alert" style="display: flex; gap: 16px; align-items: flex-start; padding: 24px; border-radius: 14px; background: {{t.card}}; border: 1px solid {{t.errBd}};">
+        <span style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: {{t.errBg}}; color: {{t.errFg}}; flex: none;">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;"><path d="M8 2.5l6 10.5H2z"></path><path d="M8 6.5v3M8 11.3v.2"></path></svg>
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 6px; flex: 1;">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: {{t.text}};">We couldn't load the data</h2>
+          <p style="margin: 0; color: {{t.muted}};">Something went wrong while getting data from BigQuery. Your filters are saved. Please try again. If it keeps happening, tell the data team.</p>
+          <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
+            <button class="pp-btn" type="button" onClick="{{retry}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--navy); color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer;">
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"></path></svg>
+              Try again
+            </button>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{showTable}}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 0; font-size: 12px; color: {{t.muted}}; max-width: 900px;"><strong style="font-weight: 600; color: {{t.text}};">Success rate</strong> is the share of calls that succeeded. <strong style="font-weight: 600; color: {{t.text}};">Change</strong> compares it with the period just before, of the same length. <strong style="font-weight: 600; color: {{t.text}};">Worse</strong> means down 2 points or more. <strong style="font-weight: 600; color: {{t.text}};">Better</strong> means up 2 points or more. <strong style="font-weight: 600; color: {{t.text}};">Stable</strong> means anything in between. Services with no calls in this period are not shown.</p>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["data","loading","empty","error","nocompare"],"default":"data"},"env":{"editor":"enum","options":["production","stage"],"default":"production"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  state = { p: 1, gen: 0, env: null, view: null, dark: null, preset: null };
+
+  componentDidMount() { this.run(); }
+  componentWillUnmount() { this.dead = true; if (this.raf) cancelAnimationFrame(this.raf); if (this.tm) clearTimeout(this.tm); if (this.fb) clearTimeout(this.fb); }
+
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  run() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.fb) clearTimeout(this.fb);
+    if (this.reduced()) { this.setState({ p: 1 }); return; }
+    var self = this, start = null, dur = 300;
+    this.setState({ p: 0 });
+    var step = function (now) {
+      if (self.dead) return;
+      if (start === null) start = now;
+      var k = Math.min(1, (now - start) / dur);
+      self.setState({ p: 1 - Math.pow(1 - k, 3) });
+      if (k < 1) self.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+    this.fb = setTimeout(function () { if (!self.dead) self.setState({ p: 1 }); }, 700);
+  }
+
+  reload(patch) {
+    var self = this;
+    if (this.tm) clearTimeout(this.tm);
+    this.setState(Object.assign({ view: 'loading' }, patch));
+    this.tm = setTimeout(function () {
+      if (self.dead) return;
+      self.setState({ view: 'data', gen: self.state.gen + 1 });
+      self.run();
+    }, this.reduced() ? 0 : 500);
+  }
+
+  data() {
+    return {
+      production: [
+        ['ocr', 692137, 94.62, 781118, 93.79], ['liveness_detection', 413882, 69.85, 128311, 71.39],
+        ['document_verification', 384123, 92.04, 93692, 91.06], ['facial_recognition', 326710, 98.32, 149031, 98.93],
+        ['egy_nid_transliteration', 152521, 99.71, 144673, 99.92], ['root_of_trust_iscore_person_inquiry', 95991, 96.95, 89555, 96.52],
+        ['otp', 89389, 92.68, 15877, 74.96], ['cso_validation', 74435, 96.52, 49013, 97.44],
+        ['ocr_conf', 69015, 97.08, 51757, 97.31], ['ntra_validation', 62885, 99.72, 51250, 91.20],
+        ['sanction_shield', 21644, 100.00, 10995, 99.99], ['email_otp', 15533, 93.10, 5948, 91.14],
+        ['cropper', 7217, 100.00, 5219, 100.00], ['sanction_shield_transliteration', 4957, 99.78, 6531, 100.00],
+        ['transliteration', 4844, 99.83, 4416, 98.66], ['passport_ocr', 2510, 84.06, 3291, 81.68],
+        ['biometrics', 1248, 76.36, 102, 78.43]
+      ],
+      stage: [
+        ['ocr', 2812, 91.54, 2669, 88.72], ['liveness_detection', 1923, 77.85, 2026, 77.44],
+        ['otp', 1517, 88.33, 1022, 86.01], ['facial_recognition', 1119, 95.89, 1172, 97.18],
+        ['tun_nid_ocr', 1085, 96.41, 1068, 96.25], ['transliteration', 638, 99.22, 703, 99.72],
+        ['email_otp', 508, 96.26, 460, 93.04], ['ntra_validation', 501, 95.01, 534, 74.91],
+        ['cso_validation', 488, 89.34, 438, 80.59], ['egy_nid_transliteration', 305, 100.00, 47, 100.00],
+        ['biometrics', 222, 63.51, 81, 61.73], ['passport_ocr', 174, 84.48, 159, 90.57],
+        ['sanction_shield', 105, 92.38, 77, 96.10], ['sanction_shield_transliteration', 67, 97.01, 26, 73.08],
+        ['document_verification', 41, 70.73, 96, 85.42], ['commercial_register_advanced', 27, 96.30, 6, 100.00],
+        ['tax_card', 26, 76.92, 2, 0.00], ['commercial_register', 9, 0.00, 0, null],
+        ['egy_passport_ocr', 8, 100.00, 6, 100.00], ['jor_nid_ocr', 6, 33.33, 0, null],
+        ['lby_passport_ocr', 4, 75.00, 0, null], ['ocr_conf', 2, 100.00, 25, 96.00],
+        ['dza_nid_ocr', 1, 100.00, 0, null]
+      ],
+      nocompare: [
+        ['ocr', 144, 59.03, 0, null], ['facial_recognition', 61, 65.57, 0, null], ['kyc', 36, 69.44, 0, null],
+        ['transliteration', 6, 100.00, 0, null], ['ocr_conf', 5, 60.00, 0, null]
+      ]
+    };
+  }
+
+  renderVals() {
+    var self = this, s = this.state, pr = this.props;
+    var dark = s.dark !== null ? s.dark : (pr.dark ?? false);
+    var env = s.env || pr.env || 'production';
+    var view = s.view || pr.view || 'data';
+    var p = s.p;
+    var odd = s.gen % 2 === 1;
+
+    var t = dark ? {
+      bg: '#131C26', header: '#17222E', card: '#1C2836', thead: '#1F2D3C', border: '#2A3A4C', borderStrong: '#3B4D61',
+      text: '#F3F4F6', muted: '#A5AEBB', segBg: '#17222E', segOn: '#2C3E50', segOnText: '#FFFFFF', segOff: '#A5AEBB',
+      navActiveBg: 'rgba(93,188,195,0.16)', navActiveText: '#8FD6DB',
+      infoBg: 'rgba(52,152,219,0.12)', infoBd: 'rgba(52,152,219,0.45)', infoFg: '#93C5FD',
+      errBg: 'rgba(239,68,68,0.14)', errBd: 'rgba(239,68,68,0.45)', errFg: '#FCA5A5'
+    } : {
+      bg: '#F7F9FB', header: '#FFFFFF', card: '#FFFFFF', thead: '#F9FAFB', border: '#E5E7EB', borderStrong: '#D1D5DB',
+      text: '#111827', muted: '#4B5563', segBg: '#F3F4F6', segOn: '#FFFFFF', segOnText: '#2C3E50', segOff: '#4B5563',
+      navActiveBg: '#EAF7F8', navActiveText: '#1F2E3D',
+      infoBg: '#EFF6FC', infoBd: '#BFDBF2', infoFg: '#1D5F8C',
+      errBg: '#FEF2F2', errBd: '#FECACA', errFg: '#B91C1C'
+    };
+    var ST = dark ? {
+      red: { fg: '#FCA5A5', bg: 'rgba(239,68,68,0.14)', bd: 'rgba(239,68,68,0.45)', line: 'solid', label: 'Worse' },
+      steady: { fg: '#E5E7EB', bg: 'rgba(156,163,175,0.14)', bd: 'rgba(156,163,175,0.35)', line: 'solid', label: 'Stable' },
+      green: { fg: '#6EE7B7', bg: 'rgba(16,185,129,0.14)', bd: 'rgba(16,185,129,0.45)', line: 'solid', label: 'Better' },
+      none: { fg: '#D1D5DB', bg: 'transparent', bd: '#4B5563', line: 'dashed', label: 'Can’t compare' }
+    } : {
+      red: { fg: '#B91C1C', bg: '#FEF2F2', bd: '#FECACA', line: 'solid', label: 'Worse' },
+      steady: { fg: '#374151', bg: '#F3F4F6', bd: '#E5E7EB', line: 'solid', label: 'Stable' },
+      green: { fg: '#047857', bg: '#ECFDF5', bd: '#A7F3D0', line: 'solid', label: 'Better' },
+      none: { fg: '#4B5563', bg: '#FFFFFF', bd: '#9CA3AF', line: 'dashed', label: 'Can’t compare' }
+    };
+
+    var isNoCompare = view === 'nocompare';
+    var src = this.data()[isNoCompare ? 'nocompare' : env];
+    var order = { red: 0, steady: 1, green: 2, none: 3 };
+    var rows = src.map(function (d) {
+      var cur = d[2], prev = d[4], st, delta = null;
+      if (prev === null || d[3] === 0) st = 'none';
+      else {
+        delta = Math.round((cur - prev) * 100) / 100;
+        st = delta <= -2 ? 'red' : (delta >= 2 ? 'green' : 'steady');
+      }
+      return { d: d, st: st, delta: delta };
+    });
+    rows.sort(function (a, b) {
+      if (order[a.st] !== order[b.st]) return order[a.st] - order[b.st];
+      if (a.st === 'red') return a.delta - b.delta;
+      return b.d[1] - a.d[1];
+    });
+    var fmtD = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2) + ' points'; };
+    var counts = { red: 0, steady: 0, green: 0, none: 0 };
+    var outRows = rows.map(function (r, i) {
+      counts[r.st]++;
+      var c = ST[r.st];
+      var hasD = r.delta !== null;
+      return {
+        name: r.d[0],
+        vol: Math.round(r.d[1] * p).toLocaleString('en-US'),
+        sr: (r.d[2] * p).toFixed(2) + '%',
+        change: hasD ? (r.delta > 0 ? '▲ ' : (r.delta < 0 ? '▼ ' : '')) + fmtD(r.delta) : 'No change to show',
+        was: hasD ? 'Before: ' + r.d[4].toFixed(2) + '%' : 'No earlier data',
+        chFg: r.st === 'red' ? c.fg : (r.st === 'green' ? c.fg : t.text),
+        stLabel: c.label, stDelta: hasD ? (r.delta > 0 ? '+' : '') + r.delta.toFixed(2) : '',
+        stFg: c.fg, stBg: c.bg, stBd: c.bd, stLine: c.line,
+        isRed: r.st === 'red', isSteady: r.st === 'steady', isGreen: r.st === 'green', isNone: r.st === 'none',
+        anim: odd ? 'pp-in-b' : 'pp-in-a',
+        pop: s.gen === 0 ? 'none' : (odd ? 'pp-pop-b' : 'pp-pop-a'),
+        delay: Math.min(i * 25, 300)
+      };
+    });
+    var total = outRows.length;
+    var cnt = function (n) { return String(Math.round(n * p)); };
+    var mk = function (key) { var c = ST[key]; return { label: c.label, fg: c.fg, bg: c.bg, bd: t.border, count: cnt(counts[key]), sub: 'of ' + total + ' services', isRed: key === 'red', isSteady: key === 'steady', isGreen: key === 'green', isNone: key === 'none' }; };
+    var summary = isNoCompare ? [mk('none')] : [mk('red'), mk('steady'), mk('green')];
+    if (!isNoCompare && counts.none > 0) summary.push(mk('none'));
+
+    var preset = s.preset || (isNoCompare ? 'custom' : '30');
+    var presets = [['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['custom', 'Custom']].map(function (x) {
+      var on = preset === x[0];
+      return { label: x[1], on: on, bg: on ? t.segOn : 'transparent', fg: on ? t.segOnText : t.segOff, shadow: on ? '0 1px 2px rgba(17,24,39,0.12)' : 'none', pick: function () { self.setState({ preset: x[0] }); } };
+    });
+    var range = isNoCompare
+      ? { cur: '2 Dec to 31 Dec 2019', prev: '2 Nov to 1 Dec 2019 (no data yet)' }
+      : { cur: '30 Oct to 28 Nov 2026', prev: '30 Sep to 29 Oct 2026' };
+
+    var isProd = env === 'production';
+    var seg = function (on) { return { bg: on ? t.segOn : 'transparent', fg: on ? t.segOnText : t.segOff, sh: on ? '0 1px 2px rgba(17,24,39,0.12)' : 'none' }; };
+    var a = seg(isProd), b = seg(!isProd);
+    var pickEnv = function (e) {
+      return function () {
+        if (view === 'error') { self.setState({ env: e }); return; }
+        self.reload({ env: e, preset: '30' });
+      };
+    };
+
+    return {
+      t: t, dark: dark, themeLabel: dark ? 'Light mode' : 'Dark mode',
+      toggleDark: function () { self.setState({ dark: !dark }); },
+      isProd: isProd, isStage: !isProd, envLabel: isProd ? 'Production' : 'Stage',
+      prodBg: a.bg, prodFg: a.fg, prodShadow: a.sh, stageBg: b.bg, stageFg: b.fg, stageShadow: b.sh,
+      pickProd: pickEnv('production'), pickStage: pickEnv('stage'),
+      pick90: function () { self.setState({ preset: '90' }); },
+      retry: function () { self.reload({}); },
+      presets: presets, range: range,
+      isLoading: view === 'loading', isEmpty: view === 'empty', isError: view === 'error', isNoCompare: isNoCompare,
+      showTable: view === 'data' || isNoCompare, showSummary: view === 'data' || isNoCompare,
+      summary: summary, rows: outRows,
+      skelCards: [1, 2, 3],
+      skelRows: [{ w: '70%' }, { w: '55%' }, { w: '80%' }, { w: '60%' }, { w: '75%' }, { w: '50%' }, { w: '65%' }, { w: '58%' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
