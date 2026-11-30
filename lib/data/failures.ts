@@ -36,7 +36,8 @@ export * from "./failures-types";
  * denominators) come from the same query.
  *
  * ml_errors is never returned as text: only the failure_code (document_verification), a true/false
- * iScore flag, the first internal "code" number and the structure_fault value. iScore payloads hold
+ * iScore flag, the first internal "code" number and, for ML 804, 801 and 816, the short stored value
+ * (structure_fault, document type, failed_checks). iScore payloads hold
  * national ID numbers.
  */
 const ISCORE = PROVIDER_ERROR_MARKERS.iscore;
@@ -64,7 +65,11 @@ tx AS (
     IF(t.status OR t.service_name = @dv_service, NULL,
        REGEXP_EXTRACT(t.ml_errors, r'"code":\\s*(\\d+)')) AS ml_code,
     IF(t.status OR t.service_name = @dv_service, NULL,
-       REGEXP_EXTRACT(t.ml_errors, r'"structure_fault":\\s*"([a-z_]+)"')) AS ml_fault
+       CASE REGEXP_EXTRACT(t.ml_errors, r'"code":\\s*(\\d+)')
+         WHEN '804' THEN REGEXP_EXTRACT(t.ml_errors, r'"structure_fault":\\s*"([a-z_]+)"')
+         WHEN '801' THEN REGEXP_EXTRACT(t.ml_errors, r'"name":\\s*"([A-Za-z0-9<]{1,4})"')
+         WHEN '816' THEN REPLACE(REGEXP_EXTRACT(t.ml_errors, r'"failed_checks":\\s*\\[([^\\]]{0,120})\\]'), '"', '')
+       END) AS ml_value
   FROM ${TABLES.transaction} t, bounds b
   WHERE t.environment = @environment
     -- Cheap string pre-filter with one day of margin, then the exact Cairo-date filter below.
@@ -72,11 +77,11 @@ tx AS (
                                   AND CAST(DATE_ADD(b.cur_end, INTERVAL 1 DAY) AS STRING)
 )
 SELECT
-  CAST(d AS STRING) AS day, service, client, failed, has_text, code, failure_code, iscore_error, ml_code, ml_fault,
+  CAST(d AS STRING) AS day, service, client, failed, has_text, code, failure_code, iscore_error, ml_code, ml_value,
   COUNT(*) AS n
 FROM tx, bounds
 WHERE d BETWEEN prev_start AND cur_end
-GROUP BY day, service, client, failed, has_text, code, failure_code, iscore_error, ml_code, ml_fault
+GROUP BY day, service, client, failed, has_text, code, failure_code, iscore_error, ml_code, ml_value
 `;
 
 interface RawRow {
@@ -89,7 +94,7 @@ interface RawRow {
   failure_code: string | null;
   iscore_error: boolean | null;
   ml_code: string | null;
-  ml_fault: string | null;
+  ml_value: string | null;
   n: number;
 }
 
@@ -125,7 +130,7 @@ export function compact(raw: RawRow[], environment: Environment, range: DateRang
       failureCode: r.failure_code,
       iscoreError: r.iscore_error,
       mlCode: r.ml_code,
-      mlFault: r.ml_fault,
+      mlValue: r.ml_value,
     };
     rows.push([
       index(days, dm, r.day, r.day),

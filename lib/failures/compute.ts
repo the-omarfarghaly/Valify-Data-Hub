@@ -145,7 +145,7 @@ export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggr
 
       const s = base.signatures[sig];
       if (s.mlCode) {
-        const mk = k3(c.key, service, `${s.mlCode}${SEP}${s.mlFault ?? ""}`);
+        const mk = k3(c.key, service, `${s.mlCode}${SEP}${s.mlValue ?? ""}`);
         a.mlDetail.set(mk, (a.mlDetail.get(mk) ?? 0) + n);
       }
     }
@@ -155,13 +155,17 @@ export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggr
 
 const rate = (count: number, tx: number): number | null => (tx > 0 ? count / tx : null);
 
+export function rateChangePct(cur: PeriodCount, prev: PeriodCount): number | null {
+  if (cur.rate === null || prev.rate === null || prev.rate === 0) return null;
+  return Math.round(((cur.rate - prev.rate) / prev.rate) * 1000) / 10;
+}
+
 export function changeStatus(cur: PeriodCount, prev: PeriodCount, t: FailureThresholds = failureThresholds): ChangeStatus {
   if (cur.count < t.rateChange.minCount && prev.count < t.rateChange.minCount) return "too_few";
   if (prev.rate === null || cur.rate === null) return "no_previous";
   if (prev.rate === 0) return cur.rate > 0 ? "worse" : "no_change";
-  const rel = ((cur.rate - prev.rate) / prev.rate) * 100;
-  // Round to 1 decimal so the status matches the change shown on the page.
-  const shown = Math.round(rel * 10) / 10;
+  // Rounded to 1 decimal so the status matches the change shown on the page.
+  const shown = rateChangePct(cur, prev)!;
   if (shown >= t.rateChange.relativePct) return "worse";
   if (shown <= -t.rateChange.relativePct) return "better";
   return "no_change";
@@ -191,7 +195,7 @@ export function computeSummary(a: Aggregate, t: FailureThresholds = failureThres
     current: a.base.current,
     previous: a.base.previous,
     transactions: { current: a.tx[0], previous: a.tx[1] },
-    failures: { current: fCur, previous: fPrev, change: changeStatus(fCur, fPrev, t) },
+    failures: { current: fCur, previous: fPrev, change: changeStatus(fCur, fPrev, t), rateChangePct: rateChangePct(fCur, fPrev) },
     withReasonShare: { current: withReason(0), previous: withReason(1) },
     categories: CATEGORIES.map((c) => {
       const cur: PeriodCount = { count: a.byCategory.get(0, c.id), rate: rate(a.byCategory.get(0, c.id), a.tx[0]) };
@@ -202,6 +206,7 @@ export function computeSummary(a: Aggregate, t: FailureThresholds = failureThres
         previous: prev,
         share: a.failures[0] > 0 ? cur.count / a.failures[0] : 0,
         change: changeStatus(cur, prev, t),
+        rateChangePct: rateChangePct(cur, prev),
       };
     }),
     queriedAt: a.base.queriedAt,
@@ -220,6 +225,17 @@ function sameDayRiseDays(a: Aggregate, key: string, t: FailureThresholds): strin
     }
   }
   return [...risingByDay].filter(([, c]) => c >= minClients).map(([d]) => d).sort();
+}
+
+/** Clients with at least one transaction in the key's services in the current period. */
+function clientsUsingServices(a: Aggregate, key: string): number {
+  const svcs = a.keyServices.get(key) ?? new Set<string>();
+  const seen = new Set<string>();
+  for (const k of a.txByServiceClient.m[0].keys()) {
+    const [service, client] = k.split(SEP);
+    if (svcs.has(service)) seen.add(client);
+  }
+  return seen.size;
 }
 
 function clientsForKey(a: Aggregate, key: string): { client: string; count: number }[] {
@@ -249,8 +265,10 @@ export function computeErrorLog(a: Aggregate, filters: FailureFilters = {}, t: F
     const top = clients[0];
     const topShare = top && cur.count > 0 ? top.count / cur.count : 0;
     const riseDays = cur.count > 0 ? sameDayRiseDays(a, key, t) : [];
+    const usingServices = clientsUsingServices(a, key);
     let pattern: ClientPattern = "several_clients";
-    if (riseDays.length > 0) pattern = "many_clients_same_day";
+    if (usingServices <= 1) pattern = "only_one_client_uses_service";
+    else if (riseDays.length > 0) pattern = "many_clients_same_day";
     else if (top && topShare >= t.mostlyOneClient.minShare) pattern = "mostly_one_client";
     rows.push({
       key,
@@ -263,7 +281,9 @@ export function computeErrorLog(a: Aggregate, filters: FailureFilters = {}, t: F
       previous: prev,
       share: a.failures[0] > 0 ? cur.count / a.failures[0] : 0,
       change: changeStatus(cur, prev, t),
+      rateChangePct: rateChangePct(cur, prev),
       clientsAffected: clients.length,
+      clientsUsingServices: usingServices,
       topClient: top ? { name: top.client, count: top.count, share: topShare } : null,
       pattern,
       sameDayRiseDays: riseDays,
@@ -321,9 +341,9 @@ export function computeCodeDetail(a: Aggregate, key: string): CodeDetail | null 
   const prefix = key + SEP;
   for (const [k, n] of a.mlDetail) {
     if (!k.startsWith(prefix)) continue;
-    const [, service, mlCode, mlFault] = k.split(SEP);
+    const [, service, mlCode, mlValue] = k.split(SEP);
     const note = ML_DETAIL_NOTES[mlCode];
-    if (note && note.services.includes(service)) mlDetail.push({ service, mlCode, mlFault: mlFault || null, count: n });
+    if (note && note.services.includes(service)) mlDetail.push({ service, mlCode, mlValue: mlValue || null, count: n });
   }
   mlDetail.sort((x, y) => x.mlCode.localeCompare(y.mlCode) || y.count - x.count);
   return {

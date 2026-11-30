@@ -64,7 +64,7 @@ export const CATEGORIES: readonly Category[] = [
     letter: "D",
     label: "Valify platform",
     whoCanFix: "Valify engineering",
-    definition: "A general error where ml_errors records an internal service error (ML code 7000, 703 or 816).",
+    definition: "A general error where ml_errors records an internal code error, the catch-all exception or an inference server error (ML 700, 703, 706, 7000, 90x).",
   },
   {
     id: "provider",
@@ -231,24 +231,33 @@ export const PROVIDER_ERROR_MARKERS: Record<string, { service: string; sqlLike: 
 };
 
 /**
- * General-error codes (4001, 5009, 5015) are split by what ml_errors records (project owner,
- * 2026-11-30). A row whose ml_errors holds one of these internal service error codes counts as
- * Valify platform: the stored exception text is the evidence. Any other row of these codes stays
- * "Owner not confirmed". Stored names seen in BigQuery: 7000 "General service error: ...", 703
- * "Stack key error: ...", 816 "MRZ failed its own check digits". Code 700 "Stack attribute error: ..."
- * also appears (1 row, passport_ocr, since 2026-09-01) and is not listed, so it stays
- * "Owner not confirmed" until the project owner decides.
+ * General-error codes (4001, 5009, 5015) are split by the ML code stored in ml_errors
+ * (project owner, 2026-11-30). ML code names are in docs/bigquery-kb.md, "ML internal error codes".
+ * - Valify platform: 700, 703, 706, 7000 and every 90x code. The ML wiki describes these as
+ *   internal code errors, the catch-all exception, or inference server (VINO) errors.
+ * - Any other ML code under these public codes (816 included) stays "Owner not confirmed".
+ *   816 "Validation failed: failed check digits" can come from a model misreading a character or
+ *   from the document or image itself; BigQuery cannot tell these apart.
  */
 export const GENERAL_ERROR_CODES = ["4001", "5009", "5015"] as const;
-export const INTERNAL_SERVICE_ERROR_ML_CODES: readonly string[] = ["7000", "703", "816"];
+export const INTERNAL_SERVICE_ERROR_ML_CODES: readonly string[] = [
+  "700", "703", "706", "7000",
+  "900", "901", "902", "903", "904", "905", "906", "907",
+];
 
 /**
- * Notes for internal ml_errors codes, shown with live counts in the detail panel.
- * Text is the value stored in ml_errors, with no interpretation.
+ * Notes for ML codes, shown with live counts and the stored value in the detail panel.
+ * Wording from the ML wiki names (and, for 816, the project owner). `valueLabel` names the
+ * stored value shown after the text: 804 structure_fault, 801 the stored document type, 816 failed_checks.
  */
-export const ML_DETAIL_NOTES: Record<string, { services: readonly string[]; label: string }> = {
-  "804": { services: ["passport_ocr"], label: 'ML 804 "No valid MRZ found in document"' },
-  "801": { services: ["passport_ocr"], label: "ML 801 with a short stored value" },
+export const ML_DETAIL_NOTES: Record<string, { services: readonly string[]; label: string; valueLabel: string }> = {
+  "804": { services: ["passport_ocr"], label: "ML 804 MRZ_NOT_FOUND: No MRZ found in the document", valueLabel: "structure_fault" },
+  "801": {
+    services: ["passport_ocr"],
+    label: "ML 801 UNMATCHED_MRZ: The document type in the MRZ does not match the requested type",
+    valueLabel: "stored value",
+  },
+  "816": { services: ["passport_ocr"], label: "ML 816: MRZ check digits failed validation", valueLabel: "failed_checks" },
 };
 
 /**
@@ -335,9 +344,9 @@ export function classifyFailure(k: FailureKey): Classification {
     return {
       key: `${k.code}:internal`,
       code: k.code,
-      reason: `General error with an internal service error recorded (ML ${k.mlCode})`,
+      reason: "General error, with an internal service error recorded in ml_errors",
       category: "valify_platform",
-      note: "ml_errors holds an internal service error code (7000, 703 or 816) for these rows.",
+      note: "ml_errors holds ML code 700, 703, 706, 7000 or a 90x code (internal code error, catch-all exception or inference server error) for these rows.",
       excluded: false,
     };
   }

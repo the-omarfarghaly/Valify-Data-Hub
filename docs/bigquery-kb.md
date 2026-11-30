@@ -660,3 +660,54 @@ All figures from BigQuery on 2026-11-30. Error code facts, categories and the cl
 - **Only one client** used `document_verification` in production from 2026-09-01 to 2026-11-30.
 - **Client denominator.** Production, 31 Oct to 29 Nov 2026 (Cairo days): 44 clients, no NULL or blank `organization_name`, names unique after trim and lower case.
 
+## 12. ML internal error codes (ml_errors)
+
+> **Source:** the ML team's wiki page "Machine Learning APIs" (Error Codes), provided by the Product Manager on 2026-11-30. Code and name copied exactly as given (including the spellings `IMAGE_SHAPE_TO0_LARGE` and `EMPTY_TRASNLITERATION_DICTIONARY_RECEIVED`). Row counts from BigQuery.
+
+**How the counts were taken (2026-11-30):** `public_transaction`, production, `time` from 2026-09-01, `service_name != 'document_verification'` (its `ml_errors` holds `core_bridge`, not ML codes), every `"code": N` in `ml_errors` counted with `REGEXP_EXTRACT_ALL(ml_errors, r'"code":\s*(\d+)')`. No row held more than one code. Stored names differ in wording from the wiki constants (for example 7000 is stored as "General service error: ...", 703 as "Stack key error: 'type'").
+
+| Code | Name | Production rows since 2026-09-01 | MRZ service details (wiki) |
+|---|---|---|---|
+| 700 | STACK_ATTRIBUTE_ERROR | 1 | MRZ service: internal code tries to use an attribute that does not exist (AttributeError). HTTP 422. Message: "stack attribute error: {err}". |
+| 701 | COMMAND_NOT_FOUND | 0 |  |
+| 702 | COMMAND_NOT_RECEIVED | 0 |  |
+| 703 | SERVICE_KEY_ERROR | 27 | MRZ service: a dictionary key is wrong or does not exist. Message: "stack key error: {err}". |
+| 704 | SERVICE_TYPE_ERROR | 0 |  |
+| 705 | DOCUMENT_NOT_RECEIVED | 0 |  |
+| 706 | SERVICE_ATTRIBUTE_ERROR | 0 |  |
+| 707 | SERVICE_NOT_FOUND | 0 |  |
+| 708 | DATA_NOT_DETECTED | 0 |  |
+| 709 | TEXT_DETECTION_ERROR | 0 |  |
+| 710 | TRANSLITERATION_ERROR | 0 |  |
+| 711 | B64_ERROR | 0 | MRZ service: problem with the base64 input. Message: "B64 error: {err}". |
+| 712 | DUMP_ERROR | 0 |  |
+| 713 | BAD_REQUEST_ERROR | 0 | MRZ service: HTTP 400. Messages: "Empty response received", "No images received", "No image received", "No document_type recieved", "No data received". |
+| 714 | FILE_TOO_LARGE | 0 | MRZ service: image size is over the allowed limit. HTTP 400, status_code "4000". Message: "Image size {size}MB is greater than {limit}MB". |
+| 715 | IMAGE_SHAPE_TO0_LARGE | 0 | MRZ service: image dimensions are larger than expected. HTTP 400, status_code "4000". Message: "Image width {width} and height {height} are greater than expected". |
+| 7000 | GENERAL_ERROR | 419 | MRZ service: a catch-all for errors that fit no other code. Message: "General error: {exc}". |
+| 800 | UNMATCHED_DOCUMENT | 0 |  |
+| 801 | UNMATCHED_MRZ | 56 | MRZ service: the document type found in the MRZ does not match the type sent in the request (src_label). The message is the document type found, for example "V" or "P". |
+| 802 | MULTIPLE_FACES_IN_IMAGE | 0 |  |
+| 803 | NO_FACE_IN_IMAGE | 5,590 |  |
+| 804 | MRZ_NOT_FOUND | 777 | MRZ service: no MRZ found in the document. Message: "No MRZ was found". |
+| 805 | EMPTY_STRING_RECEIVED | 0 |  |
+| 806 | NO_SELFIE_RECEIVED | 0 |  |
+| 807 | GREY_SCALE_IMAGE | 0 |  |
+| 808 | EMPTY_TRASNLITERATION_DICTIONARY_RECEIVED | 0 |  |
+| 809 | ALL_TRANSLITERATION_FIELDS_EMPTY | 0 |  |
+| 810 | EMPTY_ID_CROPPER_DICTIONARY_RECEIVED | 0 |  |
+| 900 | VINO_UNREACHABLE | 0 |  |
+| 901 | EXPIRED_CERTIFICATE | 0 |  |
+| 902 | BAD_CERTIFICATE | 0 |  |
+| 903 | MODEL_NOT_LOADED | 0 |  |
+| 904 | EXPIRED_GRACE_PERIOD | 0 |  |
+| 905 | WRONG_INPUT_SHAPE | 0 |  |
+| 906 | WRONG_VINO_NAME | 0 |  |
+| 907 | DEADLINE_EXCEEDED | 0 |  |
+| 816 | (no constant name) | 8 | **Not on the ML wiki page.** Meaning: "Validation failed: failed check digits". The MRZ was read, but its check digits did not validate. Source: the Product Manager, 2026-11-30 |
+
+**Seen in production before 2026-09-01 (all time, failed rows):** 700 (9,029; passport_ocr and facial_recognition, last 2026-09-01), 704 (1; facial_recognition, 2025-10-27), 707 (2,251; egy_nid_transliteration, 2023-06-14 to 2024-01-22), 708 (9; tax_id), 800 (1,949; facial_recognition), 802 (7,998; facial_recognition and liveness_detection), 7000 in facial_recognition, liveness_detection and commercial_register. Code **6001** also appears in `ml_errors` (4 rows, egy_car_license_ocr and new_egy_car_license_ocr, under public code 4202) and is **not on the wiki page**.
+
+**Where each code surfaces (since 2026-09-01):** 700, 703, 816 and 7000 under public 4001; 801 and 804 under 4201; 803 under 4205.
+
+**Use on the Failures page:** see `config/error-categories.ts` (`INTERNAL_SERVICE_ERROR_ML_CODES`, `ML_DETAIL_NOTES`).

@@ -12,8 +12,8 @@ export interface FailureSignature {
   /** ml_errors names an iScore interface error. Only a flag; the text is never read into the app. */
   iscoreError: boolean | null;
   mlCode: string | null;
-  /** ml_errors structure_fault (for example "missing" for ML 804). */
-  mlFault: string | null;
+  /** Stored value for ML 804 (structure_fault), 801 (name) and 816 (failed_checks). */
+  mlValue: string | null;
 }
 
 /**
@@ -40,6 +40,9 @@ export interface FailureFilters {
 /** Worse / Better / No change, judged on rate (see config/thresholds.ts failureThresholds.rateChange). */
 export type ChangeStatus = "worse" | "better" | "no_change" | "too_few" | "no_previous";
 
+/** (current rate - previous rate) / previous rate * 100, rounded to 1 decimal. null when not computable. */
+export type RateChangePct = number | null;
+
 export interface PeriodCount {
   count: number;
   /** count / transactions in the services where it occurs. null when there were no transactions. */
@@ -53,6 +56,7 @@ export interface CategorySummary {
   /** Share of all failures in the current period, 0 to 1. */
   share: number;
   change: ChangeStatus;
+  rateChangePct: RateChangePct;
 }
 
 export interface FailureSummary {
@@ -60,14 +64,14 @@ export interface FailureSummary {
   current: DateRange;
   previous: DateRange;
   transactions: { current: number; previous: number };
-  failures: { current: PeriodCount; previous: PeriodCount; change: ChangeStatus };
+  failures: { current: PeriodCount; previous: PeriodCount; change: ChangeStatus; rateChangePct: RateChangePct };
   /** Failures that carry a reason (any category except "no_code"), 0 to 1. null with no failures. */
   withReasonShare: { current: number | null; previous: number | null };
   categories: CategorySummary[];
   queriedAt: string;
 }
 
-export type ClientPattern = "many_clients_same_day" | "mostly_one_client" | "several_clients";
+export type ClientPattern = "many_clients_same_day" | "only_one_client_uses_service" | "mostly_one_client" | "several_clients";
 
 export interface ErrorLogRow {
   key: string;
@@ -81,7 +85,10 @@ export interface ErrorLogRow {
   /** Share of all failures in the current period, 0 to 1. */
   share: number;
   change: ChangeStatus;
+  rateChangePct: RateChangePct;
   clientsAffected: number;
+  /** Clients with any transaction in the code's services in the current period. */
+  clientsUsingServices: number;
   topClient: { name: string; count: number; share: number } | null;
   pattern: ClientPattern;
   /** Days on which at least `minClients` clients rose together (pattern many_clients_same_day). */
@@ -126,5 +133,5 @@ export interface CodeDetail {
   clients: { client: string; count: number; share: number; clientRate: number | null }[];
   services: { service: string; count: number; share: number }[];
   /** Internal ml_errors codes on these rows (current period), as stored. */
-  mlDetail: { service: string; mlCode: string; mlFault: string | null; count: number }[];
+  mlDetail: { service: string; mlCode: string; mlValue: string | null; count: number }[];
 }
