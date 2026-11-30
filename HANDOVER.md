@@ -1,0 +1,442 @@
+# Product Pulse: Handover
+
+> **Written:** 2026-11-30, at the end of iteration 1 (Service Performance page).
+> **Branch:** `claude/zen-curie-ygc18s` (all work is pushed here; there is no `main` branch yet).
+> **For:** whoever builds the next iteration, a person or a Claude session.
+
+This document tells you what exists, why it was built that way, what is still open, and exactly how to continue. Read it top to bottom once. After that, use it as a reference.
+
+---
+
+## 0. Start here (read in this order)
+
+1. **This file**, sections 1 to 4. It takes about 15 minutes.
+2. **`CONTEXT.md`**: the product goal, the users, the non-negotiable rules, and every decision made so far.
+3. **`docs/bigquery-kb.md`**: how Valify's BigQuery data works. Section 10 holds everything learned while building this page.
+4. **`docs/error-code-fault-mapping.md`**: what is still missing to build the "Cause" column.
+5. **`docs/design-gaps.md`**: where and why the build differs from the design.
+
+Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at the start of every task, then confirm details in BigQuery directly.** Never guess a table, field, metric or threshold.
+
+---
+
+## 1. What this system is
+
+**Valify Product Pulse** is an internal analytics dashboard for the Product and Tech teams at Valify (RegTech: eKYC, identity verification, KYB, sanctions screening, MENA region). Each page answers one question and leads to one decision.
+
+| # | Page | Question | Status |
+|---|---|---|---|
+| 1 | Pulse | Is anything on fire, and what changed? | Not started (nav shows "soon") |
+| 2 | **Service Performance** (shown as "Service health") | Which service is degrading, and is it our fault? | **Built.** "Is it our fault" is pending (Cause column) |
+| 3 | Journey | Where do users fall out, and who feels it worst? | Not started |
+| 4 | Definitions | What does each number mean? | Not started |
+
+**Users** open the page when something looks wrong and need to know in a few seconds which service to look at.
+
+### 1.1 What works today
+
+- Live page on Vercel (project name not recorded, see section 7.3) at `/service-performance`; `/` redirects there.
+- Per service, for Production or Stage, for a chosen period: **calls**, **success rate**, **success rate change** vs the previous period of the same length, **status** (Worse, Stable, Better, Can't compare), and a volume flag.
+- Filters: Environment (Production, Stage) and Period (7, 30, 90 days, Custom). Kept in the URL.
+- Sorting on every column except Cause, both directions. Kept in the URL.
+- Light and dark themes, reduced motion, keyboard access, WCAG AA (checked with axe-core).
+- States: loading, empty, error with retry, nothing to compare.
+- Results cached for 12 hours, plus a "Refresh now" button.
+
+### 1.2 What does not work yet
+
+- **Cause column** ("is it our fault") shows "Coming soon". Blocked on the error code fault mapping (section 9.1).
+- **Latency** is not shown. Blocked on engineering confirming what `last_updated` means (section 9.2).
+- **No automated tests.** Logic was checked by scripts and browser runs during the build, but nothing runs in CI.
+- **Credentials are a personal Google login** (the project owner's), not a service account. See section 7.
+
+---
+
+## 2. Architecture
+
+### 2.1 Stack
+
+| Part | Choice | Version |
+|---|---|---|
+| Framework | Next.js, App Router, TypeScript | Next 15.5, React 19.1 |
+| Data | Google BigQuery via `@google-cloud/bigquery` | 9.x |
+| Hosting | Vercel (Hobby plan, see 7.4) | |
+| Styling | CSS Modules + CSS variables (no Tailwind) | |
+| Fonts | Montserrat, self-hosted via `next/font/local` | |
+
+### 2.2 How a request flows
+
+```
+Browser  GET /service-performance?env=stage&period=7&sort=calls&dir=desc
+   |
+   v
+app/service-performance/page.tsx           (server component, force-dynamic)
+   | parseFilters()  -> env, period, date range (Cairo days)
+   | parseSort()     -> sort key and direction
+   |
+   +--> <PulseHeader>  with <UpdatedLine> inside <Suspense>
+   +--> <Filters>      (client: changes the URL with router.push)
+   +--> <Suspense key=env:start:end fallback=<LoadingState>>
+            <Results>  (server)
+               getServicePerformance(env, range)
+                  React cache()        -> one query per request, shared with UpdatedLine
+                  unstable_cache()     -> 12 hour cache, tag "bigquery"
+                  runQuery()           -> read-only guard, 5 GiB cost cap, BigQuery
+               buildViewModel(rows)    -> status, flags, counts
+               -> <ErrorState> | <EmptyState> | <ResultsView> (client: sorting, animation)
+```
+
+Key points:
+- **BigQuery is only called on the server.** `lib/bigquery/client.ts` imports `server-only`, so a client import fails the build.
+- **The Suspense key is the filter set.** Changing environment or dates remounts the results and shows the loading skeleton. Sorting does not change the key: it sorts in the browser and updates the URL with `history.replaceState`, with no server round trip.
+- **Two caches.** `cache()` from React removes duplicate calls inside one request (the header and the table use the same data). `unstable_cache` keeps results across requests for 12 hours, keyed by environment and dates.
+- **Refresh now** calls a server action (`app/service-performance/actions.ts`) that runs `revalidateTag("bigquery")`, then `router.refresh()`.
+
+### 2.3 File map
+
+| Path | What it does | Touch it when |
+|---|---|---|
+| `app/layout.tsx` | Fonts, global CSS, theme script that runs before paint | Adding global providers or fonts |
+| `app/page.tsx` | Redirects `/` to `/service-performance` | Pulse page is built (point `/` at it) |
+| `app/service-performance/page.tsx` | Page shell: reads URL, lays out header, filters, results | Adding sections to this page |
+| `app/service-performance/actions.ts` | Server action for "Refresh now" | Changing refresh behavior |
+| `components/pulse/` | Shared frame for every Pulse page: `PulseHeader` (nav, title, artwork), `ThemeToggle`, `icons`, `pulse.module.css` | Adding a page to the nav (`PAGES` in `PulseHeader.tsx`) |
+| `components/service-performance/DataSections.tsx` | Server components `Results` and `UpdatedLine`; error handling and logging | Changing what happens on load or failure |
+| `components/service-performance/ResultsView.tsx` | Client: summary cards, table, sorting, count-up and row animations, footnote | Most UI changes to the table |
+| `components/service-performance/Filters.tsx` | Client: environment and period controls, custom date form | Adding a filter |
+| `components/service-performance/States.tsx` | Loading skeleton and empty state | |
+| `components/service-performance/ErrorState.tsx` | Error card with "Try again" | |
+| `components/service-performance/RefreshButton.tsx` | "Refresh now" | |
+| `config/thresholds.ts` | Every status and flag threshold | Changing what counts as Worse, Better, or a volume flag |
+| `lib/bigquery/client.ts` | The only BigQuery client: credentials, read-only guard, cost cap | Changing credentials or cost limits |
+| `lib/bigquery/cache.ts` | `cached()` wrapper, 12 hour revalidate, `refreshAll()` | Changing cache time |
+| `lib/data/service-performance.ts` | The SQL and the typed data function `getServicePerformance` | Changing what data the page gets |
+| `lib/data/service-performance-types.ts` | Shared types, `ENVIRONMENTS`, `DATA_START` dates | Adding an environment |
+| `lib/dates.ts` | Cairo dates, ranges, formatting | |
+| `lib/service-performance/filters.ts` | URL to filters and back, presets, defaults | Adding a URL parameter |
+| `lib/service-performance/view-model.ts` | Pure logic: status per service, volume flags, counts | Changing status rules |
+| `lib/service-performance/sort.ts` | Pure logic: sort keys, directions, URL params, labels | Adding a sortable column |
+| `styles/tokens.css` | Valify brand tokens + light and dark theme variables + status colors | Changing colors |
+| `styles/pulse.css` | Keyframes, skeleton shimmer, focus ring, reduced motion, responsive helpers | Changing motion |
+| `design/service-performance/` | The original Claude Design handoff bundle (reference only, not served) | Comparing against the design |
+| `docs/` | Knowledge base, wiki copy, fault mapping gaps, design gaps | Every time you learn something about the data |
+
+---
+
+## 3. The data
+
+### 3.1 Source
+
+- **Project:** `valify-cloud`, **location:** `europe-west1`.
+- **Table:** `valify-cloud.valifyanalytics.public_transaction`, one row per API call (about 30.9M rows, about 20 GB). Replicated from the platform database (inferred from naming, not confirmed).
+- **Why this table:** it is the only one with error codes, which the "is it our fault" question needs. `contract_management_reporting_views.daily_transactions` is cheaper but has no error codes and does not fully match (see KB Section 10, Open Question #24).
+
+### 3.2 Fields used and what they mean (all verified in BigQuery, 2026-11-29)
+
+| Field | Type | Used as | Verified fact |
+|---|---|---|---|
+| `environment` | STRING | Filter | Only `production` and `stage` exist. The KB once said `sandbox`; that is wrong |
+| `service_name` | STRING | Row | Never NULL. 17 services in production in the last 30 days, about 23 in stage |
+| `status` | BOOLEAN | Success | Real BOOLEAN here (STRING in other tables). Never NULL over 90 days |
+| `time` | STRING | Day | UTC text in three formats; see 3.4 |
+
+### 3.3 Metric definitions
+
+| Metric | Definition |
+|---|---|
+| Calls | Number of rows in the period |
+| Success rate | Rows with `status = true` divided by all rows |
+| Success rate change | Current success rate minus previous success rate, in percentage points |
+| Volume change | (Current calls minus previous calls) divided by previous calls, in percent |
+| Period | Whole Cairo calendar days. Presets end yesterday (last complete day). Custom may end today |
+| Previous period | Same number of days, ending the day before the selected start |
+
+**Caveat that matters:** for `liveness_detection` and `document_verification`, `status = true` means the API call worked, not that the person passed liveness or the document was approved. The verdicts are in `meta_data` and `ml_errors` (KB Table 3 gotchas). The page does not say this yet (backlog item B2).
+
+### 3.4 Gotchas that will bite you
+
+1. **`time` is text in three formats:** `2026-11-28 12:07:47.018957+00:` (truncated offset), `2026-11-28 09:29:56.834089+00:00`, and `2026-11-19 20:19:35+00:00` (whole seconds). The KB's older "safe" pattern drops the third. Use:
+   ```sql
+   SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(time, 1, 19), 'UTC')
+   ```
+2. **Day boundaries are Cairo time** (`DATE(ts, 'Africa/Cairo')`), to match the Contract Management portal. Pre-filter with `SUBSTR(time, 1, 10)` and one day of margin, then apply the exact Cairo filter. The SQL already does this.
+3. **`error_codes` is not JSON when populated.** It is quoted text like `"4201 - Incorrect document type..."`, sometimes in Arabic. Empty is `{}`. Extract with `REGEXP_EXTRACT(error_codes, r'(\d{4}) - ')`.
+4. **Never read `meta_data` or `ml_errors` on a schedule.** The tables are not partitioned, so a query scans whole columns. Without those columns the page query scans about 1.8 GB; with `meta_data` it is about 16 GB, which the 5 GiB cap will refuse.
+5. **Data starts** on 2019-12-02 (production) and 2019-09-06 (stage). These dates are in `DATA_START` and drive the "nothing to compare" message.
+6. **The stage environment is noisy:** many test services with 1 to 30 calls. The 100 call minimum (section 4) keeps them out of Worse and Better.
+
+### 3.5 The SQL
+
+It lives in `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts`. Parameters: `@environment`, `@start_date`, `@end_date` (YYYY-MM-DD strings, cast with `DATE()` in SQL), `@tz` (`Africa/Cairo`). It returns one row per service with current and previous calls and successes. To run it by hand (for example through the BigQuery MCP connector), replace the parameters with literals.
+
+**Reference numbers to sanity-check against** (production, 30 Oct to 28 Nov 2026 vs 30 Sep to 29 Oct 2026): `ocr` 691,470 calls at 94.62%; `biometrics` 1,247 calls at 76.34%, down 2.09 points (the only Worse). Production, 2 to 31 Dec 2019: `ocr` 144 calls at 59.03% (matches the design's own example).
+
+### 3.6 Costs
+
+Each uncached query bills about 1.8 GB to `valify-cloud` (Valify's billing account, not the person logged in). The query reads the same columns whatever the range, so cost does not grow with longer periods. Cached results last 12 hours per environment and date range.
+
+---
+
+## 4. Status logic and thresholds
+
+All in `config/thresholds.ts`, applied in `lib/service-performance/view-model.ts`. Chosen by Claude on the owner's instruction "not super strict" (2026-11-29).
+
+| Rule | Value | Effect |
+|---|---|---|
+| `successRatePts.red` | 2 | Down 2.00 points or more is **Worse** |
+| `successRatePts.green` | 2 | Up 2.00 points or more is **Better**; in between is **Stable** |
+| `minCallsToCompare` | 100 | Fewer than 100 calls in either period is **Can't compare** ("Fewer than 100 calls") |
+| `volumeChangePct.drop` | 50 | Calls down 50% or more shows "Big drop" |
+| `volumeChangePct.rise` | 100 | Calls up 100% or more shows "Big rise" |
+
+Details:
+- Status compares the change **as shown, rounded to 2 decimals**, so "-2.00" and "Worse" always agree.
+- No earlier calls means **Can't compare** ("No earlier data"). If every row is in that state, the page shows the "Nothing to compare with" banner.
+- Volume flags do not change status.
+- Services with zero calls in the selected period are hidden.
+
+**Why these numbers:** in a normal week, most production services moved less than 2 points and volume moved up to 37%. Re-check them after a month of real use (backlog B9).
+
+---
+
+## 5. The UI
+
+### 5.1 Design source
+
+The Claude Design handoff is committed in `design/service-performance/`. `Main.dc.html` holds the full template and its logic; the other `.dc.html` files are the same template in different states. To view it, run a static server in that folder (`python3 -m http.server`) and open `Main.dc.html`. Every intentional difference is listed in `docs/design-gaps.md` (14 items).
+
+### 5.2 URL parameters (shareable links)
+
+| Param | Values | Default |
+|---|---|---|
+| `env` | `production`, `stage` | `production` |
+| `period` | `7`, `30`, `90`, `custom` | `30` |
+| `from`, `to` | `YYYY-MM-DD` (only with `period=custom`; `to` cannot be after today) | |
+| `sort` | `status`, `service`, `calls`, `rate`, `rateChange` | `status` |
+| `dir` | `asc`, `desc` | depends on column |
+
+Invalid values fall back to the defaults silently. Defaults are left out of links to keep them short.
+
+### 5.3 Sorting
+
+- The first click on a column shows problems first: Status worst first, Success rate lowest first, Success rate change biggest drop first, Calls most first, Service A to Z. The second click reverses.
+- Rows that cannot be compared always stay at the bottom.
+- Within Status: Worse by biggest drop, Better by biggest rise, Stable by most calls.
+
+### 5.4 Accessibility rules (keep them)
+
+- Status is never color alone: always icon + word (+ number).
+- All controls are real buttons or links with visible focus (`--focus`, 2px).
+- Column headings carry `aria-sort`; sort changes are announced through a hidden live region.
+- The scrollable table region is focusable and labelled.
+- `prefers-reduced-motion` turns off every animation (CSS in `styles/pulse.css` plus a check in the count-up hook).
+- Contrast is WCAG AA in both themes. The design's 90% opacity on the status number failed AA and was removed.
+
+How to check: run axe-core in Playwright against each state, in light and dark (see 8.3).
+
+### 5.5 Copy rules
+
+Plain English. **No em dashes or en dashes anywhere.** Client names masked by default (no client names appear on this page yet; any new page that shows `organization_name` must mask it).
+
+---
+
+## 6. Running it locally
+
+```bash
+npm install
+```
+```bash
+cp .env.example .env.local
+```
+Put a credential in `GOOGLE_SERVICE_ACCOUNT_KEY` (section 7), then:
+```bash
+npm run dev
+```
+Open http://localhost:3000.
+
+Checks before every commit:
+```bash
+npx tsc --noEmit
+```
+```bash
+npm run lint
+```
+```bash
+npm run build
+```
+
+---
+
+## 7. Credentials and deployment
+
+### 7.1 Current credential: personal Google login (temporary)
+
+The owner cannot create a service account (no IAM rights on `valify-cloud`). So `GOOGLE_SERVICE_ACCOUNT_KEY` in Vercel holds the owner's `authorized_user` file from `gcloud auth application-default login`, base64 encoded. `lib/bigquery/client.ts` accepts both that and a service account key, with no code change.
+
+**Risks:** every visitor queries as the owner; it breaks if the owner revokes the login, loses access, leaves, or Google forces re-authentication. When it breaks, the Vercel logs say `Service Performance query failed (Google login expired ...)`.
+
+**How to renew it (Windows, Command Prompt):**
+1. `gcloud auth application-default login`
+2. `powershell -NoProfile -Command "[Convert]::ToBase64String([IO.File]::ReadAllBytes($env:APPDATA + '\gcloud\application_default_credentials.json')) | Out-File -Encoding ascii -NoNewline ($env:USERPROFILE + '\pp-key.txt')"`
+3. `dir "%USERPROFILE%\pp-key.txt"` (expect 512 bytes)
+4. `clip < "%USERPROFILE%\pp-key.txt"`
+5. Vercel: Settings, Environment Variables, edit `GOOGLE_SERVICE_ACCOUNT_KEY`, paste, save, then Redeploy.
+6. `del "%USERPROFILE%\pp-key.txt"`
+
+Note: in Command Prompt, `Set-Clipboard` failed silently when tried, so use the file and `clip` route above.
+
+### 7.2 Target credential: service account (when an IAM admin can help)
+
+Ask someone with Owner or IAM Admin on `valify-cloud` to:
+1. Create service account `product-pulse-reader`.
+2. Grant **BigQuery Job User** (project) and **BigQuery Data Viewer** (ideally only on dataset `valifyanalytics`).
+3. Create a JSON key, base64 it, and put it in the same Vercel variable. Redeploy.
+
+If key creation is blocked by org policy (`iam.disableServiceAccountKeyCreation`), use Workload Identity Federation with Vercel OIDC instead; that needs a small change in `lib/bigquery/client.ts`.
+
+### 7.3 Vercel
+
+- The owner created the project by importing the GitHub repo. **The project name was not recorded**; Vercel's default would be `valify-data-hub`. Check the Vercel dashboard and write it here.
+- A Vercel token is saved as a network secret on the Claude cloud environment "Valify-Data-Hub" (host `api.vercel.com`). It can read the user but **cannot create projects or list teams**, and it did not see the owner's project, so it is not useful for deploys. Create a token with full scope for the right team if a Claude session should deploy.
+- Pushes to the linked branch deploy automatically if the project is linked to `claude/zen-curie-ygc18s`. Otherwise use Deployments, then Redeploy.
+- Environment variables only apply to new deployments.
+- **Turn on Deployment Protection** (Settings, Deployment Protection, Vercel Authentication): the page exposes internal volumes and runs queries as the owner.
+
+### 7.4 Cost and terms
+
+Everything is $0 to the owner. BigQuery is billed to Valify. Vercel Hobby is free, but **Vercel's terms limit Hobby to non-commercial personal use**; an internal company tool may need a company Vercel team or another internal host. Raise this with IT.
+
+---
+
+## 8. How to verify changes
+
+### 8.1 Logic
+
+`view-model.ts`, `sort.ts`, `filters.ts` and `dates.ts` are pure. The fastest check is a small script run with `npx tsx` (it resolves the `@/` alias). There is no test runner yet; adding Vitest is backlog item B10.
+
+### 8.2 Data
+
+Run the SQL through the BigQuery MCP connector with literals and compare against the reference numbers in 3.5. Use `dryRun: true` first for any new query to see bytes scanned.
+
+### 8.3 UI without credentials (method used in iteration 1)
+
+A Claude session may have BigQuery access only through the MCP connector, with no key for the app. To check the UI with real data:
+1. Run the page's SQL through the MCP connector and save the rows as JSON in the scratchpad, keyed `"<env>:<start_date>"`.
+2. Temporarily patch `runQuery` in `lib/bigquery/client.ts` to return rows from that file when an env var such as `PP_LOCAL_FIXTURE` is set.
+3. `npx next dev`, then use Playwright (pre-installed) for screenshots, keyboard checks and axe-core.
+4. **Revert the patch before committing** (`grep PP_LOCAL lib/bigquery/client.ts` must return nothing).
+
+Gotcha: two dev servers on the same folder share `.next/cache`, so cached results leak between them. Use an uncached date range to test the error state.
+
+---
+
+## 9. Open questions (blocking or important)
+
+| # | Question | Blocks | Who can answer |
+|---|---|---|---|
+| 9.1 | Fault owner for each error code (20 codes) and 4 decisions; full list in `docs/error-code-fault-mapping.md`. Only 5015 is confirmed (Valify system, per the Azure DevOps wiki) | Cause column | Product owner + Core engineering |
+| 9.2 | Is `last_updated` minus `time` the API response time, or can `last_updated` change later? (KB OQ #23). Medians look plausible for server-only services (cropper 50 ms, ocr about 2 s) but include user time for liveness (about 25 s) | Latency view | Core engineering |
+| 9.3 | Why `daily_transactions` is 11 to 115 calls per week lower than raw for 7 services after aligning to Cairo days (KB OQ #24) | Using the cheaper table | Contract Management portal owner |
+| 9.4 | Should "success" mean the verdict for liveness and document verification, not API success? | B2 | Product owner |
+| 9.5 | Where should this be hosted long term (Vercel Hobby terms, personal credential)? | Production readiness | IT |
+| 9.6 | Vercel project name | Docs | Owner (check dashboard) |
+
+---
+
+## 10. Backlog for the next iteration (prioritized, with steps)
+
+Each item says why, where to change, and how to check. Do them in order unless the owner says otherwise.
+
+### B1. Warn on volume drops only (small, highest leverage)
+
+**Why:** the design review (2026-11-29) found that "Big rise" uses the same amber warning as "Big drop". In the default 30-day view, 6 of 17 services carry it, mostly planned traffic moves (for example `document_verification` replacing `ocr`). The warning loses meaning.
+**Steps:**
+1. In `ResultsView.tsx`, `VolumeChange`: for `volumeFlag === "rise"`, render plain `s.sub` text (for example "+222.7% vs previous") without the alert icon or warning color.
+2. Keep `volumeChangePct.rise` in the config (it may feed a future volume view) or remove it; update the footnote either way.
+3. Update `docs/design-gaps.md` item 6.
+**Check:** default view shows the triangle only on drops of 50% or more.
+
+### B2. Explain "success" per service
+
+**Why:** readers may take 69.83% for liveness as a pass rate.
+**Steps:** add a short muted note under the service name for `liveness_detection` and `document_verification` ("API success, not pass rate"), or a footnote line; later, move definitions to the Definitions page. Get the owner's answer to 9.4 first if the metric itself should change.
+
+### B3. Cause column ("is it our fault")
+
+**Prerequisite:** 9.1 answered.
+**Steps:**
+1. Add a mapping file, for example `config/error-code-faults.ts`: code to bucket (`valify`, `upstream`, `client`, `end_user`, `business`, `rate_limit`, `unknown`).
+2. Extend the SQL (or add a second function in `lib/data/`) to count failures by extracted code per service and period: `REGEXP_EXTRACT(error_codes, r'(\d{4}) - ')`. Read `error_codes` only, never `meta_data`. Dry-run to confirm bytes stay under the 5 GiB cap.
+3. Bucket in `view-model.ts`; show for example "38% our system" with an icon and text, plus a tooltip or detail with the top codes.
+4. Treat `{}` failures as "No reason recorded" unless the owner decides otherwise.
+5. Remove "Coming soon"; update the footnote and `docs/design-gaps.md`.
+**Check:** numbers reconcile with a hand-run query for one service.
+
+### B4. Row detail (drill-down)
+
+**Why:** a Worse row is a dead end today.
+**Steps:** add `app/service-performance/[service]/page.tsx` (same URL filters), showing a daily trend of calls and success rate, the top error codes, and (masked) clients. Use `organization_name` only with masking (for example "Client A", stable per session or by hashed name). Load the `dataviz` skill before building charts.
+
+### B5. Latency view
+
+**Prerequisite:** 9.2 answered. Owner wants success, latency and volume as separate views (possibly subpages). Add a view switch or subroutes (`/service-performance/latency`), a new data function with percentiles (`APPROX_QUANTILES`), and latency thresholds in `config/thresholds.ts`.
+
+### B6. Volume view
+
+Same pattern as B5, focusing on call volume trends and drops. Reuse `volumeChangePct`.
+
+### B7. Pulse page (page 1)
+
+"Is anything on fire, and what changed?" Likely a summary across services (Worse count, biggest drops, volume drops) linking into Service Performance. Mark it ready in `PAGES` (`components/pulse/PulseHeader.tsx`) and point `/` at it in `app/page.tsx`.
+
+### B8. Definitions page (page 4)
+
+Render metric definitions, thresholds (read from `config/thresholds.ts`, never duplicated) and data caveats. Move the long footnote there and link to it.
+
+### B9. Review thresholds after a month
+
+Pull 4 to 8 weeks of week-on-week changes per service and check how often each status fires. Adjust `config/thresholds.ts` with the owner.
+
+### B10. Automated tests
+
+Add Vitest for `view-model.ts`, `sort.ts`, `filters.ts`, `dates.ts` (pure, easy). Add a Playwright smoke test using the fixture approach in 8.3, built properly as a test-only data provider instead of a patch.
+
+### B11. Move to a service account
+
+See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the personal-login notes from `README.md` and this file.
+
+### B12. Small cleanups
+
+- `lib/bigquery/client.ts` uses the deprecated `credentials` option (prints a warning). Switch to an `auth` object when convenient.
+- "Refresh now" can be clicked repeatedly; each click clears all cached results. Consider a short cooldown.
+- The design review also suggested a one-line legend under the summary cards and dropping the duplicate number from the status badge (polish).
+
+---
+
+## 11. Conventions for adding things
+
+**A new page:**
+1. Confirm every table and field in BigQuery first; write findings into `docs/bigquery-kb.md`.
+2. `lib/data/<page>.ts`: one typed function, SQL with `@named` params, `runQuery`, wrapped with `cached(...)` and React `cache()`.
+3. `app/<page>/page.tsx` as a server component; reuse `PulseHeader`, mark the page ready in `PAGES`.
+4. Put thresholds in `config/`, tokens in `styles/tokens.css`. Build loading, empty, error and edge states.
+5. Mask client names.
+
+**A new data source:** add its client under `lib/` next to `lib/bigquery/`, keep it server-only and read-only, and document it in the KB.
+
+**Knowledge base:** if BigQuery and the KB disagree, trust BigQuery, mark the KB text **[Corrected YYYY-MM-DD]**, and never delete the old text.
+
+**Commits:** small, descriptive, on the session branch. No model names in commits or code.
+
+---
+
+## 12. History
+
+| Date | Commit | What |
+|---|---|---|
+| 2026-11-29 | `3be9839` | Knowledge base added with Service Performance findings |
+| 2026-11-29 | `b8714d7` | Next.js app, read-only BigQuery client, data function, placeholders |
+| 2026-11-29 | `fa02d33` | Page built from the design handoff, all states, accessibility |
+| 2026-11-29 | `396701c` | Personal Google login supported as the credential |
+| 2026-11-29 | `5c86eb4` | Column sorting; "Change" renamed to "Success rate change" |
+| 2026-11-30 | this file | Handover |

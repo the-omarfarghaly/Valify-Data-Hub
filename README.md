@@ -2,7 +2,7 @@
 
 Internal product analytics dashboard for Product and Tech teams. Built with Next.js (App Router, TypeScript), reading Valify's BigQuery on the server.
 
-Start with `CONTEXT.md` (goals, rules, decisions) and `docs/bigquery-kb.md` (how the data works).
+Start with `HANDOVER.md` (full guided handover), then `CONTEXT.md` (goals, rules, decisions) and `docs/bigquery-kb.md` (how the data works).
 
 ## Run locally
 

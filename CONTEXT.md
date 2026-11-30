@@ -1,6 +1,6 @@
 # Valify Product Pulse: Project Context
 
-Read this file and `docs/bigquery-kb.md` at the start of every task, then confirm details in BigQuery directly.
+Read this file and `docs/bigquery-kb.md` at the start of every task, then confirm details in BigQuery directly. For the full system handover and next steps, see `HANDOVER.md`.
 
 ## What we are building
 
