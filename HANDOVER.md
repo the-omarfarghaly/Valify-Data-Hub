@@ -8,6 +8,69 @@ This document tells you what exists, why it was built that way, what is still op
 
 ---
 
+## Why this data hub exists (product perspective)
+
+### The problem
+
+Valify sells verification services (OCR, liveness, face match, document verification, identity and credit inquiries, sanctions screening, OTP) to banks, fintechs and other regulated clients in MENA. Every one of those services produces data in BigQuery on every call. Before this project, getting an answer to "is something wrong?" meant someone writing SQL by hand against tables with known traps:
+- status stored as text in some tables and as true/false in others
+- three different time formats
+- error codes stored as quoted text, not JSON
+- a non-production environment named `stage`, not `sandbox` as the docs said
+
+Answers came late, depended on who wrote the query, and were hard to compare from one person to the next.
+
+The project owner's framing: **Product and Tech teams open this page when something looks wrong and need to know in a few seconds which service to look at.** That is the job.
+
+### What the hub is meant to be
+
+**Valify Data Hub** (this repository) is the home for internal product analytics. **Product Pulse** is its first product: a small set of pages where **each page answers one question and leads to one decision.** That rule is the product's spine:
+
+| Page | Question | Decision it supports |
+|---|---|---|
+| Pulse | Is anything on fire, and what changed? | Do I need to act today, and where? |
+| Service Performance | Which service is degrading, and is it our fault? | Which team picks this up: our engineering, a provider, or the client? |
+| Journey | Where do users fall out, and who feels it worst? | Which step of the user journey to fix first, and for which clients |
+| Definitions | What does each number mean? | Can I trust and repeat this number? |
+
+Three principles make it more than a set of charts:
+1. **One trusted definition per number.** Every metric is defined once, checked against BigQuery, and written down (`docs/bigquery-kb.md`, later the Definitions page). Two people looking at "success rate" should see the same thing.
+2. **Comparison, not just totals.** A number alone says little. Each view compares a period with the one before and says plainly whether it got worse, better or stayed stable, with thresholds kept in one place (`config/thresholds.ts`).
+3. **Safe by default.** Read-only access, client names masked, status never shown by color alone, and every view shareable as a link, so a conversation in Slack starts from the same screen.
+
+### Who benefits, and how
+
+- **Product managers:** see service health and journey drop-off without waiting on a query, and back roadmap decisions with consistent numbers.
+- **Engineering and on-call:** spot a degrading service, then (once the Cause column lands) see whether the failures are from our system, a provider, or client input.
+- **Leadership and client-facing teams (later):** a shared, plain-English view of how services perform, with clients masked.
+
+### How it can be extended
+
+The architecture was built for this: one read-only data layer (`lib/bigquery/`), one typed data function per page (`lib/data/`), shared page frame (`components/pulse/`), and thresholds and tokens in config. Adding a page or a data source should not require reworking what exists (see section 11).
+
+The data sources below are **confirmed to exist** in BigQuery (see `docs/bigquery-kb.md`). Which extensions to build, and in what order, is a product decision for the owner; these are options, not commitments.
+
+**Within Product Pulse (planned):**
+- **Cause and drill-down** for Service Performance: failures split by fault owner, daily trend, top error codes, masked clients (backlog B3, B4).
+- **Latency and volume views**, as separate views or subpages, as the owner asked (B5, B6).
+- **Pulse** as the landing page and **Definitions** as the single source of meaning (B7, B8).
+- **Journey**, using `public_bundlesession` (user journeys) and `public_servicesession` (each service step inside a journey), plus the mobile SDK telemetry tables (`public_sdkeventlog`, `public_sdkeventaction`, `public_sdkeventerror`) for on-device drop-off. Note from the KB: SDK telemetry only covers clients that integrate the SDK, so API-only clients have no on-device visibility.
+
+**Beyond Product Pulse (possible new products in the hub):**
+- **Verdict quality views**: liveness pass rate and document decision rates (APPROVED, DECLINED, FAILED), which differ from API success. The fields are mapped in the KB but read from `meta_data` and `ml_errors`, which cost about 16 GB per scan; they need a cheaper design (for example a scheduled summary table) before going on a dashboard.
+- **Commercial views**: contract consumption, billable usage, monthly recurring revenue and alerts from the `contract_management_reporting_views` dataset. These already exist in that dataset as views; the hub could show them next to service health, so a quality drop can be read against a client's contract and usage. This touches finance data, so it needs the owner's and finance's agreement on access.
+- **Alerts**: once thresholds have been tuned (B9), the same rules that mark a service "Worse" could send a message to Slack or email, so people do not have to open the page to find out.
+- **Release and model impact**: the KB records events such as the liveness pass-rate drop on 2026-11-10 with an unknown cause. A view that lines up service changes against version fields (`api_version`, `service_version`) would help answer "did our release cause this?".
+
+### What success looks like
+
+The owner has not set targets. Reasonable signals to agree on with them:
+- the page is the first link shared when someone asks "is X broken?"
+- fewer ad-hoc SQL requests to whoever owns the data
+- disagreements about what a number means get settled by the Definitions page, not a meeting
+
+---
+
 ## 0. Start here (read in this order)
 
 1. **This file**, sections 1 to 4. It takes about 15 minutes.
