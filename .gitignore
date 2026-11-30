@@ -44,3 +44,8 @@ next-env.d.ts
 *.json.key
 service-account*.json
 !.env.example
+
+# local test data (real BigQuery rows with client names; HANDOVER 8.3)
+fixture-*.json
+fixtures/
+*.fixture.json

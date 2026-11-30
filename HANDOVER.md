@@ -105,7 +105,7 @@ Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at th
 - Sorting on every column except Cause, both directions. Kept in the URL.
 - Light and dark themes, reduced motion, keyboard access, WCAG AA (checked with axe-core).
 - States: loading, empty, error with retry, nothing to compare.
-- Results cached for 12 hours, plus a "Refresh now" button.
+- Results cached for 12 hours. "Refresh now" and a browser reload query BigQuery again (2026-11-30).
 
 ### 1.2 What does not work yet
 
@@ -504,3 +504,4 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 | 2026-11-29 | `396701c` | Personal Google login supported as the credential |
 | 2026-11-29 | `5c86eb4` | Column sorting; "Change" renamed to "Success rate change" |
 | 2026-11-30 | this file | Handover |
+| 2026-11-30 | branch `claude/cool-brown-i9tdzj` | Failures page, error categories config, ML codes in the KB, refresh on browser reload |
