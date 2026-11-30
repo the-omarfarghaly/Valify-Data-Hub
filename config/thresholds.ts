@@ -33,3 +33,43 @@ export const thresholds = {
 } as const;
 
 export type Thresholds = typeof thresholds;
+
+/**
+ * Failures page thresholds. PROPOSED starting values (prompt for the Failures page, 2026-11-30),
+ * not decisions. The real distributions are in the Module 3 report; the Product Manager confirms.
+ */
+export const failureThresholds = {
+  /** "Higher than other clients": client rate divided by overall rate. */
+  higherThanOthers: {
+    /** Ratio at or above this value. */
+    minRatio: 2.0,
+    /** And at least this many failures for that client and code in the period. */
+    minCount: 30,
+  },
+  /** "Mostly one client": one client has at least this share (0 to 1) of a code's failures. */
+  mostlyOneClient: {
+    minShare: 0.8,
+  },
+  /**
+   * "Many clients on the same day": on one day, at least `minClients` clients each have a count
+   * for the code that is at least `riseFactor` times their daily average for that code in the
+   * previous period, and at least `minDailyCount`.
+   */
+  manyClientsSameDay: {
+    minClients: 3,
+    riseFactor: 3,
+    minDailyCount: 10,
+  },
+  /**
+   * Worse / Better / No change for a code or category, judged on its rate (failures per
+   * transaction in the services where it occurs), so a change in traffic alone does not count.
+   */
+  rateChange: {
+    /** Rate up this many percent or more: "Worse". Down this many percent or more: "Better". */
+    relativePct: 20,
+    /** Fewer failures than this in both periods: "No change" is not judged ("Too few to compare"). */
+    minCount: 30,
+  },
+} as const;
+
+export type FailureThresholds = typeof failureThresholds;

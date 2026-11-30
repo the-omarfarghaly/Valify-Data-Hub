@@ -32,6 +32,7 @@ The project owner's framing: **Product and Tech teams open this page when someth
 | Service Performance | Which service is degrading, and is it our fault? | Which team picks this up: our engineering, a provider, or the client? |
 | Journey | Where do users fall out, and who feels it worst? | Which step of the user journey to fix first, and for which clients |
 | Definitions | What does each number mean? | Can I trust and repeat this number? |
+| Failures | Why are transactions failing, and who can fix it? | Which team or client to contact first |
 
 Three principles make it more than a set of charts:
 1. **One trusted definition per number.** Every metric is defined once, checked against BigQuery, and written down (`docs/bigquery-kb.md`, later the Definitions page). Two people looking at "success rate" should see the same thing.
@@ -104,7 +105,7 @@ Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at th
 - Sorting on every column except Cause, both directions. Kept in the URL.
 - Light and dark themes, reduced motion, keyboard access, WCAG AA (checked with axe-core).
 - States: loading, empty, error with retry, nothing to compare.
-- Results cached for 12 hours, plus a "Refresh now" button.
+- Results cached for 12 hours. "Refresh now" and a browser reload query BigQuery again (2026-11-30).
 
 ### 1.2 What does not work yet
 
@@ -503,3 +504,4 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 | 2026-11-29 | `396701c` | Personal Google login supported as the credential |
 | 2026-11-29 | `5c86eb4` | Column sorting; "Change" renamed to "Success rate change" |
 | 2026-11-30 | this file | Handover |
+| 2026-11-30 | branch `claude/cool-brown-i9tdzj` | Failures page, error categories config, ML codes in the KB, refresh on browser reload |

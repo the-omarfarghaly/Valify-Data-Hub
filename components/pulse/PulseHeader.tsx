@@ -6,6 +6,7 @@ import s from "./pulse.module.css";
 const PAGES = [
   { id: "pulse", label: "Pulse", ready: false },
   { id: "service-performance", label: "Service health", ready: true },
+  { id: "failures", label: "Failures", ready: true },
   { id: "journey", label: "Journey", ready: false },
   { id: "definitions", label: "Definitions", ready: false },
 ] as const;

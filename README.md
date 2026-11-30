@@ -77,6 +77,7 @@ Know the trade-offs:
 | Caching (12 hour refresh, on-demand refresh) | `lib/bigquery/cache.ts` |
 | Queries and typed data functions | `lib/data/<page-name>.ts`. Service Performance SQL is `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts` |
 | Status thresholds (Worse, Better, volume flags, minimum calls) | `config/thresholds.ts` |
+| Error code categories for the Failures page (proposed) | `config/error-categories.ts`, facts in `docs/error-codes.md` |
 | Design tokens and theme (light, dark) | `styles/tokens.css`, motion in `styles/pulse.css` |
 | Design handoff and known differences | `design/service-performance/`, `docs/design-gaps.md` |
 | Status logic (pure, no I/O) | `lib/service-performance/view-model.ts` |
@@ -96,5 +97,5 @@ The filters live in the URL, for example `/service-performance?env=stage&period=
 
 ## Data freshness and cost
 
-- Results are cached for 12 hours. `refreshAll()` in `lib/bigquery/cache.ts` clears the cache for an on-demand refresh.
+- Results are cached for 12 hours. **"Refresh now" and a browser reload** (F5, Cmd+R, the reload button) clear the cache and query BigQuery again, so the "Updated" time changes (owner decision, 2026-11-30). Filter changes and links use the cache. Each refresh is a new BigQuery query (about 1.8 GB for Service Performance, 2.7 GB for Failures). The logic is in `components/service-performance/RefreshButton.tsx`, using `refreshAll()` in `lib/bigquery/cache.ts`.
 - The source tables are not partitioned, so a query's cost depends on the columns it reads, not the date range. The Service Performance query scans about 1.8 GB. Each query is capped at 5 GiB (`BQ_MAX_BYTES_BILLED`).
