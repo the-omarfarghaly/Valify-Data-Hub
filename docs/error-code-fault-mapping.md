@@ -1,5 +1,7 @@
 # Error Code Fault Mapping: What Is Missing
 
+> **Replaced (2026-11-30)** by `docs/error-codes.md`. The mapping the Failures page uses is `config/error-categories.ts`. This file is kept for history; do not update it.
+
 > **Purpose:** the Service Performance "Cause" column (now "Coming soon") will split failures into "our fault" and "not our fault". That needs an owner for every error code. This file lists what is confirmed and what is still missing.
 >
 > **Status (2026-11-29):** only 5015 is confirmed. Fill in the "Missing" sections, then the Cause column can be built.

@@ -64,7 +64,7 @@ export const CATEGORIES: readonly Category[] = [
     letter: "D",
     label: "Valify platform",
     whoCanFix: "Valify engineering",
-    definition: "A general error inside Valify's system, with no third-party provider named in the record.",
+    definition: "A general error where ml_errors records an internal service error (ML code 7000, 703 or 816).",
   },
   {
     id: "provider",
@@ -116,7 +116,7 @@ export const ERROR_CODES: Record<string, CodeEntry> = {
   // 40xx: image and document capture
   "4001": {
     reason: "General error, the message asks the user to contact tech support",
-    category: "valify_platform",
+    category: "owner_not_confirmed",
     note: "Same English message as 5015 and 5009. Tell them apart by code, not by message.",
   },
   "4002": { reason: "Text on the document could not be detected, recapture the image", category: "user_input" },
@@ -128,14 +128,9 @@ export const ERROR_CODES: Record<string, CodeEntry> = {
 
   // 42xx: content checks
   "4201": {
-    // Label is provisional: the project owner decides it after the Module 2 breakdown.
-    reason: "Document not recognised",
+    reason: "Incorrect or unsupported document type",
     category: "user_input",
-    note:
-      "The stored message says incorrect document type, but this code is used more widely. " +
-      "In passport_ocr, 4201 rows carry internal code 804 (no valid MRZ found in the document) " +
-      "or internal code 801 (a one or two character value). In document_verification, the failure_code is " +
-      "UNSUPPORTED_DOCUMENT. In ocr and ocr_conf, no further detail is recorded.",
+    // The passport_ocr note is built from live data: see ML_DETAIL_NOTES and getCodeDetail.
   },
   "4202": { reason: "Recapture the image, information is not clear or not displayed correctly", category: "user_input" },
   "4203": { reason: "Recapture the image so all information on the document is clear", category: "user_input" },
@@ -156,15 +151,16 @@ export const ERROR_CODES: Record<string, CodeEntry> = {
   "5008": { reason: "Image is not in base64 format", category: "client_integration" },
   "5009": {
     reason: "General error, the message asks the user to contact tech support",
-    category: "valify_platform",
+    category: "owner_not_confirmed",
     note: "Same English message as 4001 and 5015. Tell them apart by code, not by message.",
   },
   "5015": {
-    reason: "General error that needs Valify's tech team (contact server admin)",
-    category: "valify_platform",
+    reason: "General error, the message asks the user to contact tech support",
+    category: "owner_not_confirmed",
     note:
-      "This code covers several causes. On root_of_trust_iscore_person_inquiry, rows that name an iScore " +
-      "interface error count as Third-party provider. On document_verification, the failure_code gives the reason.",
+      "This code covers several causes. Rows are split by what ml_errors records: an iScore interface error " +
+      "counts as Third-party provider, a document_verification failure_code gives the reason, an internal " +
+      "service error counts as Valify platform, and the rest are Owner not confirmed.",
   },
   "5018": { reason: "Transaction not found (wrong transaction ID or token)", category: "client_integration" },
   "5019": { reason: "No image found for this transaction", category: "client_integration" },
@@ -235,6 +231,27 @@ export const PROVIDER_ERROR_MARKERS: Record<string, { service: string; sqlLike: 
 };
 
 /**
+ * General-error codes (4001, 5009, 5015) are split by what ml_errors records (project owner,
+ * 2026-11-30). A row whose ml_errors holds one of these internal service error codes counts as
+ * Valify platform: the stored exception text is the evidence. Any other row of these codes stays
+ * "Owner not confirmed". Stored names seen in BigQuery: 7000 "General service error: ...", 703
+ * "Stack key error: ...", 816 "MRZ failed its own check digits". Code 700 "Stack attribute error: ..."
+ * also appears (1 row, passport_ocr, since 2026-09-01) and is not listed, so it stays
+ * "Owner not confirmed" until the project owner decides.
+ */
+export const GENERAL_ERROR_CODES = ["4001", "5009", "5015"] as const;
+export const INTERNAL_SERVICE_ERROR_ML_CODES: readonly string[] = ["7000", "703", "816"];
+
+/**
+ * Notes for internal ml_errors codes, shown with live counts in the detail panel.
+ * Text is the value stored in ml_errors, with no interpretation.
+ */
+export const ML_DETAIL_NOTES: Record<string, { services: readonly string[]; label: string }> = {
+  "804": { services: ["passport_ocr"], label: 'ML 804 "No valid MRZ found in document"' },
+  "801": { services: ["passport_ocr"], label: "ML 801 with a short stored value" },
+};
+
+/**
  * Services whose failures almost never carry an error code (BigQuery, production,
  * 31 Oct to 29 Nov 2026: liveness_detection 126,816 of 126,817 failures with no code;
  * cso_validation 2,607 of 2,607; biometrics 300 of 312).
@@ -258,6 +275,8 @@ export interface FailureKey {
   failureCode: string | null;
   /** Key of PROVIDER_ERROR_MARKERS that matched ml_errors, or null. */
   providerMarker: string | null;
+  /** First "code" number inside ml_errors (not document_verification), or null. */
+  mlCode: string | null;
 }
 
 export interface Classification {
@@ -283,7 +302,9 @@ export function classifyFailure(k: FailureKey): Classification {
     if (fc) {
       const base = ERROR_CODES[fc.publicCode];
       // Same category as the public code: count it under that code. Different: its own line.
-      const merge = base && base.category === fc.category;
+      // General-error codes never merge: each failure_code reason keeps its own line.
+      const isGeneral = (GENERAL_ERROR_CODES as readonly string[]).includes(fc.publicCode);
+      const merge = Boolean(base) && base.category === fc.category && !isGeneral;
       return {
         key: merge ? fc.publicCode : `${fc.publicCode}:${k.failureCode}`,
         code: fc.publicCode,
@@ -306,6 +327,17 @@ export function classifyFailure(k: FailureKey): Classification {
       code: "5015",
       reason: `${p.provider} returned an error`,
       category: "provider",
+      excluded: false,
+    };
+  }
+
+  if ((GENERAL_ERROR_CODES as readonly string[]).includes(k.code) && k.mlCode && INTERNAL_SERVICE_ERROR_ML_CODES.includes(k.mlCode)) {
+    return {
+      key: `${k.code}:internal`,
+      code: k.code,
+      reason: `General error with an internal service error recorded (ML ${k.mlCode})`,
+      category: "valify_platform",
+      note: "ml_errors holds an internal service error code (7000, 703 or 816) for these rows.",
       excluded: false,
     };
   }
