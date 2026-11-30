@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
 import { Results, UpdatedLine, UpdatedLineFallback } from "@/components/service-performance/DataSections";
-import { Filters } from "@/components/service-performance/Filters";
+import { Filters } from "@/components/pulse/Filters";
 import { LoadingState } from "@/components/service-performance/States";
 import { todayCairo } from "@/lib/dates";
 import { parseFilters } from "@/lib/service-performance/filters";
@@ -37,7 +37,7 @@ export default async function ServicePerformancePage({ searchParams }: { searchP
           </Suspense>
         }
       />
-      <Filters key={`${key}:${period}`} env={env} period={period} range={range} today={today} />
+      <Filters key={`${key}:${period}`} env={env} period={period} range={range} today={today} keepParams={["sort", "dir"]} />
       <main className={s.main}>
         {/* A new key per filter set shows the loading state on every filter change. */}
         <Suspense key={key} fallback={<LoadingState />}>

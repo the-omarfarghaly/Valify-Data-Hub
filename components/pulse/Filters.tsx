@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { DATA_START, type DateRange, type Environment } from "@/lib/data/service-performance-types";
 import { formatRange, previousRange } from "@/lib/dates";
 import { filtersToQuery, PRESETS, type PeriodId } from "@/lib/service-performance/filters";
@@ -12,6 +12,10 @@ interface Props {
   period: PeriodId;
   range: DateRange;
   today: string;
+  /** URL parameters owned by the page (such as sort or service) that must survive a filter change. */
+  keepParams?: readonly string[];
+  /** Extra page-specific controls, shown after Environment and Period. */
+  children?: ReactNode;
 }
 
 const ENV_OPTIONS: { id: Environment; label: string }[] = [
@@ -19,8 +23,11 @@ const ENV_OPTIONS: { id: Environment; label: string }[] = [
   { id: "stage", label: "Stage" },
 ];
 
-/** Environment and Period filters. Every change updates the URL, so the view can be shared as a link. */
-export function Filters({ env, period, range, today }: Props) {
+/**
+ * Shared Environment and Period filters for every Pulse page. Every change updates the URL, so the
+ * view can be shared as a link. Page parameters listed in `keepParams` are kept.
+ */
+export function Filters({ env, period, range, today, keepParams = [], children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
@@ -31,10 +38,10 @@ export function Filters({ env, period, range, today }: Props) {
   const ids = useId();
 
   const go = (next: { env: Environment; period: PeriodId; range?: DateRange }) => {
-    // Keep the table sort (set client-side in the URL) when filters change.
+    // Keep page parameters (for example the table sort, set client-side in the URL).
     const q = new URLSearchParams(filtersToQuery(next).replace(/^\?/, ""));
     const current = new URLSearchParams(window.location.search);
-    for (const k of ["sort", "dir"]) {
+    for (const k of keepParams) {
       const v = current.get(k);
       if (v) q.set(k, v);
     }
@@ -112,6 +119,8 @@ export function Filters({ env, period, range, today }: Props) {
             {prevBeforeData ? " (no data yet)" : ""}
           </span>
         </div>
+
+        {children}
 
         {customOpen && (
           <form id={`${ids}-custom`} className={s.customForm} onSubmit={applyCustom} aria-label="Custom period" noValidate>
