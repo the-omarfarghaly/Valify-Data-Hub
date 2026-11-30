@@ -619,6 +619,8 @@ A code appears with `status = true` almost never (8 rows in the period: 7 with 4
 ### Query cost note
 
 - Any query reading `meta_data` or `ml_errors` on `public_transaction` scans about 16 GB even with a 7-day `time` filter (the table is not partitioned). The same query without them scans about 1.8 to 2.1 GB. Dashboards must not read `meta_data` on a schedule.
+- **[Corrected 2026-11-30]** Only `meta_data` is expensive. Dry runs on 2026-11-30: `meta_data` alone 13.7 GB; `ml_errors` alone 0.23 GB. The Failures page columns (`environment`, `time`, `status`, `error_codes`, `ml_errors`, `organization_name`, `service_name`) scan 2.66 GB, and 2.43 GB without `ml_errors`, whatever the date range. Reading `ml_errors` on a schedule is fine under the 5 GiB cap; `meta_data` is not.
+- `ml_errors` for `root_of_trust_iscore_person_inquiry` contains national ID numbers in the message text. Never return the raw text to a page; return only flags (for example whether it contains `IScore Interface Error`).
 
 ### `contract_management_reporting_views.daily_transactions` vs `public_transaction`
 
@@ -647,3 +649,14 @@ The SQL used by the app is `SERVICE_PERFORMANCE_SQL` in `lib/data/service-perfor
 | 23 | Is `public_transaction.last_updated` minus `time` the API response time? Can `last_updated` change after the response (audit, async callbacks)? Needed before showing latency. | Product Pulse, 2026-11-29 |
 | 24 | Why `daily_transactions` is lower than raw production counts for 7 services after aligning to Cairo dates. | Product Pulse, 2026-11-29 |
 | 25 | Fault classification for each error code (Valify system, upstream provider, end-user input, client integration, business outcome). Needs product/engineering sign-off. | Product Pulse, 2026-11-29 |
+
+## 11. Failures page findings (added 2026-11-30, Product Pulse build)
+
+All figures from BigQuery on 2026-11-30. Error code facts, categories and the classification rules are in `docs/error-codes.md` and `config/error-categories.ts`.
+
+- **Extraction regex.** `^"?\s*(\d{3,5})` and `(\d{4}) - ` return the same code on every non-empty `error_codes` row, 2026-09-01 to 2026-11-30, both environments (0 disagreements). Production, all time: exactly 4 rows match neither, all `"{\"\":\"\"}"`. Legacy `ValificationErrorCodes.*` last appears on 2020-06-08.
+- **Codes seen only in stage** (not in `docs/error-codes.md` Section 3): 1001 (2 rows, "Error manually entered for testing"), 4003 (1), 4008 (13), 4207 (88), 4714 (38), 5038 (25), 5053 (4). **[Corrected 2026-11-30]** 5042 is not absent: 154 stage rows (2022-11-13 to 2025-04-27). 5000 has 1 stage row (2025-08-10).
+- **`document_verification` `failure_code` to public code** (rows with both, all time): UNSUPPORTED_DOCUMENT 4201, UNREADABLE_DOCUMENT 4204, OCR_ENGINE_FAILED 4004, OCR_ENGINE_UNAVAILABLE 5015, IMAGE_STORAGE_UNAVAILABLE 5015, REQUEST_CANCELLED 5015. One code per failure_code in both environments. 430 production rows have a failure_code but no code (2026-09-07 to 2026-09-11).
+- **Only one client** used `document_verification` in production from 2026-09-01 to 2026-11-30.
+- **Client denominator.** Production, 31 Oct to 29 Nov 2026 (Cairo days): 44 clients, no NULL or blank `organization_name`, names unique after trim and lower case.
+

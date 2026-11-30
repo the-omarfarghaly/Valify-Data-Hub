@@ -32,6 +32,7 @@ The project owner's framing: **Product and Tech teams open this page when someth
 | Service Performance | Which service is degrading, and is it our fault? | Which team picks this up: our engineering, a provider, or the client? |
 | Journey | Where do users fall out, and who feels it worst? | Which step of the user journey to fix first, and for which clients |
 | Definitions | What does each number mean? | Can I trust and repeat this number? |
+| Failures | Why are transactions failing, and who can fix it? | Which team or client to contact first |
 
 Three principles make it more than a set of charts:
 1. **One trusted definition per number.** Every metric is defined once, checked against BigQuery, and written down (`docs/bigquery-kb.md`, later the Definitions page). Two people looking at "success rate" should see the same thing.
