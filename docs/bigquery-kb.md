@@ -256,6 +256,10 @@ JOIN `valify-cloud.valifyanalytics.public_transaction` t
 
 `ss.service_session_id` is INTEGER; `t.bundle_session_id` is STRING. Cast required.
 
+**[Corrected 2026-12-03]** This join returns **0 matches** (tested on production, 2026-11-25: 88,910 transactions, 0 matched `service_session_id`). `t.bundle_session_id` holds the **bundle** session's `session_id` (88,212 of 88,910 matched, 99.2%). To reach a service session from a transaction, go through the bundle session:
+`CAST(bs.session_id AS STRING) = t.bundle_session_id` and `ss.bundle_session_id = bs.bundle_session_id AND ss.service_name = t.service_name`.
+Also: `public_bundlesession.last_updated` equals the `time` of the session's last service session, not the session end; take the end from `MAX(public_transaction.last_updated)`. See `docs/Journey_Data_Availability.md`.
+
 ### SDK tables ↔ each other
 
 ```sql
@@ -378,6 +382,7 @@ The SDK tables (`public_sdkeventlog`, `public_sdkeventaction`, `public_sdkevente
 - `service` values in `public_sdkeventlog` (since Aug 2026): `egy_nid_ocr`, `liveness`, `egy_nid_capture`. `sdk_name`: `VIDVOCR`, `VIDVLiveness`.
 - SDK telemetry only exists for clients that integrate the SDK. For liveness (90d): 12 orgs, 27,218 sessions (6.6% of liveness sessions). **Amazon_live_bundle has no SDK logs of any service; ADIB has OCR logs only.** API-only clients have no drop-off visibility.
 - `public_sdkeventerror` is almost empty for liveness (11 rows, code 7008 "Front camera unavailable"). `ErrorExitSDK` and `ForceExitSDK` carry no reason.
+- **[Corrected 2026-12-03]** That applies to liveness only. Across all SDK services `public_sdkeventerror` held 501,000+ production rows in 90 days (2026-09-03 to 2026-12-01), mostly OCR: 7001 No Internet (387,635), 7101, 7002, 7006 Camera Access Denied, 4201, 5001, **5002 Maximum trials exceeded (2,907, never seen in `public_transaction`)**, 5039. Codes 8009, 8011, 8014, 8018 have 0 rows in any table.
 - `ErrorExitSDK` / `ForceExitSDK` events are logged on Host Screen after the user has left, so "last screen" is not a drop-off measure. Use furthest milestone instead. See `services/liveness_detection.md`.
 - `SuccessExitSDK` matches `liveness_status = true` in 99.97% of the dominant pattern (15,241 of 15,246 sessions).
 
