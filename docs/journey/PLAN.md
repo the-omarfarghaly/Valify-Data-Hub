@@ -6,10 +6,10 @@ Small tasks in order. Each ends with a test and real evidence, then a commit.
 |---|---|---|
 | 1 | Base branch chosen, clean start checked, Vitest and `npm test` added | Done |
 | 2 | Spec, plan and decision log written | Done |
-| 3 | Classification functions (outcome, end reason, retry, expected order, product matching) with unit tests | To do |
-| 4 | Snapshot SQL (server and app), BigQuery runs with byte log | To do |
-| 5 | Snapshot script: rows to masked snapshot JSON; names file kept out of git | To do |
-| 6 | Reconciliation against spec numbers | To do |
+| 3 | Classification functions (outcome, end reason, retry, expected order, product matching) with unit tests | Done |
+| 4 | Snapshot SQL (server and app), BigQuery runs with byte log | Done |
+| 5 | Snapshot script: rows to masked snapshot JSON; names file kept out of git | Done |
+| 6 | Reconciliation against spec numbers | Done (not-started +0.73% open, see RECONCILIATION.md) |
 | 7 | Data layer `lib/data/journey.ts`: provider interface, snapshot provider, summary tables provider, env switch | To do |
 | 8 | Summary table SQL in `sql/journey/` (not run) | To do |
 | 9 | Design in code, design review by a fresh subagent, `design/journey/DESIGN.md` | To do |

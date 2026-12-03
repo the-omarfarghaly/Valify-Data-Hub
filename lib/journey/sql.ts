@@ -12,6 +12,7 @@ export const SNAPSHOT_SQL_FILES = {
   server: "snapshot_server.sql",
   timing: "snapshot_timing.sql",
   app: "snapshot_app.sql",
+  ocrstop: "snapshot_ocrstop.sql",
 } as const;
 
 export function readSql(file: string, root = process.cwd()): string {

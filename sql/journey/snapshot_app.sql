@@ -13,7 +13,7 @@
 --   nocall:  env, bundle, week, has_log, gate, sys, user_exit, has_actions, n   (sessions with no call, S6, S7)
 --   back:    env, bundle, week, started, state, followup_complete, next_7d, next_ok, dev_over_20, n   (S8)
 --   lexit:   env, bundle, week, platform, last_key, last_screen, secs_bucket, n   (S9)
---   ocrstop: env, bundle, week, in_spec, ok, ocr_ok, has_device, gap_bucket, next_first_ocr, n   (S10, T1)
+--   (T1, what follows a stop after OCR, is in snapshot_ocrstop.sql: it needs last_updated, as in spec Q15.)
 WITH bs AS (
   SELECT environment AS env, CAST(session_id AS STRING) AS sid, bundle_session_id AS bsid,
     bundle_name AS bundle, organization_name AS org,
@@ -38,7 +38,7 @@ bsw AS (
   FROM bs WHERE DATE(created, 'Africa/Cairo') >= DATE(@start_day)
 ),
 t AS (
-  SELECT environment AS env, bundle_session_id AS sid, service_name AS svc, status AS ok,
+  SELECT environment AS env, bundle_session_id AS sid, service_name AS svc,
     SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(time, 1, 19), 'UTC') AS ts
   FROM `valify-cloud.valifyanalytics.public_transaction`
   WHERE SUBSTR(time, 1, 10) BETWEEN FORMAT_DATE('%F', DATE_SUB(DATE(@start_day), INTERVAL 1 DAY))
@@ -46,10 +46,7 @@ t AS (
 ),
 calls AS (
   SELECT env, sid,
-    ARRAY_AGG(svc ORDER BY ts, svc LIMIT 1)[OFFSET(0)] AS first_svc,
-    MAX(IF(svc IN ('ocr', 'ocr_conf'), ts, NULL)) AS ocr_last_start,
-    MIN(IF(svc NOT IN ('ocr', 'ocr_conf'), ts, NULL)) AS other_start,
-    LOGICAL_OR(svc IN ('ocr', 'ocr_conf') AND ok) AS ocr_ok
+    ARRAY_AGG(svc ORDER BY ts, svc LIMIT 1)[OFFSET(0)] AS first_svc
   FROM t GROUP BY env, sid
 ),
 lg AS (
@@ -121,7 +118,7 @@ lv_last AS (
 -- Sessions with their device (hashed) and next session on the same device and organization (S8, S10).
 sess_dev AS (
   SELECT b.env, b.sid, b.org, b.bundle, b.week, b.in_window, b.in_spec, b.created, b.state,
-    c.sid IS NOT NULL AS started, c.first_svc, c.ocr_last_start, c.other_start, IFNULL(c.ocr_ok, false) AS ocr_ok,
+    c.sid IS NOT NULL AS started, c.first_svc,
     d.dev
   FROM bsw b
   LEFT JOIN calls c ON c.env = b.env AND c.sid = b.sid
@@ -170,27 +167,6 @@ sec AS (
       CAST(CASE WHEN ev.ts IS NULL THEN -1
         ELSE (SELECT MAX(x) FROM UNNEST([0, 1, 2, 5, 10, 20, 30, 40, 60, 120]) x WHERE x <= TIMESTAMP_DIFF(exit_ts, ev.ts, SECOND)) END AS STRING)), COUNT(*)
   FROM lv_last GROUP BY 2
-  UNION ALL
-  -- Sessions whose first call is OCR and that never called another service (spec 6.1). The gap runs
-  -- from the start of the last OCR call (last_updated is not read, to save bytes) to the next session.
-  SELECT 'ocrstop', CONCAT(env, '\t', bundle, '\t', CAST(week AS STRING), '\t', CAST(in_spec AS STRING), '\t',
-      CAST(state = 'complete_success' AS STRING), '\t', CAST(ocr_ok AS STRING), '\t', CAST(dev IS NOT NULL AS STRING), '\t',
-      CASE
-        WHEN dev IS NULL THEN ''
-        WHEN n_created IS NULL OR TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) > 604800 THEN 'none_7d'
-        WHEN TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) < 0 THEN 'overlap'
-        WHEN TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) <= 60 THEN '0_60s'
-        WHEN TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) <= 600 THEN '1_10m'
-        WHEN TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) <= 3600 THEN '10_60m'
-        WHEN TIMESTAMP_DIFF(n_created, ocr_last_start, SECOND) <= 86400 THEN '1_24h'
-        ELSE '1_7d' END, '\t',
-      CAST(IFNULL(n_first IN ('ocr', 'ocr_conf'), false) AS STRING)), COUNT(*)
-  FROM (
-    SELECT s.*, n.n_created, n.n_first
-    FROM sess_dev s LEFT JOIN nxt n ON n.env = s.env AND n.sid = s.sid
-    WHERE s.in_window AND s.first_svc IN ('ocr', 'ocr_conf') AND s.other_start IS NULL
-  )
-  GROUP BY 2
 )
 SELECT section, MOD(ABS(FARM_FINGERPRINT(k)), 10) AS part, STRING_AGG(CONCAT(k, '\t', CAST(n AS STRING)), '\n') AS body
 FROM sec GROUP BY section, part ORDER BY section, part

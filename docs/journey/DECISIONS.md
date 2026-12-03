@@ -13,3 +13,104 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 - **Choice:** base on `claude/upbeat-darwin-uual8y` and merge `claude/cool-brown-i9tdzj` so the iteration 2 handover is included. One conflict in the handover history table, resolved by keeping both sets of rows. Work branch: `claude/inspiring-hamilton-5bach1` (the session branch, as instructed by the owner for this scheduled run).
 - **Reverse:** rebase the Journey commits onto another branch; nothing else depends on the merge.
 - **Human check:** confirm which branch is the integration branch for the pull request.
+
+---
+
+## D-01 Four outcomes (pre-made)
+
+- **Question:** How is each session counted?
+- **Options:** the spec's four session states as stored; the prompt's four outcomes.
+- **Evidence:** spec 3.2 to 3.4. `public_bundlesession` has no "abandoned" value. Only 30 of 1,529,219 started sessions had a call more than 10 minutes after creation.
+- **Choice:** Not started (no call), Passed (complete-success), Failed (complete, not success), Stopped before finishing (started, not complete). Sessions with a call in the 10 minutes before the snapshot query ran are "still open" and kept out of the four, in a footnote. The snapshot of 2026-11-29 has 0 such sessions, because its last full week ends 4 days before the query ran.
+- **Reverse:** `lib/journey/classify.ts:13` (`outcomeOf`).
+- **Human check:** that "Stopped before finishing" is the right label for "ended, not complete".
+
+## D-02 Bundle that never completes (pre-made)
+
+- **Question:** How is the bundle the prompt names excluded?
+- **Options:** by its name in code; by a data rule.
+- **Evidence:** in production that bundle had 127,876 sessions in the 12 snapshot weeks and none marked complete. A name in code would commit a client name.
+- **Choice:** data rule. A bundle with at least 100 started sessions and none ever marked complete is left out, with the footnote "1 bundle excluded: it is never marked complete (<n> sessions)". In production the rule selects exactly that one bundle (`b08`). In stage it selects one test bundle (830 sessions).
+- **Reverse:** `config/journey.ts:16` (`neverCompleteMinStarted`) and `lib/journey/build.ts:273`.
+- **Human check:** that no real bundle that completes rarely is caught by the rule in a future snapshot (the footnote names the count each week).
+
+## D-03 Prefix products (pre-made)
+
+- **Choice:** a product whose service list is the start of a longer product of the same bundle shows "May be an early stop. Not confirmed" (spec 5.2). The flag is `prefix` on each row of the snapshot.
+- **Evidence:** spec 5.2 marks Client K `ocr`, Client J `ocr` and `liveness_detection`, Client H `ocr`. The snapshot finds the same flags.
+- **Reverse:** `lib/journey/classify.ts:153` (`findProducts`, the `prefix` field).
+- **Human check:** Product confirms whether any of these short lists is a planned product.
+
+## D-04 Thresholds (pre-made)
+
+- **Choice:** Worse or Better when the passed share moves by 2 points or more; "Can't compare" below 100 sessions in either period; the snapshot is called old after 14 days. Stored under `journeyThresholds`, separate from the other pages.
+- **Reverse:** `config/thresholds.ts:82`.
+- **Human check:** whether 2 points suits small clients, where 2 points can be a handful of sessions.
+
+## D-05 Client names (pre-made)
+
+- **Question:** Real names or masked names?
+- **Evidence:** the Failures page shows `organization_name` as stored (HANDOVER: "Client names are shown as stored (owner decision, 2026-11-30)").
+- **Choice:** the page shows real names when it can load them at runtime, and "Client 03" style labels otherwise. Names are never committed. The snapshot uses keys (`c01`, `b01`, ranked by sessions). The names file (`data/journey/names.local.json`) and the D1 bundle list (`data/journey/product-bundles.local.json`) are git-ignored; on Vercel the names come from the `JOURNEY_NAMES` environment variable. A test (`tests/journey-no-pii.test.ts`) fails if any real name, hashed device ID, session ID or credential appears in committed Journey data.
+- **Reverse:** `lib/data/journey.ts` (names loader).
+- **Human check:** add `JOURNEY_NAMES` to the Vercel project (this build did not change Vercel settings).
+
+## D-06 Default period (pre-made)
+
+- **Choice:** the last 4 full weeks (Monday to Sunday, Cairo time) against the 4 weeks before. With the 2026-11-29 snapshot: 2026-11-02 to 2026-11-29 against 2026-10-05 to 2026-11-01.
+- **Reverse:** `lib/journey/period.ts`.
+
+## D-07 Snapshot provider (pre-made)
+
+- **Choice:** the page reads `data/journey/snapshot-<date>.json`. `JOURNEY_SOURCE=summary` switches to the summary tables once they exist. The page then never reads `meta_data` or `ml_errors`.
+- **Evidence:** the summary tables (spec 6.4) are not created. One snapshot refresh costs 44.76 GB (see `BQ-LOG.md`), far above the 5 GiB page cap, so the page cannot run these queries itself.
+- **Reverse:** `JOURNEY_SOURCE` environment variable; `lib/data/journey.ts`.
+- **Human check:** who runs the snapshot script each week until the tables exist.
+
+## D-08 Design tool (pre-made)
+
+- **Choice:** recorded in `design/journey/DESIGN.md`.
+
+## D-09 Where sessions with no product go
+
+- **Question:** In a bundle split into products, which product does a session belong to when its service list fits none, or when it made no call?
+- **Options:** drop them; give them to the largest product; separate rows.
+- **Evidence:** a session with no call has no service list, so no product. Dropping would hide sessions.
+- **Choice:** two extra rows per such bundle: "Other service orders" (started, fits no product, or an early stop that fits more than one) and "No service called" (not started). Every session stays counted once. A bundle with one expected order puts all its sessions in its one row.
+- **Reverse:** `lib/journey/classify.ts:177` (`matchProduct`) and `lib/journey/build.ts:334`.
+- **Human check:** whether "Other service orders" should be broken down further.
+
+## D-10 Weeks used to find expected orders and products
+
+- **Choice:** the latest 4 full weeks of the snapshot (2026-11-02 to 2026-11-29). They are close to the spec window, so the snapshot finds the same orders and products as the spec.
+- **Reverse:** `config/journey.ts:11`.
+
+## D-11 Which bundles are split into products (D1)
+
+- **Question:** Spec rule 5.2 (5% of complete-success sessions) applied to every bundle splits 33 of 48 production bundles, including Client G, which spec 5.1 treats as one expected order.
+- **Options:** the 5% rule for every bundle; only the bundles that Product decision D1 names (Clients K, J and H).
+- **Evidence:** spec section 2, D1: "Bundles running several products (Clients K, J, H)". Spec Q14 ran on those four bundles only. Applied to them, the rule gives exactly the products in spec 5.2. Most of the other "splits" are API bundles where each session calls one service.
+- **Choice:** only the bundles D1 names. Their real names are in the git-ignored `data/journey/product-bundles.local.json`; the snapshot script stops if the file is missing. Every other bundle gets one expected order (spec 5.1). A bundle with no order of 2 or more services is a single-step product when it only ever calls one service, and shows "No expected order" otherwise (20 such rows in production).
+- **Reverse:** `lib/journey/build.ts:284` and `lib/journey/classify.ts:179` (`singleProduct`).
+- **Human check:** Product confirms the D1 list, and whether other bundles should be split.
+
+## D-12 Snapshot length and week boundaries
+
+- **Choice:** 12 full weeks, Monday to Sunday in Cairo time (2026-09-07 to 2026-11-29). The partial week of 2026-11-30 is left out. 12 weeks cover the default comparison (8 weeks) and the weekly trend tab.
+- **Reverse:** `scripts/journey-snapshot.ts` (`--first-monday`, default 12 weeks before `--through`).
+
+## D-13 What follows a stop after OCR (T1)
+
+- **Choice:** measured exactly as spec Q15: from the end of the last OCR call to the first call of the next session with a call, same organization and same hashed device. A first version used the call start and counted next sessions with no call; it did not reconcile and was replaced (`BQ-LOG.md`, query 6 and 7).
+- **Evidence:** all T1 rows for Clients G and H match the spec, with one extra session with SDK logs per client (`RECONCILIATION.md`).
+- **Reverse:** `sql/journey/snapshot_ocrstop.sql`.
+
+## D-14 "Came back within 7 days"
+
+- **Choice:** only sessions with a full 7 days of data after them count (spec 3.6). Devices with more than 20 sessions within 15 days either side are counted and shown as context, not removed (spec D6).
+- **Reverse:** `sql/journey/snapshot_app.sql` (`back` section).
+
+## D-15 How queries ran
+
+- **Choice:** through the BigQuery connector, because the `bq` CLI had no credential in the build session. The snapshot script has a `--from-raw` mode that builds from those saved results, and a normal mode that runs the same SQL with the app credential and the same byte limits.
+- **Human check:** run `npx tsx scripts/journey-snapshot.ts --through <Sunday>` once with the app credential to confirm the two modes give the same file.

@@ -170,6 +170,24 @@ export function findProducts(groups: readonly SeqGroup[], minShare: number): Pro
 }
 
 /**
+ * Spec 5.1, for bundles that decision D1 does not split into products: one expected order.
+ * - The expected order (2 or more services) when the bundle has one.
+ * - Otherwise, a bundle whose started sessions all call one and the same single service is a
+ *   single-step product.
+ * - Otherwise there is no expected order: an empty list (the "No expected order" state).
+ */
+export function singleProduct(groups: readonly SeqGroup[]): ProductDef {
+  const order = expectedOrder(groups);
+  if (order) return { steps: order, prefix: false };
+  const lists = new Set(groups.filter((g) => g.seq && g.n > 0).map((g) => g.seq));
+  if (lists.size === 1) {
+    const only = [...lists][0];
+    if (!only.includes(">")) return { steps: [only], prefix: false };
+  }
+  return { steps: [], prefix: false };
+}
+
+/**
  * Which product a started session belongs to. Returns the product index, or -1 for "other":
  * no call, a list that fits no product, or an early stop that fits more than one.
  * A single-product bundle takes every started session (on the path or not).

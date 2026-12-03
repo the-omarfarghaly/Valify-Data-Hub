@@ -49,3 +49,6 @@ service-account*.json
 fixture-*.json
 fixtures/
 *.fixture.json
+
+# Journey: real client and bundle names (decision D-05)
+data/journey/*.local.json

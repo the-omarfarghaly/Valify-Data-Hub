@@ -6,6 +6,7 @@ import {
   expectedOrder,
   findProducts,
   matchProduct,
+  singleProduct,
   stepsReached,
   sdkExitClass,
   noCallClass,
@@ -229,5 +230,17 @@ describe("noCallClass (spec Q9, S6)", () => {
     expect(noCallClass(base, true)).toBe("log_no_events");
     expect(noCallClass({ ...base, hasLog: false }, true)).toBe("sdk_client_no_log");
     expect(noCallClass({ ...base, hasLog: false }, false)).toBe("no_evidence");
+  });
+});
+
+describe("singleProduct (spec 5.1)", () => {
+  it("uses the expected order when there is one", () => {
+    expect(singleProduct([{ seq: "a>b", state: "complete_success", n: 5 }, { seq: "a", state: "complete_success", n: 9 }]).steps).toEqual(["a", "b"]);
+  });
+  it("is a single step when every session calls the same one service", () => {
+    expect(singleProduct([{ seq: "ocr", state: "complete_success", n: 5 }, { seq: "ocr", state: "ended_not_complete", n: 2 }]).steps).toEqual(["ocr"]);
+  });
+  it("has no expected order when sessions call different single services", () => {
+    expect(singleProduct([{ seq: "ocr", state: "complete_success", n: 5 }, { seq: "otp", state: "complete_success", n: 2 }]).steps).toEqual([]);
   });
 });
