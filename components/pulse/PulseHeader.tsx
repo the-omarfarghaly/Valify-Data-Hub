@@ -7,7 +7,7 @@ const PAGES = [
   { id: "pulse", label: "Pulse", ready: false },
   { id: "service-performance", label: "Service health", ready: true },
   { id: "failures", label: "Failures", ready: true },
-  { id: "journey", label: "Journey", ready: false },
+  { id: "journey", label: "Journey", ready: true },
   { id: "definitions", label: "Definitions", ready: false },
 ] as const;
 
@@ -17,9 +17,11 @@ interface Props {
   lead: string;
   /** Line under the lead, such as when the data was updated. */
   meta?: ReactNode;
+  /** Shown on the right of the title block (wraps under it on narrow screens). */
+  aside?: ReactNode;
 }
 
-export function PulseHeader({ current, title, lead, meta }: Props) {
+export function PulseHeader({ current, title, lead, meta, aside }: Props) {
   return (
     <header className={s.header}>
       <HeaderArt />
@@ -50,10 +52,13 @@ export function PulseHeader({ current, title, lead, meta }: Props) {
           </nav>
           <ThemeToggle />
         </div>
-        <div className={s.titleBlock}>
-          <h1 className={s.title}>{title}</h1>
-          <p className={s.lead}>{lead}</p>
-          {meta}
+        <div className={s.titleRow}>
+          <div className={s.titleBlock}>
+            <h1 className={s.title}>{title}</h1>
+            <p className={s.lead}>{lead}</p>
+            {meta}
+          </div>
+          {aside && <div className={s.titleAside}>{aside}</div>}
         </div>
       </div>
     </header>

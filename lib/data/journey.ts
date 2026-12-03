@@ -23,7 +23,14 @@ export interface JourneyProvider {
   load(): Promise<JourneySnapshot>;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data", "journey");
+/** Where snapshots live. JOURNEY_DATA_DIR overrides it (used by the end-to-end checks). */
+const DATA_DIR = process.env.JOURNEY_DATA_DIR ? path.resolve(process.env.JOURNEY_DATA_DIR) : path.join(process.cwd(), "data", "journey");
+
+/** Today in Cairo. JOURNEY_TODAY (YYYY-MM-DD) overrides it, so the end-to-end checks can show the old-snapshot state. */
+export function journeyToday(real: string): string {
+  const t = process.env.JOURNEY_TODAY;
+  return t && /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : real;
+}
 
 /** Newest committed snapshot file name, or null if there is none. */
 export function latestSnapshotFile(dir = DATA_DIR): string | null {

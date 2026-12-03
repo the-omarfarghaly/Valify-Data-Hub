@@ -176,3 +176,26 @@ describe("labels", () => {
     expect(isStale("2026-11-29", "2026-12-14")).toBe(true);
   });
 });
+
+import { medianRange, parseTab, serviceStats, weeklyTrend } from "@/lib/journey/report";
+
+describe("full report", () => {
+  it("gives the median step time as the bin that holds it", () => {
+    expect(medianRange({ "0": 1, "5": 3, "8": 1 })).toBe("5 s to 8 s");
+    expect(medianRange({ "1200": 2 })).toBe("20 min or more");
+    expect(medianRange({})).toBeNull();
+  });
+  it("lists services in step order, then the others", () => {
+    const w = week({ svc: { otp: { sessions: 5, retried: 0 }, liveness_detection: { sessions: 8, retried: 2 }, ocr: { sessions: 10, retried: 1 } } });
+    expect(serviceStats(ROW, w).map((x) => x.svc)).toEqual(["ocr", "liveness_detection", "otp"]);
+    expect(serviceStats(ROW, w)[1].retriedShare).toBe(0.25);
+  });
+  it("builds one point per snapshot week", () => {
+    const e = env([week({ sessions: 10, passed: 5 }), null]);
+    expect(weeklyTrend(e, ROW, ["2026-11-02", "2026-11-09"]).map((p) => p.passedShare)).toEqual([0.5, null]);
+  });
+  it("falls back to the first tab", () => {
+    expect(parseTab("nope")).toBe("steps");
+    expect(parseTab("back")).toBe("back");
+  });
+});
