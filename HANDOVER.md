@@ -494,7 +494,33 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 
 ---
 
-## 12. History
+## 12. Journey data (research status)
+
+**Status (2026-12-03):** research done in three rounds; the Journey page is not built. Single source of journey data: **[`docs/Journey_Data_Spec.md`](docs/Journey_Data_Spec.md)**. Earlier rounds: `docs/Journey_Data_Availability.md` (Round 1) and `docs/Journey_Data_Research_Round2.md` (Round 2).
+
+**Product decisions (final, applied as data rules; detail in the spec, Section 2):**
+
+| # | Decision |
+|---|---|
+| D1 | Clients K, J, H: one expected service order per product |
+| D2 | OCR-only stops (Clients G, H) treated as planned OCR-only use, pending T1. **T1 does not support it** for SDK-linked sessions: Client H continues in a new session, Client G restarts |
+| D3 | Summary table refreshes weekly (about 30.7 GB per run) |
+| D4 | 121,196 empty API v2 liveness calls classed "Unexplained" |
+| D5 | No-call sessions: "Initiated, not started", "Cause not confirmed" |
+| D6 | Returning users: SDK clients only, by device; keep all devices, report share on devices over 20 sessions |
+| D7 | Liveness error exit with no reason: report as is; 30-second pattern "Not understood" |
+| D8 | 82,067 failed sessions with a successful last call: only 1,523 show a negative decision; 18,233 follow `historical_result` (meaning Unconfirmed); 51,123 stopped before the next step; 11,188 unexplained |
+
+**Next steps:**
+1. Product reviews T1 and T3 results and confirms D2 and D8 (spec, Section 6).
+2. Core Engineering answers the open items in the spec, Section 9 (first: `historical_result`, empty liveness calls).
+3. IT grants a service account with write access so the weekly summary tables can be created (spec, Section 6.4).
+4. Engineering adds the logging in the spec, Section 8.
+5. Then build the Journey page from the summary tables, following section 11 of this file.
+
+---
+
+## 13. History
 
 | Date | Commit | What |
 |---|---|---|
@@ -505,3 +531,5 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 | 2026-11-29 | `5c86eb4` | Column sorting; "Change" renamed to "Success rate change" |
 | 2026-11-30 | this file | Handover |
 | 2026-11-30 | branch `claude/cool-brown-i9tdzj` | Failures page, error categories config, ML codes in the KB, refresh on browser reload |
+| 2026-12-03 | `4c3a4f6`, `99a5fdb` | Journey data availability (Round 1) and KB corrections |
+| 2026-12-03 | branch `claude/upbeat-darwin-uual8y` | Journey research Round 2 and Journey Data Spec (Round 3); section 12 added |
