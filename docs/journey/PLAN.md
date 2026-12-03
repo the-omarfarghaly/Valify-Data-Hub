@@ -10,8 +10,8 @@ Small tasks in order. Each ends with a test and real evidence, then a commit.
 | 4 | Snapshot SQL (server and app), BigQuery runs with byte log | Done |
 | 5 | Snapshot script: rows to masked snapshot JSON; names file kept out of git | Done |
 | 6 | Reconciliation against spec numbers | Done (not-started +0.73% open, see RECONCILIATION.md) |
-| 7 | Data layer `lib/data/journey.ts`: provider interface, snapshot provider, summary tables provider, env switch | To do |
-| 8 | Summary table SQL in `sql/journey/` (not run) | To do |
+| 7 | Data layer `lib/data/journey.ts`: provider interface, snapshot provider, summary tables provider, env switch | Done |
+| 8 | Summary table SQL in `sql/journey/` (not run) | Done |
 | 9 | Design in code, design review by a fresh subagent, `design/journey/DESIGN.md` | To do |
 | 10 | Level 0: header, filters, summary sentence, client table | To do |
 | 11 | Data source badge with tooltip and popover | To do |

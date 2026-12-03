@@ -114,3 +114,20 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 
 - **Choice:** through the BigQuery connector, because the `bq` CLI had no credential in the build session. The snapshot script has a `--from-raw` mode that builds from those saved results, and a normal mode that runs the same SQL with the app credential and the same byte limits.
 - **Human check:** run `npx tsx scripts/journey-snapshot.ts --through <Sunday>` once with the app credential to confirm the two modes give the same file.
+
+## D-16 Shape of the summary tables
+
+- **Question:** Spec 6.4 sketches one row per session and one per call. What should the tables hold?
+- **Options:** one row per session and call (spec sketch); the grouped weekly rows the snapshot queries already return.
+- **Evidence:** the page only needs weekly counts. Rows per session would store session IDs and device hashes, and the page would scan them on every read. Grouped rows are a few MB for 12 weeks.
+- **Choice:** grouped weekly rows in four tables (`sql/journey/summary_create.sql`), filled by the snapshot queries themselves (`sql/journey/summary_refresh.md`), read by `sql/journey/summary_read.sql`. The summary provider feeds them to the same builder as the snapshot, so both sources give the same page. The names `journey_session_weekly` and `journey_call_weekly` are kept; two tables are added for app data and the bundle to client map.
+- **Reverse:** `lib/data/journey.ts` (`summaryProvider`) and the three SQL files.
+- **Human check:** Engineering confirms the dataset name and the service account before the tables are created. A weekly refresh scans about 44.8 GB, more than the spec's estimate of 30.7 GB, because it also reads SDK actions for screens and exits.
+
+## D-17 End reason labels for failed calls
+
+- **Question:** The prompt gives "System error (code <code>)" and "System error, no code" for failed calls (spec class 1 and 2).
+- **Evidence:** class 1 holds every failed call with a code, and many codes are not system errors. In the Failures page's mapping (`config/error-categories.ts`), code 4002 is "Text on the document could not be detected" (user capture) and others are client integration or legitimate declines. The handover copy rule says a code is always shown with its reason.
+- **Choice:** "Call failed (code <code>: <stored reason>)" and "Call failed, no code". The other labels are as the prompt gives them.
+- **Reverse:** `lib/journey/view.ts` (`reasonLabel`).
+- **Human check:** Product confirms the wording.

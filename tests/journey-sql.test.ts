@@ -22,3 +22,10 @@ describe("journey SQL files", () => {
     }
   });
 });
+
+describe("summary table SQL", () => {
+  it("the page read is a single read-only SELECT", async () => {
+    const { assertReadOnly } = await import("@/lib/bigquery/client");
+    expect(() => assertReadOnly(readSql("summary_read.sql"))).not.toThrow();
+  });
+});
