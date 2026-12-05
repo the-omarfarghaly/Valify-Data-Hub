@@ -12,9 +12,11 @@ import j from "./journey.module.css";
 const PILL: Record<Status, "red" | "steady" | "green" | "none"> = {
   worse: "red",
   stable: "steady",
-  better: "green",
+  // One attention color (D-20): Better is a neutral pill like Stable; its icon and label carry the meaning.
+  better: "steady",
   cant_compare: "none",
 };
+const ICON: Record<Status, "red" | "steady" | "green" | "none"> = { worse: "red", stable: "steady", better: "green", cant_compare: "none" };
 
 const n = (x: number) => x.toLocaleString("en-US");
 
@@ -130,21 +132,24 @@ export function JourneyTable({ rows, panels, initialOpen, compareLabel }: Props)
                     <td className={`${j.td} ${j.num}`}>{n(r.sessions)}</td>
                     <td className={`${j.td} ${j.num}`}>{pct(r.passedShare, 1)}</td>
                     <td className={`${j.td} ${j.num}`}>
-                      {r.changePts === null ? (
-                        <span className={s.sub}>No earlier data</span>
+                      {r.compareNote !== null || r.changePts === null ? (
+                        <span className={s.sub}>{r.compareNote ?? "No earlier data"}</span>
                       ) : (
-                        <span className={`${j.change} ${r.status === "worse" ? j.attention : ""}`}>{signedPts(r.changePts)}</span>
+                        <span className={j.nameStack}>
+                          <span className={`${j.change} ${r.status === "worse" ? j.attention : ""}`}>{signedPts(r.changePts)}</span>
+                          {r.lostPasses > 0 && <span className={s.sub}>About {n(r.lostPasses)} fewer passed</span>}
+                        </span>
                       )}
                     </td>
                     <td className={j.td} style={{ whiteSpace: "normal", maxWidth: 200 }}>
-                      {r.stopLabel}
+                      <span className={r.stopMuted ? s.sub : undefined}>{r.stopLabel}</span>
                     </td>
                     <td className={`${j.td} ${j.edgeR}`}>
                       <span
                         className={`${j.pill} ${s[`st-${PILL[r.status]}`]} ${r.status === "cant_compare" ? j.pillDashed : ""}`}
                         title={r.status === "cant_compare" ? `Fewer than 100 sessions in this period or ${compareLabel}` : undefined}
                       >
-                        <StatusIcon status={PILL[r.status]} className={s.icon14} strokeWidth={1.9} />
+                        <StatusIcon status={ICON[r.status]} className={s.icon14} strokeWidth={1.9} />
                         {STATUS_LABELS[r.status]}
                       </span>
                     </td>

@@ -18,8 +18,9 @@ Claude Design was not used. The available sync tool only syncs design systems; i
 
 ## Rules applied
 
-- 8 px spacing grid. Text sizes inside the Journey content: 12, 14 and 20 px (D-19).
-- One attention color, `--st-red-fg`: the Worse change and the step where most sessions stop (D-20).
+- 8 px spacing grid. Text sizes inside the Journey content: 12, 14 and 20 px, plus the shared 18 px state title: 4 in all (D-19).
+- One attention color, `--st-red-fg`: the Worse change and the first step most sessions that did not pass never reached (D-20). Better is a neutral pill with an up icon, like Stable.
+- Worse rows are ranked by passed sessions lost ("About N fewer passed"), so the most affected client leads. Rows that cannot be compared show the reason, not a change value.
 - Row opens with a 240 ms animation; none with reduced motion.
 - Rows are buttons with `aria-expanded`; the sorted column has `aria-sort`; the opened row is kept in the URL (`?open=`).
 - Data source badge: tooltip on hover or focus, popover on click, tap, Enter or Space; Escape closes it.

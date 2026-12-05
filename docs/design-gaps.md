@@ -41,6 +41,6 @@ There is no design handoff for the Journey page. Claude Design could not be used
 | # | Rule or pattern | Built | Why |
 |---|---|---|---|
 | 1 | At most 4 font sizes | 12, 14 and 20 px plus the default body size, inside the Journey content | The shared header and filter bar keep their sizes (D-19) |
-| 2 | One attention color | Red marks the Worse change and the step where most sessions stop; status pills keep green and grey | Pills always carry text and an icon (D-20) |
+| 2 | One attention color | Red marks the Worse change and the step most sessions never reached. Better is a neutral pill with an up icon | Design review round 1, finding I7 (D-20) |
 | 3 | Row-open animation | 240 ms, off with reduced motion | Prompt asks for 200 to 300 ms |
-| 4 | Error state | The error card replaces the page content, with "Try again" | Next.js error boundary for the route |
+| 4 | Error state | Shared header and navigation above the error card, with "Try again" | Design review round 1, finding I8: a way out when retry keeps failing |

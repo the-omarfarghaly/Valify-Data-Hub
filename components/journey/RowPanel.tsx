@@ -18,6 +18,8 @@ const SEG_CLASS = {
 export function RowPanel({ p, title }: { p: PanelData; title: string }) {
   const [mode, setMode] = useState<"all" | "prev">("all");
   const order = ["passed", "failed", "stopped", "notStarted"] as const;
+  // highlight is the number of steps reached (bars[0] is "Session created"); the drop is at the next bar.
+  const hotBar = p.highlight === null ? null : Math.min(p.highlight + 1, p.bars.length - 1);
   const outcomes = order.map((k) => p.outcomes.find((o) => o.key === k)!);
 
   return (
@@ -47,12 +49,18 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
           </span>
           <span className={j.quiet}>Shares of the {n(p.started)} sessions that called a service.</span>
         </p>
+        {p.bars.length > 0 && (
+          <p className={j.quiet}>
+            Passed counts every session the bundle marked as passed, in any order of calls. Steps reached counts only sessions that called the
+            expected steps in order from the first, so it can be lower than Passed.
+          </p>
+        )}
       </section>
 
       {p.bars.length > 0 ? (
         <section className={j.block}>
           <div className={j.blockHead}>
-            <h3 className={j.blockTitle}>Where sessions stopped</h3>
+            <h3 className={j.blockTitle}>Steps reached, in order</h3>
             <div className={j.switch} role="group" aria-label="Show bars as">
               <button type="button" className={`pp-btn pp-focus ${j.switchBtn}`} aria-pressed={mode === "all"} onClick={() => setMode("all")}>
                 % of all sessions
@@ -65,13 +73,13 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
           <ol className={j.bars}>
             {p.bars.map((b, i) => {
               const v = mode === "all" ? b.ofAll : b.ofPrev;
-              // Before the first step has no bar of its own: the sentence below says it.
-              const hot = i === p.highlight && i > 0;
+              // Mark the first step most sessions that did not pass never reached (the biggest drop).
+              const hot = i === hotBar;
               return (
                 <li key={b.label + i} className={`${j.bar} ${hot ? j.barHot : ""}`}>
                   <span className={j.barLabel}>
                     {b.label}
-                    {hot && <span className="pp-sr-only"> (most sessions stopped here)</span>}
+                    {hot && <span className="pp-sr-only"> (most sessions that did not pass never reached this step)</span>}
                   </span>
                   <span className={j.barTrack} aria-hidden="true">
                     <span className={j.barFill} style={{ display: "block", width: `${Math.max(0, Math.min(1, v)) * 100}%` }} />
@@ -83,7 +91,11 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
           </ol>
           {p.highlight !== null && (
             <p className={j.quiet}>
-              {p.highlight === 0 ? "Most sessions that did not pass stopped before the first step." : `Most sessions that did not pass stopped after ${p.bars[p.highlight].label}.`}
+              {p.highlight === 0
+                ? `Most sessions that did not pass never reached the first step, ${p.bars[1].label}.`
+                : p.highlight === p.bars.length - 1
+                  ? `Most sessions that did not pass reached every step, ending at ${p.bars[p.highlight].label}.`
+                  : `Most sessions that did not pass stopped after ${p.bars[p.highlight].label} and never reached ${p.bars[p.highlight + 1].label}.`}
             </p>
           )}
           {p.prefix && <p className={j.note}>May be an early stop. Not confirmed.</p>}

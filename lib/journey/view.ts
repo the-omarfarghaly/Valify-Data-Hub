@@ -181,6 +181,12 @@ export interface TableRow {
   /** Index in stopAt with most sessions that did not pass (0 = before the first step). */
   stopIndex: number | null;
   stopLabel: string;
+  /** True when "Stops most at" is not a place (no expected order, other orders, one step). */
+  stopMuted: boolean;
+  /** Why the row cannot be compared, or null when it can. */
+  compareNote: string | null;
+  /** Worse rows: passed sessions lost against the previous share (sessions times the drop). */
+  lostPasses: number;
 }
 
 export function statusOf(cur: { sessions: number; share: number }, prev: { sessions: number; share: number } | null): Status {
@@ -205,8 +211,8 @@ export function stopsMostAt(row: RowDef, w: RowWeek): { index: number | null; la
   });
   if (best < 0) return { index: null, label: "No stops" };
   if (best === 0) return { index: 0, label: "Before the first step" };
-  if (best === row.steps.length) return { index: best, label: `At the end (${serviceLabel(row.steps[best - 1])})` };
-  return { index: best, label: serviceLabel(row.steps[best - 1]) };
+  if (best === row.steps.length) return { index: best, label: `At the last step (${serviceLabel(row.steps[best - 1])}), did not pass` };
+  return { index: best, label: `After ${serviceLabel(row.steps[best - 1])}` };
 }
 
 export function buildTable(
@@ -229,6 +235,8 @@ export function buildTable(
     const share = w.passed / w.sessions;
     const prevShare = p && p.sessions > 0 ? p.passed / p.sessions : null;
     const stop = stopsMostAt(row, w);
+    const prevForStatus = p && prevShare !== null ? { sessions: p.sessions, share: prevShare } : null;
+    const status = statusOf({ sessions: w.sessions, share }, prevForStatus);
     out.push({
       id: row.id,
       clientKey: row.clientKey,
@@ -246,9 +254,17 @@ export function buildTable(
       prevSessions: p?.sessions ?? 0,
       prevShare,
       changePts: prevShare === null ? null : (share - prevShare) * 100,
-      status: statusOf({ sessions: w.sessions, share }, p && prevShare !== null ? { sessions: p.sessions, share: prevShare } : null),
+      status,
       stopIndex: stop.index,
       stopLabel: stop.label,
+      stopMuted: stop.index === null,
+      compareNote:
+        status !== "cant_compare"
+          ? null
+          : prevShare === null
+            ? "No earlier data"
+            : `Fewer than ${journeyThresholds.minSessionsToCompare} sessions`,
+      lostPasses: status === "worse" && prevShare !== null ? Math.round((prevShare - share) * w.sessions) : 0,
     });
   }
   return sortRows(out, "status", "desc");
@@ -259,16 +275,25 @@ export type SortKey = "status" | "client" | "sessions" | "passed" | "change";
 /** Status sorts worst first, then the biggest drop, then most sessions. */
 export function sortRows(rows: TableRow[], key: SortKey, dir: "asc" | "desc"): TableRow[] {
   const sign = dir === "asc" ? 1 : -1;
+  // Worse rows: most passed sessions lost first, so the most affected client leads.
   const byStatus = (a: TableRow, b: TableRow) =>
     STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
+    b.lostPasses - a.lostPasses ||
     (a.changePts ?? 0) - (b.changePts ?? 0) ||
     b.sessions - a.sessions;
+  const comparable = (r: TableRow) => (r.status === "cant_compare" ? null : r.changePts);
   const cmp: Record<SortKey, (a: TableRow, b: TableRow) => number> = {
     status: (a, b) => (dir === "desc" ? byStatus(a, b) : -byStatus(a, b)),
     client: (a, b) => sign * -(`${a.clientLabel} ${a.productLabel}`.localeCompare(`${b.clientLabel} ${b.productLabel}`)),
     sessions: (a, b) => sign * (a.sessions - b.sessions),
     passed: (a, b) => sign * (a.passedShare - b.passedShare),
-    change: (a, b) => sign * ((a.changePts ?? -Infinity) - (b.changePts ?? -Infinity)),
+    // Rows that cannot be compared stay at the bottom in both directions.
+    change: (a, b) => {
+      const x = comparable(a);
+      const y = comparable(b);
+      if (x === null || y === null) return (x === null ? 1 : 0) - (y === null ? 1 : 0);
+      return sign * (x - y);
+    },
   };
   return [...rows].sort((a, b) => cmp[key](a, b) || a.id.localeCompare(b.id));
 }
@@ -307,16 +332,26 @@ export function summarySentence(rows: readonly TableRow[], env: EnvSnapshot, cur
     if (!def.steps.length) continue;
     w.stopAt.forEach((n, i) => {
       if (!n) return;
-      const k = i === 0 ? "before the first step" : `at ${serviceLabel(def.steps[i - 1])}`;
+      const k = i === 0 ? "before the first step" : i === def.steps.length ? `at the last step (${serviceLabel(def.steps[i - 1])})` : `after ${serviceLabel(def.steps[i - 1])}`;
       stops.set(k, (stops.get(k) ?? 0) + n);
     });
   }
-  const top = [...stops.entries()].sort((a, b) => b[1] - a[1])[0];
+  const ranked = [...stops.entries()].sort((a, b) => b[1] - a[1]);
+  const top = ranked[0];
+  const comparableRows = rows.filter((r) => r.status !== "cant_compare").length;
+  const worseRows = rows.filter((r) => r.status === "worse").length;
+  const products = comparableRows === comparable.size ? "" : ` (${worseRows} of ${comparableRows} client and product rows)`;
   const first = comparable.size
-    ? `${words.cur}, ${worse.size} of ${comparable.size} clients that can be compared passed a smaller share of sessions than ${words.prev}.`
+    ? `${words.cur}, ${worse.size} of ${comparable.size} clients that can be compared${products} passed a smaller share of sessions than ${words.prev}.`
     : `${words.cur}, no client has enough sessions to compare with ${words.prev}.`;
   if (!top || !notPassed) return first;
-  return `${first} The most common place to stop was ${top[0]} (${pct(top[1] / notPassed)} of sessions that did not pass).`;
+  const FIRST = "before the first step";
+  const where = (k: string, n: number) => `${k}${k === FIRST ? " (cause not confirmed)" : ""}, ${pct(n / notPassed)} of sessions that did not pass`;
+  if (top[0] !== FIRST) return `${first} The most common place to stop was ${where(top[0], top[1])}.`;
+  const atStep = ranked.find(([k]) => k !== FIRST);
+  return atStep
+    ? `${first} The most common place to stop was ${where(top[0], top[1])}. At a step, it was ${where(atStep[0], atStep[1])}.`
+    : `${first} The most common place to stop was ${where(top[0], top[1])}.`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -327,6 +362,9 @@ export function pct(x: number, digits = 0): string {
   if (!Number.isFinite(x)) return "0%";
   const v = x * 100;
   if (v > 0 && v < 1 && digits === 0) return "<1%";
+  // Never round a part up to the whole: 99.98% reads ">99%", not "100%".
+  const max = 100 - 10 ** -digits;
+  if (v > max && v < 100) return `>${max.toFixed(digits)}%`;
   return `${v.toFixed(digits)}%`;
 }
 

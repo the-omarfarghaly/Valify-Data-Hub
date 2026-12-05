@@ -151,6 +151,6 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 ## D-20 One attention color
 
 - **Question:** one attention color, while the system's status pills use green for Better and red for Worse.
-- **Choice:** red (`--st-red-fg`) is the only color used to draw the eye (the Worse change, the step where most sessions stop). Status pills keep the system's semantic colors and always carry a text label and an icon, so color is never the only signal.
+- **Choice:** red (`--st-red-fg`) is the only color used to draw the eye (the Worse change, the step most sessions that did not pass never reached). After design review round 1 (finding I7), the Better pill is neutral like Stable; its up icon and label carry the meaning.
 - **Reverse:** `components/journey/journey.module.css` (`.attention`, `.barHot`); `components/journey/JourneyTable.tsx`.
-- **Human check:** Design confirms the green Better pill is acceptable under the rule.
+- **Human check:** Design confirms a neutral Better pill reads well in the weekly review.

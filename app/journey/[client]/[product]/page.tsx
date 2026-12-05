@@ -141,6 +141,7 @@ export default async function JourneyReport({ params, searchParams }: { params: 
 function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNullable<ReturnType<typeof sumRow>> }) {
   const d = rowDetail(row, w);
   const stats = serviceStats(row, w);
+  const hotBar = d.highlight === null ? null : Math.min(d.highlight + 1, d.bars.length - 1);
   return (
     <div className={s.stack}>
       {d.bars.length > 0 && (
@@ -160,7 +161,7 @@ function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNull
             <tbody>
               {d.bars.map((b, i) => (
                 <tr key={b.label + i}>
-                  <td className={i === d.highlight && i > 0 ? j.attention : undefined}>{b.label}</td>
+                  <td className={i === hotBar ? j.attention : undefined}>{b.label}</td>
                   <td className={j.num}>{n(b.n)}</td>
                   <td className={j.num}>{pct(b.ofAll, 1)}</td>
                   <td className={j.num}>{i === 0 ? "" : pct(b.ofPrev, 1)}</td>
@@ -173,6 +174,10 @@ function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNull
               Followed the full path: {pct(d.followedShare, 1)} of the {n(d.started)} sessions that called a service. Retried a step: {pct(d.retriedShare, 1)}.
             </p>
           )}
+          <p className={j.quiet}>
+            Counts only sessions that called the expected steps in order from the first. The cards below count every session that called the
+            service, in any order, so their numbers can be higher.
+          </p>
         </section>
       )}
       <div className={j.grid2}>
@@ -183,7 +188,7 @@ function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNull
             </h2>
             <p className={j.facts}>
               <span>
-                Sessions: <strong>{n(st.sessions)}</strong>
+                Sessions that called it: <strong>{n(st.sessions)}</strong>
               </span>
               <span>
                 Retried: <strong>{pct(st.retriedShare, 1)}</strong>

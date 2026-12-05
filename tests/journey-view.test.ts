@@ -86,7 +86,7 @@ describe("table", () => {
     const [r] = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
     expect(r).toMatchObject({ clientLabel: "Client 01", productLabel: "OCR › Liveness", sessions: 200, passedShare: 0.5, status: "worse" });
     expect(r.changePts).toBeCloseTo(-10);
-    expect(r.stopLabel).toBe("OCR");
+    expect(r.stopLabel).toBe("After OCR");
     expect(sumRow(e.rowWeeks[ROW.id], { from: 0, to: 1 }, 2)!.passed).toBe(220);
   });
 
@@ -112,10 +112,44 @@ describe("table", () => {
     expect(sortRows([b, a, rows[0]], "status", "desc").map((r) => r.status)).toEqual(["worse", "better", "cant_compare"]);
   });
 
+  it("ranks Worse rows by passed sessions lost, not by points", () => {
+    const [r] = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
+    expect(r.lostPasses).toBe(20); // (0.6 - 0.5) x 200
+    const small = { ...r, id: "small", changePts: -30, lostPasses: 5 };
+    const big = { ...r, id: "big", changePts: -3, lostPasses: 900 };
+    expect(sortRows([small, big], "status", "desc").map((x) => x.id)).toEqual(["big", "small"]);
+  });
+
+  it("gives rows that cannot be compared a reason and keeps them last when sorting by change", () => {
+    const [none] = buildTable(e, { from: 1, to: 1 }, null, "all", null);
+    expect(none.compareNote).toBe("No earlier data");
+    const tiny = env([week({ sessions: 50, passed: 40, stopAt: [0, 10, 0] }), week({ sessions: 50, passed: 10, stopAt: [0, 40, 0] })]);
+    const [few] = buildTable(tiny, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
+    expect(few).toMatchObject({ status: "cant_compare", compareNote: "Fewer than 100 sessions", lostPasses: 0 });
+    const [w] = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
+    const cc = { ...few, id: "cc", changePts: 42 };
+    for (const dir of ["asc", "desc"] as const) expect(sortRows([cc, w], "change", dir).map((x) => x.id)).toEqual([w.id, "cc"]);
+  });
+
+  it("adds the caveat and the most common stop at a step when most stop before the first step", () => {
+    const f = env([prev, week({ sessions: 200, passed: 100, notStarted: 20, stopped: 80, reach: [100, 90], stopAt: [70, 10, 20] })]);
+    const rows = buildTable(f, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
+    expect(summarySentence(rows, f, { from: 1, to: 1 }, 1, false)).toContain(
+      "The most common place to stop was before the first step (cause not confirmed), 70% of sessions that did not pass. At a step, it was at the last step (Liveness), 20% of sessions that did not pass.",
+    );
+  });
+
+  it("never rounds a part up to the whole", () => {
+    expect(pct(0.9998)).toBe(">99%");
+    expect(pct(0.9998, 1)).toBe(">99.9%");
+    expect(pct(1)).toBe("100%");
+    expect(pct(0.995)).toBe(">99%");
+  });
+
   it("writes the summary sentence from the template", () => {
     const rows = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
     expect(summarySentence(rows, e, { from: 1, to: 1 }, 1, false)).toBe(
-      "In the last full week, 1 of 1 clients that can be compared passed a smaller share of sessions than the week before. The most common place to stop was at OCR (80% of sessions that did not pass).",
+      "In the last full week, 1 of 1 clients that can be compared passed a smaller share of sessions than the week before. The most common place to stop was after OCR, 80% of sessions that did not pass.",
     );
     expect(summarySentence([], e, { from: 1, to: 1 }, 1, false)).toBe("No sessions in this period.");
   });
@@ -125,7 +159,7 @@ describe("stops and reasons", () => {
   it("names single-step and no-order rows instead of a step", () => {
     expect(stopsMostAt({ ...ROW, steps: ["ocr"] }, week({ stopAt: [1, 1] })).label).toBe("Single-step product");
     expect(stopsMostAt({ ...ROW, steps: [] }, week({ stopAt: [1] })).label).toBe("No expected order");
-    expect(stopsMostAt(ROW, week({ stopAt: [5, 1, 9] })).label).toBe("At the end (Liveness)");
+    expect(stopsMostAt(ROW, week({ stopAt: [5, 1, 9] })).label).toBe("At the last step (Liveness), did not pass");
   });
 
   it("shows top reasons, then no reason, at the step where most stopped", () => {
