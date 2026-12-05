@@ -144,7 +144,7 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 ## D-19 Four font sizes
 
 - **Question:** the prompt allows at most 4 font sizes; the shared header and filter bar already use their own sizes.
-- **Choice:** the rule is applied to the Journey content (`components/journey/journey.module.css`): 12, 14 and 20 px, with body text at the system default. The shared header and filter bar are unchanged, so every page keeps the same frame.
+- **Choice:** the rule is applied to the Journey content (`components/journey/journey.module.css`): 12, 14 and 20 px, plus the shared 18 px state title: 4 in all. The shared header and filter bar are unchanged, so every page keeps the same frame.
 - **Reverse:** `components/journey/journey.module.css`.
 - **Human check:** Design confirms the reading.
 
