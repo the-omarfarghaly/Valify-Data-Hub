@@ -141,7 +141,7 @@ export default async function JourneyReport({ params, searchParams }: { params: 
 function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNullable<ReturnType<typeof sumRow>> }) {
   const d = rowDetail(row, w);
   const stats = serviceStats(row, w);
-  const hotBar = d.highlight === null ? null : Math.min(d.highlight + 1, d.bars.length - 1);
+  const hotBar = d.highlight === null || d.highlight === 0 ? null : Math.min(d.highlight + 1, d.bars.length - 1);
   return (
     <div className={s.stack}>
       {d.bars.length > 0 && (

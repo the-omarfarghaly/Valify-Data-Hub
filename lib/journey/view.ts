@@ -202,8 +202,7 @@ export function statusOf(cur: { sessions: number; share: number }, prev: { sessi
 export function stopsMostAt(row: RowDef, w: RowWeek): { index: number | null; label: string } {
   if (row.kind === "other") return { index: null, label: "Different service orders" };
   if (row.kind === "nocall") return { index: 0, label: "Before the first step" };
-  if (row.steps.length === 0) return { index: null, label: "No expected order" };
-  if (row.steps.length === 1) return { index: null, label: "Single-step product" };
+  if (row.steps.length === 0) return { index: null, label: "No steps to compare" };
   let best = -1;
   let bestN = 0;
   w.stopAt.forEach((n, i) => {
@@ -211,7 +210,11 @@ export function stopsMostAt(row: RowDef, w: RowWeek): { index: number | null; la
   });
   if (best < 0) return { index: null, label: "No stops" };
   if (best === 0) return { index: 0, label: "Before the first step" };
-  if (best === row.steps.length) return { index: best, label: `At the last step (${serviceLabel(row.steps[best - 1])}), did not pass` };
+  if (best === row.steps.length)
+    return {
+      index: best,
+      label: row.steps.length === 1 ? `At ${serviceLabel(row.steps[0])}, did not pass` : `At the last step (${serviceLabel(row.steps[best - 1])}), did not pass`,
+    };
   return { index: best, label: `After ${serviceLabel(row.steps[best - 1])}` };
 }
 
@@ -263,7 +266,9 @@ export function buildTable(
           ? null
           : prevShare === null
             ? "No earlier data"
-            : `Fewer than ${journeyThresholds.minSessionsToCompare} sessions`,
+            : w.sessions < journeyThresholds.minSessionsToCompare
+              ? `Fewer than ${journeyThresholds.minSessionsToCompare} sessions`
+              : `Fewer than ${journeyThresholds.minSessionsToCompare} sessions in the earlier period`,
       lostPasses: status === "worse" && prevShare !== null ? Math.round((prevShare - share) * w.sessions) : 0,
     });
   }
@@ -338,11 +343,10 @@ export function summarySentence(rows: readonly TableRow[], env: EnvSnapshot, cur
   }
   const ranked = [...stops.entries()].sort((a, b) => b[1] - a[1]);
   const top = ranked[0];
-  const comparableRows = rows.filter((r) => r.status !== "cant_compare").length;
-  const worseRows = rows.filter((r) => r.status === "worse").length;
-  const products = comparableRows === comparable.size ? "" : ` (${worseRows} of ${comparableRows} client and product rows)`;
+  const lead = rows.filter((r) => r.status === "worse").sort((a, b) => b.lostPasses - a.lostPasses)[0];
+  const ledBy = lead && lead.lostPasses > 0 ? `, led by ${lead.clientLabel} (about ${lead.lostPasses.toLocaleString("en-US")} fewer passed)` : "";
   const first = comparable.size
-    ? `${words.cur}, ${worse.size} of ${comparable.size} clients that can be compared${products} passed a smaller share of sessions than ${words.prev}.`
+    ? `${words.cur}, ${worse.size} of ${comparable.size} clients that can be compared passed a smaller share of sessions than ${words.prev}${ledBy}.`
     : `${words.cur}, no client has enough sessions to compare with ${words.prev}.`;
   if (!top || !notPassed) return first;
   const FIRST = "before the first step";

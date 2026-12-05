@@ -19,7 +19,7 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
   const [mode, setMode] = useState<"all" | "prev">("all");
   const order = ["passed", "failed", "stopped", "notStarted"] as const;
   // highlight is the number of steps reached (bars[0] is "Session created"); the drop is at the next bar.
-  const hotBar = p.highlight === null ? null : Math.min(p.highlight + 1, p.bars.length - 1);
+  const hotBar = p.highlight === null || p.highlight === 0 ? null : Math.min(p.highlight + 1, p.bars.length - 1);
   const outcomes = order.map((k) => p.outcomes.find((o) => o.key === k)!);
 
   return (
@@ -92,7 +92,7 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
           {p.highlight !== null && (
             <p className={j.quiet}>
               {p.highlight === 0
-                ? `Most sessions that did not pass never reached the first step, ${p.bars[1].label}.`
+                ? "Most sessions that did not pass never called the first step. The cause is not confirmed, so no step is marked."
                 : p.highlight === p.bars.length - 1
                   ? `Most sessions that did not pass reached every step, ending at ${p.bars[p.highlight].label}.`
                   : `Most sessions that did not pass stopped after ${p.bars[p.highlight].label} and never reached ${p.bars[p.highlight + 1].label}.`}

@@ -126,6 +126,8 @@ describe("table", () => {
     const tiny = env([week({ sessions: 50, passed: 40, stopAt: [0, 10, 0] }), week({ sessions: 50, passed: 10, stopAt: [0, 40, 0] })]);
     const [few] = buildTable(tiny, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
     expect(few).toMatchObject({ status: "cant_compare", compareNote: "Fewer than 100 sessions", lostPasses: 0 });
+    const grew = env([week({ sessions: 50, passed: 40, stopAt: [0, 10, 0] }), week({ sessions: 500, passed: 100, stopAt: [0, 400, 0] })]);
+    expect(buildTable(grew, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null)[0].compareNote).toBe("Fewer than 100 sessions in the earlier period");
     const [w] = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
     const cc = { ...few, id: "cc", changePts: 42 };
     for (const dir of ["asc", "desc"] as const) expect(sortRows([cc, w], "change", dir).map((x) => x.id)).toEqual([w.id, "cc"]);
@@ -149,16 +151,17 @@ describe("table", () => {
   it("writes the summary sentence from the template", () => {
     const rows = buildTable(e, { from: 1, to: 1 }, { from: 0, to: 0 }, "all", null);
     expect(summarySentence(rows, e, { from: 1, to: 1 }, 1, false)).toBe(
-      "In the last full week, 1 of 1 clients that can be compared passed a smaller share of sessions than the week before. The most common place to stop was after OCR, 80% of sessions that did not pass.",
+      "In the last full week, 1 of 1 clients that can be compared passed a smaller share of sessions than the week before, led by Client 01 (about 20 fewer passed). The most common place to stop was after OCR, 80% of sessions that did not pass.",
     );
     expect(summarySentence([], e, { from: 1, to: 1 }, 1, false)).toBe("No sessions in this period.");
   });
 });
 
 describe("stops and reasons", () => {
-  it("names single-step and no-order rows instead of a step", () => {
-    expect(stopsMostAt({ ...ROW, steps: ["ocr"] }, week({ stopAt: [1, 1] })).label).toBe("Single-step product");
-    expect(stopsMostAt({ ...ROW, steps: [] }, week({ stopAt: [1] })).label).toBe("No expected order");
+  it("names the place for single-step rows and no step for no-order rows", () => {
+    expect(stopsMostAt({ ...ROW, steps: ["ocr"] }, week({ stopAt: [1, 3] })).label).toBe("At OCR, did not pass");
+    expect(stopsMostAt({ ...ROW, steps: ["ocr"] }, week({ stopAt: [3, 1] })).label).toBe("Before the first step");
+    expect(stopsMostAt({ ...ROW, steps: [] }, week({ stopAt: [1] })).label).toBe("No steps to compare");
     expect(stopsMostAt(ROW, week({ stopAt: [5, 1, 9] })).label).toBe("At the last step (Liveness), did not pass");
   });
 

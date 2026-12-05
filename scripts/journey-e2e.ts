@@ -29,8 +29,8 @@ const screensArg = process.argv.indexOf("--screens");
 const SCREENS = screensArg > 0 ? process.argv[screensArg + 1] : null;
 
 function startServer(port: number, env: Record<string, string>): ChildProcess {
-  const p = spawn("npx", ["next", "start", "-p", String(port)], { env: { ...process.env, ...env }, stdio: "ignore" });
-  return p;
+  // Own process group, so stopping it also stops the next-server child that npx starts.
+  return spawn("npx", ["next", "start", "-p", String(port)], { env: { ...process.env, ...env }, stdio: "ignore", detached: true });
 }
 
 async function waitFor(url: string) {
@@ -198,7 +198,13 @@ async function run() {
     log(await ep.getByRole("button", { name: "Try again" }).isVisible(), "error: Try again button");
     await browser.close();
   } finally {
-    for (const s of servers) s.kill("SIGTERM");
+    for (const s of servers) {
+      try {
+        if (s.pid) process.kill(-s.pid, "SIGTERM");
+      } catch {
+        // already stopped
+      }
+    }
   }
   console.log(failures.length ? `\n${failures.length} check(s) failed.` : "\nAll checks passed.");
   process.exit(failures.length ? 1 : 0);
