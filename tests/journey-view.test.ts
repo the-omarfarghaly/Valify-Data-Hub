@@ -4,6 +4,7 @@ import type { EnvSnapshot, RowDef, RowWeek } from "@/lib/journey/types";
 import {
   buildTable,
   isStale,
+  ordersFor,
   pct,
   reasonLabel,
   reasonsFor,
@@ -48,7 +49,7 @@ describe("period filters", () => {
 function week(p: Partial<RowWeek>): RowWeek {
   return {
     sessions: 0, notStarted: 0, passed: 0, failed: 0, stopped: 0, reach: [0, 0], stopAt: [0, 0, 0],
-    fullPath: 0, retried: 0, app: { android: 0, ios: 0, both: 0 }, ends: {}, svc: {}, dur: {}, ...p,
+    fullPath: 0, retried: 0, app: { android: 0, ios: 0, both: 0 }, ends: {}, svc: {}, dur: {}, ...p, orders: p.orders ?? {},
   };
 }
 const ROW: RowDef = { id: "c01-b01-p1", bundleKey: "b01", clientKey: "c01", kind: "product", steps: ["ocr", "liveness_detection"], prefix: false };
@@ -190,6 +191,30 @@ describe("stops and reasons", () => {
     expect(d.highlight).toBe(1);
     expect(d.followedShare).toBe(0.5);
     expect(d.retriedShare).toBe(0.1);
+  });
+});
+
+describe("service orders", () => {
+  it("lists the orders sessions took, most first, marks the expected flow and sums the rest", () => {
+    const w = week({
+      sessions: 1110,
+      passed: 900,
+      orders: { "ocr>liveness_detection": [1000, 850], ocr: [100, 50], "": [6, 0], "liveness_detection>ocr": [4, 0] },
+    });
+    const r = ordersFor(ROW, w, 2);
+    expect(r.top.map((o) => [o.steps.join(" › "), o.sessions, o.passed, o.expected])).toEqual([
+      ["OCR › Liveness", 1000, 850, true],
+      ["OCR", 100, 50, false],
+    ]);
+    expect(r.more).toEqual({ orders: 2, sessions: 10, passed: 0 });
+    expect(ordersFor({ ...ROW, steps: [] }, w).top.every((o) => !o.expected)).toBe(true);
+    expect(ordersFor(ROW, w).top.find((o) => o.sessions === 6)!.steps).toEqual([]);
+  });
+
+  it("sums orders across weeks", () => {
+    const a = week({ sessions: 3, orders: { ocr: [3, 1] } });
+    const b = week({ sessions: 2, orders: { ocr: [2, 2] } });
+    expect(sumRow([a, b], { from: 0, to: 1 }, 2)!.orders).toEqual({ ocr: [5, 3] });
   });
 });
 

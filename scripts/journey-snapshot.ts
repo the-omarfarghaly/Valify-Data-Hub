@@ -1,12 +1,12 @@
 /**
  * Journey snapshot script (decision D-07). Runs the three read-only snapshot queries in sql/journey/,
- * builds the masked weekly snapshot, and writes:
- *   - data/journey/snapshot-<through>.json        committed: keys only, no names, no IDs
- *   - data/journey/reconciliation-<through>.json  committed: numbers checked against the spec
- *   - data/journey/names.local.json               git-ignored: key -> real name (D-05)
+ * builds the weekly snapshot, and writes:
+ *   - data/journey/snapshot-<through>.json        keys only (c01, b01), no IDs
+ *   - data/journey/reconciliation-<through>.json  numbers checked against the spec
+ *   - data/journey/names.json                     key -> real name (owner decision D-23)
  *
- * Input that is not in git: data/journey/product-bundles.local.json, a JSON array of the real bundle
- * names that decision D1 splits into products (spec 5.2: Clients K, J and H). Change it with
+ * Input: data/journey/product-bundles.json, a JSON array of the real bundle names that decision D1
+ * splits into products (spec 5.2: Clients K, J and H). Change it with
  * --product-bundles <file>. The script stops if the file is missing, so a run never silently drops D1.
  *
  * Queries: snapshot_server.sql, snapshot_timing.sql, snapshot_app.sql, snapshot_ocrstop.sql.
@@ -161,7 +161,7 @@ async function main() {
 
   const raw = toRawData(cells);
   const queriedAt = arg("queried-at") ?? new Date().toISOString();
-  const pbFile = arg("product-bundles") ?? join(outDir, "product-bundles.local.json");
+  const pbFile = arg("product-bundles") ?? join(outDir, "product-bundles.json");
   if (!existsSync(pbFile)) throw new Error(`${pbFile} is missing: list the bundles that decision D1 splits into products.`);
   const productBundles = new Set(JSON.parse(readFileSync(pbFile, "utf8")) as string[]);
   const missing = [...productBundles].filter((b) => !raw.sig.some((r) => r.bundle === b));
@@ -172,7 +172,7 @@ async function main() {
   const snapFile = join(outDir, `snapshot-${through}.json`);
   writeFileSync(snapFile, JSON.stringify(snapshot));
   writeFileSync(join(outDir, `reconciliation-${through}.json`), JSON.stringify({ params, ...reconcile(raw, bundleKeys) }, null, 2));
-  writeFileSync(join(outDir, "names.local.json"), JSON.stringify(names, null, 2));
+  writeFileSync(join(outDir, "names.json"), JSON.stringify(names, null, 2));
   console.log(`Wrote ${snapFile} (${snapshot.weeks.length} weeks, ${ENVS.map((e) => `${e}: ${snapshot.env[e].rows.length} rows`).join(", ")}).`);
 }
 

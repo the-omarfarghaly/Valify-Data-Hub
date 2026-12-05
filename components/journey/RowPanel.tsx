@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { appBaseLine, type PanelData } from "@/lib/journey/page-model";
 import { pct } from "@/lib/journey/view";
+import { ServiceFlow } from "./ServiceFlow";
 import j from "./journey.module.css";
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -24,6 +25,10 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
 
   return (
     <div className={j.panel} role="region" aria-label={`${title}: detail`}>
+      <section className={`${j.block} ${j.blockWide}`}>
+        <ServiceFlow p={p} kind={p.kind} />
+      </section>
+
       <section className={`${j.block} ${j.blockWide}`}>
         <h3 className={j.blockTitle}>How sessions ended</h3>
         <div className={j.stack} role="img" aria-label={outcomes.map((o) => `${o.label} ${pct(o.share)}`).join(", ")}>
@@ -94,21 +99,19 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
               {p.highlight === 0
                 ? "Most sessions that did not pass never called the first step. The cause is not confirmed, so no step is marked."
                 : p.highlight === p.bars.length - 1
-                  ? `Most sessions that did not pass reached every step, ending at ${p.bars[p.highlight].label}.`
-                  : `Most sessions that did not pass stopped after ${p.bars[p.highlight].label} and never reached ${p.bars[p.highlight + 1].label}.`}
+                  ? `Most sessions that did not pass reached all ${p.flow.length} steps and ended at step ${p.highlight}, ${p.bars[p.highlight].label}.`
+                  : `Most sessions that did not pass stopped after step ${p.highlight} of ${p.flow.length} (${p.bars[p.highlight].label}) and never reached step ${p.highlight + 1} (${p.bars[p.highlight + 1].label}).`}
             </p>
           )}
           {p.prefix && <p className={j.note}>May be an early stop. Not confirmed.</p>}
         </section>
       ) : (
         <section className={j.block}>
-          <h3 className={j.blockTitle}>Where sessions stopped</h3>
+          <h3 className={j.blockTitle}>Steps reached, in order</h3>
           <p className={j.quiet}>
-            {p.kind === "other"
-              ? "These sessions called services in an order that fits no product of this client, so there are no steps to compare."
-              : p.kind === "nocall"
-                ? "These sessions never called a service, so they cannot be matched to a product."
-                : "No expected order: this client's sessions do not follow one order of two or more services."}
+            {p.kind === "nocall"
+              ? "No service was called, so there are no steps."
+              : "Not shown: there is no expected flow to measure against. See the orders under Service flow."}
           </p>
         </section>
       )}
@@ -176,7 +179,7 @@ export function RowPanel({ p, title }: { p: PanelData; title: string }) {
             </>
           )
         ) : (
-          <p className={j.quiet}>No in-app detail. This client calls our API directly, so only server steps are visible.</p>
+          <p className={j.quiet}>No in-app detail: this client calls our API directly, without our SDK, so we see only the API calls.</p>
         )}
       </section>
 

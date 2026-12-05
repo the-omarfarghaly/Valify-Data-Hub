@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SOURCE_NOTE } from "@/lib/journey/copy";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
 import { journeyThresholds } from "@/config/thresholds";
 import s from "@/components/pulse/pulse.module.css";
@@ -31,8 +32,8 @@ const ITEMS: { term: string; text: string }[] = [
     text: `Worse or Better when the passed share moved by ${t.passedPts.red} points or more against the previous period of the same length. Can't compare when either period has fewer than ${t.minSessionsToCompare} sessions.`,
   },
   {
-    term: "App + server",
-    text: "The client uses our mobile SDK (Android and iOS), so screens and in-app exits are logged for part of its sessions. There is no web SDK data. Server only clients call our API directly.",
+    term: "Data source: SDK + API and API only",
+    text: SOURCE_NOTE,
   },
   { term: "Came back within 7 days", text: "A new session on the same device for the same client within 7 days. A device is not always one person." },
   {

@@ -101,6 +101,11 @@ export interface RowWeek {
   svc: Record<string, { sessions: number; retried: number; bySide?: Partial<Record<OcrSide, number>> }>;
   /** Step time histogram per service: bucket lower edge in seconds -> sessions. */
   dur: Record<string, Record<string, number>>;
+  /**
+   * Service orders seen: services in the order first called, joined with ">" ("" = no service
+   * called) -> [sessions, passed]. Shows which flows a row's sessions actually took.
+   */
+  orders: Record<string, [number, number]>;
 }
 
 export type OcrSide = "front" | "back" | "both" | "none";

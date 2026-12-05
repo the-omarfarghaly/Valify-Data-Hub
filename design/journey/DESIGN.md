@@ -12,7 +12,7 @@ Claude Design was not used. The available sync tool only syncs design systems; i
 | Level | What the reader sees | Screenshot |
 |---|---|---|
 | 0 | Filters, one summary sentence, the client and product table (Worse first) | `screens/default.png` |
-| 1 | An opened row: how sessions ended, steps reached (share of all or of previous step), why sessions ended, app facts, links | `screens/opened-app.png` |
+| 1 | An opened row: service flow (expected steps and the orders sessions took), how sessions ended, steps reached, why sessions ended, SDK facts, links | `screens/opened-app.png` |
 | 2 | Full report, five tabs | `screens/report-*.png` |
 | | Definitions | `screens/how-we-count.png` |
 
@@ -23,7 +23,8 @@ Claude Design was not used. The available sync tool only syncs design systems; i
 - Worse rows are ranked by passed sessions lost ("About N fewer passed"), so the most affected client leads. Rows that cannot be compared show the reason, not a change value.
 - Row opens with a 240 ms animation; none with reduced motion.
 - Rows are buttons with `aria-expanded`; the sorted column has `aria-sort`; the opened row is kept in the URL (`?open=`).
-- Data source badge: tooltip on hover or focus, popover on click, tap, Enter or Space; Escape closes it.
+- Data source badge ("SDK + API" or "API only"): tooltip on hover or focus, popover on click, tap, Enter or Space; Escape closes it. An "i" note next to the Data source filter and column explains both (D-25).
+- Real client names are shown (D-23); screenshots after 2026-12-05 include them.
 - Copy avoids the banned words and dashes; a Vitest test scans the source copy, and the end-to-end run scans the rendered text.
 
 ## States
@@ -34,7 +35,7 @@ All screenshots are light theme, 1440 px, masked labels, from `npm run e2e:journ
 |---|---|
 | Data (4 weeks, production) | `screens/default.png` |
 | Stage | `screens/stage.png` |
-| Server only filter | `screens/server-only-filter.png` |
+| API only filter | `screens/server-only-filter.png` |
 | Opened row, app and server | `screens/opened-app.png` |
 | Opened row, app and server with no app data | `screens/opened-app-no-data.png` |
 | Opened row, server only | `screens/opened-server.png` |

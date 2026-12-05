@@ -5,6 +5,8 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { formatRange } from "@/lib/dates";
 import { JOURNEY_PRESETS, journeyQuery, SOURCE_OPTIONS, type JourneyPeriodId, type SourceFilter } from "@/lib/journey/period";
 import type { Env } from "@/lib/journey/types";
+import { InfoTip } from "./InfoTip";
+import { SourceNote } from "./SourceNote";
 import s from "@/components/pulse/pulse.module.css";
 
 interface Props {
@@ -112,6 +114,9 @@ export function JourneyFilters({ env, period, source, cur, prev, min, max }: Pro
           <span id={`${ids}-source`} className={s.groupLabel}>
             Data source
           </span>
+          <InfoTip label="What SDK + API and API only mean">
+            <SourceNote />
+          </InfoTip>
           <div className={s.seg}>
             {SOURCE_OPTIONS.map((o) => (
               <button

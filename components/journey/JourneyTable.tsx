@@ -6,6 +6,8 @@ import type { PanelData } from "@/lib/journey/page-model";
 import { pct, sortRows, STATUS_LABELS, type SortKey, type Status, type TableRow } from "@/lib/journey/view";
 import s from "@/components/pulse/pulse.module.css";
 import { RowPanel } from "./RowPanel";
+import { InfoTip } from "./InfoTip";
+import { SourceNote } from "./SourceNote";
 import { SourceBadge } from "./SourceBadge";
 import j from "./journey.module.css";
 
@@ -67,7 +69,7 @@ export function JourneyTable({ rows, panels, initialOpen, compareLabel }: Props)
         <h2 id="journey-table-title" className={j.tableTitle}>
           Clients and products ({rows.length})
         </h2>
-        <p className={j.quiet}>Clients marked App + server include in-app detail. Open a row to see it.</p>
+        <p className={j.quiet}>Open a row to see its service flow, where sessions stopped and why.</p>
       </div>
       <div className={s.scroll} role="region" aria-label="Clients and products table" tabIndex={0}>
         <table className={j.table}>
@@ -93,7 +95,14 @@ export function JourneyTable({ rows, panels, initialOpen, compareLabel }: Props)
                         </svg>
                       </button>
                     ) : (
-                      c.label
+                      <>
+                        {c.label}
+                        {c.label === "Data source" && (
+                          <InfoTip label="What SDK + API and API only mean">
+                            <SourceNote />
+                          </InfoTip>
+                        )}
+                      </>
                     )}
                   </th>
                 );
