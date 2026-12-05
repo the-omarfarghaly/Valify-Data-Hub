@@ -46,7 +46,9 @@ const READ_ONLY = /^\s*(--[^\n]*\n\s*)*(select|with)\b/i;
 const FORBIDDEN = /\b(insert|update|delete|merge|drop|create|alter|truncate|grant|revoke|call|execute)\b/i;
 
 export function assertReadOnly(sql: string): void {
-  if (!READ_ONLY.test(sql) || FORBIDDEN.test(sql)) {
+  // Comments are prose ("first call of the session"); check only the statement itself.
+  const code = sql.replace(/--[^\n]*/g, "");
+  if (!READ_ONLY.test(sql) || FORBIDDEN.test(code)) {
     throw new Error("Only read-only SELECT queries are allowed.");
   }
 }
@@ -64,6 +66,32 @@ export async function runQuery<T>(sql: string, params: QueryParams): Promise<T[]
     labels: { app: "product-pulse" },
   });
   return rows as T[];
+}
+
+/** Bytes a query would scan (dry run: billed 0). */
+export async function dryRunBytes(sql: string, params: QueryParams): Promise<number> {
+  assertReadOnly(sql);
+  const [job] = await getClient().createQueryJob({ query: sql, params, location: LOCATION, dryRun: true, useLegacySql: false });
+  return Number(job.metadata.statistics.totalBytesProcessed);
+}
+
+/**
+ * A query with its own byte cap, for the Journey live refresh (decision D-21). Returns the rows and
+ * the bytes billed. Use only behind a dry run that checked the cap.
+ */
+export async function runCappedQuery<T>(sql: string, params: QueryParams, maxBytes: number, page: string): Promise<{ rows: T[]; billed: number }> {
+  assertReadOnly(sql);
+  const [job] = await getClient().createQueryJob({
+    query: sql,
+    params,
+    location: LOCATION,
+    maximumBytesBilled: String(maxBytes),
+    useLegacySql: false,
+    labels: { app: "product-pulse", page },
+  });
+  const [rows] = await job.getQueryResults({ autoPaginate: true });
+  const [meta] = await job.getMetadata();
+  return { rows: rows as T[], billed: Number(meta.statistics?.query?.totalBytesBilled ?? 0) };
 }
 
 export const TABLES = {
