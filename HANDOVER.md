@@ -608,29 +608,36 @@ The owner deferred `/design-verdict` on the Failures page to a single review of 
 
 ---
 
-## 12. Journey data (research status)
+## 12. Journey page
 
-**Status (2026-12-03):** research done in three rounds; the Journey page is not built. Single source of journey data: **[`docs/Journey_Data_Spec.md`](docs/Journey_Data_Spec.md)**. Earlier rounds: `docs/Journey_Data_Availability.md` (Round 1) and `docs/Journey_Data_Research_Round2.md` (Round 2).
+**Status (2026-12-05):** built on branch `claude/inspiring-hamilton-5bach1` (draft pull request, not merged). Page question: "Where do sessions stop, and which clients are most affected?" Data rules come from **[`docs/Journey_Data_Spec.md`](docs/Journey_Data_Spec.md)**; every rule applied while building is in [`docs/journey/DECISIONS.md`](docs/journey/DECISIONS.md).
 
-**Product decisions (final, applied as data rules; detail in the spec, Section 2):**
+**What is on the page**
 
-| # | Decision |
-|---|---|
-| D1 | Clients K, J, H: one expected service order per product |
-| D2 | OCR-only stops (Clients G, H) treated as planned OCR-only use, pending T1. **T1 does not support it** for SDK-linked sessions: Client H continues in a new session, Client G restarts |
-| D3 | Summary table refreshes weekly (about 30.7 GB per run) |
-| D4 | 121,196 empty API v2 liveness calls classed "Unexplained" |
-| D5 | No-call sessions: "Initiated, not started", "Cause not confirmed" |
-| D6 | Returning users: SDK clients only, by device; keep all devices, report share on devices over 20 sessions |
-| D7 | Liveness error exit with no reason: report as is; 30-second pattern "Not understood" |
-| D8 | 82,067 failed sessions with a successful last call: only 1,523 show a negative decision; 18,233 follow `historical_result` (meaning Unconfirmed); 51,123 stopped before the next step; 11,188 unexplained |
+| Level | Route | Content |
+|---|---|---|
+| 0 | `/journey` | Filters (environment, period, data source), one summary sentence, a table of client and product rows, sorted Worse first |
+| 1 | `/journey?open=<row>` | Opened row: how sessions ended, steps reached, why sessions ended, app facts, links |
+| 2 | `/journey/<client>/<row>` | Full report with five tabs: steps and reasons, weekly trend, in the app, came back, sessions |
+| | `/journey/how-we-count` | Definitions used on the page |
 
-**Next steps:**
-1. Product reviews T1 and T3 results and confirms D2 and D8 (spec, Section 6).
-2. Core Engineering answers the open items in the spec, Section 9 (first: `historical_result`, empty liveness calls).
-3. IT grants a service account with write access so the weekly summary tables can be created (spec, Section 6.4).
-4. Engineering adds the logging in the spec, Section 8.
-5. Then build the Journey page from the summary tables, following section 11 of this file.
+**Where the data comes from (D-07)**
+
+- Default: `data/journey/snapshot-<date>.json`, committed, masked (clients `cNN`, bundles `bNN`). The page makes no BigQuery query. Refresh it with `npx tsx scripts/journey-snapshot.ts --through <last Sunday>` (about 44.8 GB per run, logged in `docs/journey/BQ-LOG.md`). The script needs the git-ignored `data/journey/product-bundles.local.json`.
+- `JOURNEY_SOURCE=summary`: reads the weekly summary tables (`sql/journey/summary_create.sql`, `summary_read.sql`) once IT grants write access and someone creates them. Set `JOURNEY_PRODUCT_BUNDLES` (JSON array of bundle names) with it.
+- Real client names: never committed. `JOURNEY_NAMES` (JSON or base64) on Vercel, or the git-ignored `data/journey/names.local.json` locally. Without either, the page shows masked labels.
+
+**How to check it**
+
+- `npm test` (Vitest, includes the copy scan and the no-names check).
+- `npm run build`, then `npm run e2e:journey` (axe-core on every state, light and dark, 1440 and 1024 px, keyboard and badge checks). Add `-- --screens design/journey/screens` to refresh screenshots.
+
+**Open items for humans**
+
+1. Not-started sessions are 0.73% above the spec (outside the 0.5% tolerance). Rerun spec Q1 to find the cause (`docs/journey/RECONCILIATION.md`).
+2. Confirm the human checks listed under each decision in `docs/journey/DECISIONS.md`.
+3. Decide who runs the snapshot script each week until the summary tables exist.
+4. The research decisions D1 to D8 and the spec open items (Section 9) still stand; see the spec.
 
 ---
 

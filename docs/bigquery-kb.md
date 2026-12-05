@@ -716,3 +716,11 @@ All figures from BigQuery on 2026-11-30. Error code facts, categories and the cl
 **Where each code surfaces (since 2026-09-01):** 700, 703, 816 and 7000 under public 4001; 801 and 804 under 4201; 803 under 4205.
 
 **Use on the Failures page:** see `config/error-categories.ts` (`INTERNAL_SERVICE_ERROR_ML_CODES`, `ML_DETAIL_NOTES`).
+
+## 13. Journey page snapshot (added 2026-12-05)
+
+- **Cost.** One snapshot refresh (`scripts/journey-snapshot.ts`, queries in `sql/journey/snapshot_*.sql`) bills about 44.76 GB. Every query is dry-run first and stopped above 20 GB. Building the page billed 47.23 GB in total. Log: `docs/journey/BQ-LOG.md`.
+- **Cost drivers.** `public_transaction.meta_data` is 14.10 GB of the scan on its own. The page never reads `meta_data` or `ml_errors`; only the snapshot script does.
+- **Weeks.** Monday to Sunday in Cairo time. The 2026-11-29 snapshot holds 12 weeks, 2026-09-07 to 2026-11-29.
+- **Reconciliation with the spec** (`docs/journey/RECONCILIATION.md`): started sessions, Client A and the six spec 5.1 bundles match exactly. Not-started sessions are +0.73% (488,743 against 485,187), not yet explained. T1 matches apart from one extra session with SDK logs for each of Clients G and H.
+- **T1 method.** The spec Q15 method (`sql/journey/snapshot_ocrstop.sql`) reproduces the spec numbers; an earlier method based on app sections did not.

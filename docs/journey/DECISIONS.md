@@ -131,3 +131,26 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 - **Choice:** "Call failed (code <code>: <stored reason>)" and "Call failed, no code". The other labels are as the prompt gives them.
 - **Reverse:** `lib/journey/view.ts` (`reasonLabel`).
 - **Human check:** Product confirms the wording.
+
+## D-18 Test hooks for the states
+
+- **Question:** the real snapshot has no empty period and no failure, so the empty, error and old-snapshot states cannot be shown from real data.
+- **Options:** mock the page in unit tests only; add two read-only environment variables used by the end-to-end checks.
+- **Evidence:** axe-core must run on every state in a real browser (prompt, acceptance criteria).
+- **Choice:** `JOURNEY_DATA_DIR` (where the snapshot is read from) and `JOURNEY_TODAY` (the date used for the 14-day age check). `scripts/journey-e2e.ts` writes a small synthetic snapshot (made-up counts, labelled as such in the script) to a temp folder for the empty state. The error state uses `JOURNEY_SOURCE=summary` with no credential. Neither variable is set on Vercel.
+- **Reverse:** `lib/data/journey.ts` (`DATA_DIR`, `journeyToday`).
+- **Human check:** confirm neither variable is set in the Vercel project.
+
+## D-19 Four font sizes
+
+- **Question:** the prompt allows at most 4 font sizes; the shared header and filter bar already use their own sizes.
+- **Choice:** the rule is applied to the Journey content (`components/journey/journey.module.css`): 12, 14 and 20 px, with body text at the system default. The shared header and filter bar are unchanged, so every page keeps the same frame.
+- **Reverse:** `components/journey/journey.module.css`.
+- **Human check:** Design confirms the reading.
+
+## D-20 One attention color
+
+- **Question:** one attention color, while the system's status pills use green for Better and red for Worse.
+- **Choice:** red (`--st-red-fg`) is the only color used to draw the eye (the Worse change, the step where most sessions stop). Status pills keep the system's semantic colors and always carry a text label and an icon, so color is never the only signal.
+- **Reverse:** `components/journey/journey.module.css` (`.attention`, `.barHot`); `components/journey/JourneyTable.tsx`.
+- **Human check:** Design confirms the green Better pill is acceptable under the rule.

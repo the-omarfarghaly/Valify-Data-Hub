@@ -13,13 +13,13 @@ Small tasks in order. Each ends with a test and real evidence, then a commit.
 | 7 | Data layer `lib/data/journey.ts`: provider interface, snapshot provider, summary tables provider, env switch | Done |
 | 8 | Summary table SQL in `sql/journey/` (not run) | Done |
 | 9 | Design in code, design review by a fresh subagent, `design/journey/DESIGN.md` | To do |
-| 10 | Level 0: header, filters, summary sentence, client table | To do |
-| 11 | Data source badge with tooltip and popover | To do |
-| 12 | Level 1: opened row | To do |
-| 13 | Level 2: full report page with five tabs | To do |
-| 14 | States | To do |
-| 15 | Accessibility checks (axe-core per state, keyboard) | To do |
-| 16 | Copy scan test and committed-data check | To do |
-| 17 | End-to-end smoke test with Playwright on the snapshot provider | To do |
+| 10 | Level 0: header, filters, summary sentence, client table | Done |
+| 11 | Data source badge with tooltip and popover | Done |
+| 12 | Level 1: opened row | Done |
+| 13 | Level 2: full report page with five tabs | Done |
+| 14 | States | Done |
+| 15 | Accessibility checks (axe-core per state, keyboard) | Done |
+| 16 | Copy scan test and committed-data check | Done |
+| 17 | End-to-end smoke test with Playwright on the snapshot provider | Done |
 | 18 | Review rounds and docs updates | To do |
 | 19 | Push and open a draft pull request | To do |
