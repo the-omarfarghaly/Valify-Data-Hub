@@ -96,9 +96,11 @@ async function run() {
     startServer(3202, { JOURNEY_DATA_DIR: fixture, JOURNEY_NAMES: "" }),
     startServer(3203, { JOURNEY_SOURCE: "summary", GOOGLE_SERVICE_ACCOUNT_KEY: "", JOURNEY_NAMES: "" }),
     startServer(3204, { JOURNEY_TODAY: "2027-01-15", JOURNEY_NAMES: "" }),
+    // Live source with no credential: falls back to the committed snapshot and says so (D-21).
+    startServer(3205, { JOURNEY_SOURCE: "live", JOURNEY_PRODUCT_BUNDLES: '["x"]', GOOGLE_SERVICE_ACCOUNT_KEY: "", JOURNEY_NAMES: "" }),
   ];
   try {
-    await Promise.all([3201, 3202, 3203, 3204].map((p) => waitFor(`http://localhost:${p}/journey/how-we-count`)));
+    await Promise.all([3201, 3202, 3203, 3204, 3205].map((p) => waitFor(`http://localhost:${p}/journey/how-we-count`)));
     const R = "http://localhost:3201";
     const checks: Check[] = [
       { name: "default", url: `${R}/journey`, expect: "Clients and products" },
@@ -120,6 +122,7 @@ async function run() {
       { name: "stale", url: "http://localhost:3204/journey", expect: "days old" },
       { name: "empty", url: "http://localhost:3202/journey?period=1w", expect: "No sessions in Production" },
       { name: "error", url: "http://localhost:3203/journey", expect: "could not be loaded" },
+      { name: "live-fallback", url: "http://localhost:3205/journey", expect: "Live data could not be loaded" },
     ];
 
     const browser = await chromium.launch();
@@ -138,7 +141,7 @@ async function run() {
           const errors: string[] = [];
           page.on("console", (m: { type(): string; text(): string }) => {
             // The error state is expected to log the failed load.
-            if (m.type() === "error" && c.name !== "error") errors.push(m.text());
+            if (m.type() === "error" && c.name !== "error" && c.name !== "live-fallback") errors.push(m.text());
           });
           await page.goto(c.url, { waitUntil: "networkidle" });
           await page.evaluate((t: string) => document.documentElement.setAttribute("data-theme", t), theme);

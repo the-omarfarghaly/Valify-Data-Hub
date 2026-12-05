@@ -1,10 +1,14 @@
 import "server-only";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { cached, runQuery } from "@/lib/bigquery";
+import { dryRunBytes, runCappedQuery } from "@/lib/bigquery/client";
+import { todayCairo } from "@/lib/dates";
 import { buildSnapshot, parseClient, parseDur, parseSig, type RawData } from "@/lib/journey/build";
-import { readSql } from "@/lib/journey/sql";
+import { rowsToCells, snapshotParams, toRawData, type QueryCells } from "@/lib/journey/cells";
+import { readSql, SNAPSHOT_SQL_FILES } from "@/lib/journey/sql";
 import type { Env, EnvSnapshot, JourneyNames, JourneySnapshot } from "@/lib/journey/types";
 
 /**
@@ -12,14 +16,20 @@ import type { Env, EnvSnapshot, JourneyNames, JourneySnapshot } from "@/lib/jour
  *
  *   JOURNEY_SOURCE=snapshot (default)  reads data/journey/snapshot-<date>.json, made by
  *                                      scripts/journey-snapshot.ts. No BigQuery at runtime.
+ *   JOURNEY_SOURCE=live                runs the four snapshot queries itself (about 44.8 GB), on the
+ *                                      app's BigQuery login. Cached for 7 days under its own tag; the
+ *                                      Refresh button and a new week run them again (decision D-21).
  *   JOURNEY_SOURCE=summary             reads the weekly summary tables (sql/journey/summary_*.sql)
  *                                      once they exist. A few MB per read, cached for 12 hours.
  *
  * Both return the same JourneySnapshot shape, built by the same code (lib/journey/build.ts), so the
- * page does not change when the source changes. Neither ever reads meta_data or ml_errors.
+ * page does not change when the source changes. The snapshot and summary sources never read
+ * meta_data or ml_errors; the live source does, through the snapshot queries (D-21).
  */
+export type JourneySourceId = "snapshot" | "summary" | "live";
+
 export interface JourneyProvider {
-  readonly id: "snapshot" | "summary";
+  readonly id: JourneySourceId;
   load(): Promise<JourneySnapshot>;
 }
 
@@ -124,14 +134,106 @@ export const summaryProvider: JourneyProvider = {
   load: () => loadSummary(lastFullWeekEnd(new Date().toISOString().slice(0, 10))),
 };
 
+// ---------------------------------------------------------------------------------------------
+// Live source (decision D-21): the app runs the snapshot queries itself.
+// ---------------------------------------------------------------------------------------------
+
+const GB = 1e9;
+/** Same limits as the snapshot script: refuse before spending anything if a query would pass them. */
+export const LIVE_LIMITS = { perQuery: 20 * GB, total: 80 * GB } as const;
+/** Cache tag of the live result. Only the Journey Refresh button clears it (not Service Performance). */
+export const JOURNEY_LIVE_TAG = "journey-live";
+const WEEK_SECONDS = 7 * 24 * 60 * 60;
+
+export interface LiveRunner {
+  dryRun(sql: string, params: Record<string, string>): Promise<number>;
+  run(key: keyof QueryCells, sql: string, params: Record<string, string>): Promise<{ rows: Record<string, unknown>[]; billed: number }>;
+}
+
+export interface LiveResult {
+  snapshot: JourneySnapshot;
+  names: JourneyNames;
+  billedBytes: number;
+}
+
+/**
+ * Run the four snapshot queries for the weeks ending on `through` and build the snapshot.
+ * Dry runs first: nothing is billed if a query would pass 20 GB or the run 80 GB.
+ */
+export async function loadLive(
+  through: string,
+  today: string,
+  productBundles: ReadonlySet<string>,
+  runner: LiveRunner,
+  limits: { perQuery: number; total: number } = LIVE_LIMITS,
+): Promise<LiveResult> {
+  if (!productBundles.size) throw new Error("JOURNEY_PRODUCT_BUNDLES is not set: the live source needs the list of bundles split into products (D-11).");
+  const params = snapshotParams(through, today);
+  const keys = Object.keys(SNAPSHOT_SQL_FILES) as (keyof QueryCells)[];
+  const sqls = Object.fromEntries(keys.map((k) => [k, readSql(SNAPSHOT_SQL_FILES[k])])) as Record<keyof QueryCells, string>;
+
+  const bytes = await Promise.all(keys.map((k) => runner.dryRun(sqls[k], params)));
+  keys.forEach((k, i) => {
+    if (bytes[i] > limits.perQuery) throw new Error(`Journey ${k} query would scan ${(bytes[i] / GB).toFixed(1)} GB, over the ${limits.perQuery / GB} GB limit.`);
+  });
+  const total = bytes.reduce((a, b) => a + b, 0);
+  if (total > limits.total) throw new Error(`Journey refresh would scan ${(total / GB).toFixed(1)} GB, over the ${limits.total / GB} GB limit.`);
+
+  const results = await Promise.all(keys.map((k) => runner.run(k, sqls[k], params)));
+  const cells = Object.fromEntries(keys.map((k, i) => [k, rowsToCells(k, results[i].rows)])) as QueryCells;
+  const firstMonday = params.start_day;
+  const { snapshot, names } = buildSnapshot(toRawData(cells), { firstMonday, dataThrough: through, queriedAt: new Date().toISOString(), productBundles });
+  return { snapshot, names, billedBytes: results.reduce((a, r) => a + r.billed, 0) };
+}
+
+const bigQueryRunner: LiveRunner = {
+  dryRun: (sql, params) => dryRunBytes(sql, params),
+  run: (key, sql, params) => runCappedQuery<Record<string, unknown>>(sql, params, LIVE_LIMITS.perQuery, `journey-${key}`),
+};
+
+/** Cached per week ending (`through`): a new week is a new key, so it runs once that week. */
+const loadLiveCached = unstable_cache(
+  async (through: string): Promise<LiveResult> => {
+    const r = await loadLive(through, todayCairo(), productBundlesFromEnv(), bigQueryRunner);
+    console.info(`Journey live refresh through ${through}: ${(r.billedBytes / GB).toFixed(2)} GB billed.`);
+    return r;
+  },
+  ["journey:live"],
+  { revalidate: WEEK_SECONDS, tags: [JOURNEY_LIVE_TAG] },
+);
+
+export function journeySourceId(): JourneySourceId {
+  const v = process.env.JOURNEY_SOURCE;
+  return v === "summary" || v === "live" ? v : "snapshot";
+}
+
 export function journeyProvider(): JourneyProvider {
-  return process.env.JOURNEY_SOURCE === "summary" ? summaryProvider : snapshotProvider;
+  return journeySourceId() === "summary" ? summaryProvider : snapshotProvider;
+}
+
+export interface JourneyData {
+  snapshot: JourneySnapshot;
+  source: JourneySourceId;
+  /** Real names when known: from the live query, else JOURNEY_NAMES or the local file. */
+  names: JourneyNames | null;
+  /** Set when the live source failed and the committed snapshot is shown instead. */
+  fallback: string | null;
 }
 
 /** The page's data, loaded once per request. */
-export const getJourney = cache(async (): Promise<{ snapshot: JourneySnapshot; source: JourneyProvider["id"] }> => {
+export const getJourney = cache(async (): Promise<JourneyData> => {
+  if (journeySourceId() === "live") {
+    try {
+      const r = await loadLiveCached(lastFullWeekEnd(journeyToday(todayCairo())));
+      return { snapshot: r.snapshot, source: "live", names: r.names, fallback: null };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error(`Journey live refresh failed, showing the committed snapshot: ${msg}`);
+      return { snapshot: await snapshotProvider.load(), source: "snapshot", names: getJourneyNames(), fallback: msg };
+    }
+  }
   const p = journeyProvider();
-  return { snapshot: await p.load(), source: p.id };
+  return { snapshot: await p.load(), source: p.id, names: getJourneyNames(), fallback: null };
 });
 
 // ---------------------------------------------------------------------------------------------

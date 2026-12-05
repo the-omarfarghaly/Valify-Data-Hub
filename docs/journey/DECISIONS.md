@@ -154,3 +154,16 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 - **Choice:** red (`--st-red-fg`) is the only color used to draw the eye (the Worse change, the step most sessions that did not pass never reached). After design review round 1 (finding I7), the Better pill is neutral like Stable; its up icon and label carry the meaning.
 - **Reverse:** `components/journey/journey.module.css` (`.attention`, `.barHot`); `components/journey/JourneyTable.tsx`.
 - **Human check:** Design confirms a neutral Better pill reads well in the weekly review.
+
+## D-21 Live refresh from BigQuery (owner decision, 2026-12-05)
+
+- **Question:** the owner asked for the data to refresh automatically each week on their account, and for Refresh to query BigQuery at once.
+- **Options:** weekly run with a live Refresh button; weekly run only; live button only. Asked on 2026-12-05; the owner chose the weekly run with a live button.
+- **Evidence:** one full run scans about 44.8 GB (`BQ-LOG.md`), over the 5 GB cap of the Service Performance queries. The snapshot is about 1.4 MB, under the 2 MB limit of one Vercel data cache entry.
+- **Choice:** `JOURNEY_SOURCE=live`. The app runs the four snapshot queries with the existing Vercel credential (`GOOGLE_SERVICE_ACCOUNT_KEY`), after dry runs that refuse a query over 20 GB or a run over 80 GB. The result is cached per week under its own tag (`journey-live`), so the Service Performance refresh and browser reloads do not run it. "Refresh now" clears that tag and runs the queries again (about 44.8 GB per click). A Vercel cron (`vercel.json`, Mondays 04:00 UTC) loads the new week so readers do not wait. Real names come from the same query, so `JOURNEY_NAMES` is not needed with this source. If the run fails, the page shows the committed snapshot with a notice. With this source the page reads `meta_data` (through the app query), which the build prompt had excluded; the owner's request supersedes it.
+- **Reverse:** unset `JOURNEY_SOURCE` (back to the committed snapshot); `lib/data/journey.ts` (`loadLive`, `getJourney`), `app/journey/actions.ts`, `components/journey/JourneyRefresh.tsx`, `app/api/journey/warm/route.ts`, `vercel.json`.
+- **Human check:** the queries finish within the Vercel function time limit of the plan (pages set `maxDuration = 300`); watch the first Monday run in the Vercel logs ("Journey live refresh through ...: N GB billed").
+
+## D-22 Client names in existing docs (owner decision, 2026-12-05)
+
+- **Choice:** client names already in `HANDOVER.md`, `docs/bigquery-kb.md` and `docs/error-codes.md` stay as they are. The page and snapshot keep masking (D-05).

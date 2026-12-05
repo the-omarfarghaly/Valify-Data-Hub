@@ -6,7 +6,8 @@ import { JourneyFilters } from "@/components/journey/JourneyFilters";
 import { TrendChart } from "@/components/journey/TrendChart";
 import { SourceBadge } from "@/components/journey/SourceBadge";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
-import { getJourney, getJourneyNames, journeyToday } from "@/lib/data/journey";
+import { DataAsOf, LiveFallbackNotice } from "@/components/journey/DataAsOf";
+import { getJourney, journeyToday } from "@/lib/data/journey";
 import { formatDay, formatRange, todayCairo } from "@/lib/dates";
 import { appBaseLine } from "@/lib/journey/page-model";
 import { journeyQuery, parseJourneyFilters, spanDates } from "@/lib/journey/period";
@@ -40,6 +41,9 @@ export const metadata: Metadata = { title: "Journey report: Product Pulse" };
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ client: string; product: string }>;
+// The live source can run the BigQuery queries during this request (D-21).
+export const maxDuration = 300;
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -47,7 +51,8 @@ const n = (x: number) => x.toLocaleString("en-US");
 export default async function JourneyReport({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { client, product } = await params;
   const sp = await searchParams;
-  const { snapshot } = await getJourney();
+  const data = await getJourney();
+  const { snapshot } = data;
   const f = parseJourneyFilters(sp, snapshot.weeks);
   const tab = parseTab(sp.tab);
   const env = snapshot.env[f.env];
@@ -55,7 +60,7 @@ export default async function JourneyReport({ params, searchParams }: { params: 
   const row = env.rows.find((r) => r.id === id);
   if (!row) notFound();
 
-  const names = getJourneyNames();
+  const names = data.names;
   const bundle = env.bundles.find((b) => b.key === row.bundleKey)!;
   const multi = (env.clients.find((c) => c.key === row.clientKey)?.bundleKeys.length ?? 1) > 1;
   const title = `${clientLabel(row.clientKey, names)}${multi ? `, ${bundleLabel(bundle, names)}` : ""}`;
@@ -88,19 +93,13 @@ export default async function JourneyReport({ params, searchParams }: { params: 
             <SourceBadge hasApp={bundle.hasApp} appShare={appSum?.share ?? null} />
           </div>
         }
-        aside={
-          <>
-            <span>Data as of {formatDay(snapshot.dataThrough)}. Updated weekly.</span>
-            <Link className={`pp-focus ${j.link}`} href="/journey/how-we-count">
-              How we count
-            </Link>
-          </>
-        }
+        aside={<DataAsOf data={data} />}
       />
       <JourneyFilters env={f.env} period={f.period} source={f.source} cur={cur} prev={prev} min={snapshot.weeks[0]} max={snapshot.dataThrough} />
       <main className={s.main}>
+        <LiveFallbackNotice data={data} />
         {isStale(snapshot.dataThrough, journeyToday(todayCairo())) && (
-          <JourneyNotice kind="stale" title="This data is more than 14 days old" body={`Snapshot of ${formatDay(snapshot.dataThrough)}. Updated when the snapshot script runs.`} />
+          <JourneyNotice kind="stale" title="This data is more than 14 days old" body={`Snapshot of ${formatDay(snapshot.dataThrough)}. Updated when the weekly run or the snapshot script runs.`} />
         )}
         {row.prefix && <JourneyNotice kind="info" title="May be an early stop. Not confirmed" body="This product's services are the start of a longer product of the same client. The data cannot tell a planned short product from an early stop." />}
         <nav aria-label="Report sections" className={j.tabs}>
@@ -130,7 +129,7 @@ export default async function JourneyReport({ params, searchParams }: { params: 
         <Footnotes
           items={[
             `Period: ${formatRange(cur)}${prev ? `, compared with ${formatRange(prev)}` : ""}. ${f.env === "production" ? "Production" : "Stage"}.`,
-            `Snapshot of ${formatDay(snapshot.dataThrough)}. Updated when the snapshot script runs.`,
+            `Snapshot of ${formatDay(snapshot.dataThrough)}. Updated when the weekly run or the snapshot script runs.`,
           ]}
         />
       </main>

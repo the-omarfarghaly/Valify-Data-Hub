@@ -621,11 +621,18 @@ The owner deferred `/design-verdict` on the Failures page to a single review of 
 | 2 | `/journey/<client>/<row>` | Full report with five tabs: steps and reasons, weekly trend, in the app, came back, sessions |
 | | `/journey/how-we-count` | Definitions used on the page |
 
-**Where the data comes from (D-07)**
+**Where the data comes from (D-07, D-21)**
 
-- Default: `data/journey/snapshot-<date>.json`, committed, masked (clients `cNN`, bundles `bNN`). The page makes no BigQuery query. Refresh it with `npx tsx scripts/journey-snapshot.ts --through <last Sunday>` (about 44.8 GB per run, logged in `docs/journey/BQ-LOG.md`). The script needs the git-ignored `data/journey/product-bundles.local.json`.
-- `JOURNEY_SOURCE=summary`: reads the weekly summary tables (`sql/journey/summary_create.sql`, `summary_read.sql`) once IT grants write access and someone creates them. Set `JOURNEY_PRODUCT_BUNDLES` (JSON array of bundle names) with it.
-- Real client names: never committed. `JOURNEY_NAMES` (JSON or base64) on Vercel, or the git-ignored `data/journey/names.local.json` locally. Without either, the page shows masked labels.
+| `JOURNEY_SOURCE` | Source | Cost |
+|---|---|---|
+| `live` (production setting) | The app runs the four snapshot queries on the Vercel credential, cached per week. A Vercel cron loads each new week on Monday 04:00 UTC; "Refresh now" runs them at once | About 44.8 GB per run (weekly, plus each Refresh click) |
+| not set | Committed `data/journey/snapshot-<date>.json`, masked | 0 at runtime |
+| `summary` | Weekly summary tables, once created (`sql/journey/summary_*.sql`) | A few MB per read |
+
+- **Vercel variables for `live`:** `JOURNEY_SOURCE=live` and `JOURNEY_PRODUCT_BUNDLES` (JSON array of the D1 bundle names, D-11). Real names come from the query, so `JOURNEY_NAMES` is not needed. Never set `JOURNEY_DATA_DIR` or `JOURNEY_TODAY` (test hooks, D-18).
+- **When the live run fails** (for example the Google login expired, section 7.1), the page shows the committed snapshot with a notice, and the Vercel logs give the reason.
+- **Manual snapshot:** `npx tsx scripts/journey-snapshot.ts --through <last Sunday>` still works and needs the git-ignored `data/journey/product-bundles.local.json`.
+- Client names already in older docs stay as they are (owner decision, D-22).
 
 **How to check it**
 
@@ -636,7 +643,7 @@ The owner deferred `/design-verdict` on the Failures page to a single review of 
 
 1. Not-started sessions are 0.73% above the spec (outside the 0.5% tolerance). Rerun spec Q1 to find the cause (`docs/journey/RECONCILIATION.md`).
 2. Confirm the human checks listed under each decision in `docs/journey/DECISIONS.md`.
-3. Decide who runs the snapshot script each week until the summary tables exist.
+3. Weekly refresh: runs automatically on the owner's credential (D-21). Check the first Monday run in the Vercel logs.
 4. The research decisions D1 to D8 and the spec open items (Section 9) still stand; see the spec.
 
 ---
