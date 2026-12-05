@@ -73,3 +73,24 @@ export const failureThresholds = {
 } as const;
 
 export type FailureThresholds = typeof failureThresholds;
+
+/**
+ * Journey page thresholds (decision D-04): the Service Performance logic, kept under separate keys
+ * so the Journey page can be tuned on its own later (backlog B9).
+ * Status compares the share of sessions that passed, in percentage points, current vs previous period.
+ */
+export const journeyThresholds = {
+  /** Passed share change, in percentage points. */
+  passedPts: {
+    /** Down this many points or more: "Worse". */
+    red: 2,
+    /** Up this many points or more: "Better". In between: "Stable". */
+    green: 2,
+  },
+  /** A row needs at least this many sessions in both periods to get a status. */
+  minSessionsToCompare: 100,
+  /** The snapshot is flagged as old after this many days (state "snapshot older than 14 days"). */
+  staleSnapshotDays: 14,
+} as const;
+
+export type JourneyThresholds = typeof journeyThresholds;

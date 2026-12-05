@@ -1,0 +1,2168 @@
+{
+  "params": {
+    "start_day": "2026-09-07",
+    "end_day": "2026-12-01",
+    "data_end": "2026-12-03",
+    "spec_from": "2026-11-02",
+    "spec_to": "2026-12-01"
+  },
+  "production": {
+    "sessions": 2017962,
+    "started": 1529219,
+    "notStarted": 488743,
+    "states": {
+      "complete_success": 1250258,
+      "complete_failed": 236946,
+      "ended_not_complete": 530758
+    },
+    "byBundle": {
+      "b12": {
+        "sessions": 17193,
+        "withCalls": 17193,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 4652
+      },
+      "b34": {
+        "sessions": 553,
+        "withCalls": 419,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 149
+      },
+      "b20": {
+        "sessions": 8060,
+        "withCalls": 6994,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 2541,
+        "followShare": 36.3,
+        "onlyOcr": 2704
+      },
+      "b22": {
+        "sessions": 3825,
+        "withCalls": 3615,
+        "expectedOrder": [
+          "otp",
+          "email_otp"
+        ],
+        "followFully": 1405,
+        "followShare": 38.9,
+        "onlyOcr": 78
+      },
+      "b10": {
+        "sessions": 21048,
+        "withCalls": 19741,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition",
+          "cso_validation"
+        ],
+        "followFully": 923,
+        "followShare": 4.7,
+        "onlyOcr": 3000
+      },
+      "b19": {
+        "sessions": 9513,
+        "withCalls": 9243,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 539,
+        "followShare": 5.8,
+        "onlyOcr": 711
+      },
+      "b18": {
+        "sessions": 10234,
+        "withCalls": 7975,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 1890,
+        "followShare": 23.7,
+        "onlyOcr": 2220
+      },
+      "b13": {
+        "sessions": 15010,
+        "withCalls": 14109,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 1621,
+        "followShare": 11.5,
+        "onlyOcr": 1193
+      },
+      "b36": {
+        "sessions": 425,
+        "withCalls": 308,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 44,
+        "followShare": 14.3,
+        "onlyOcr": 29
+      },
+      "b42": {
+        "sessions": 66,
+        "withCalls": 66,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 58
+      },
+      "b38": {
+        "sessions": 173,
+        "withCalls": 31,
+        "expectedOrder": [
+          "ocr",
+          "facial_recognition"
+        ],
+        "followFully": 26,
+        "followShare": 83.9,
+        "onlyOcr": 5
+      },
+      "b11": {
+        "sessions": 20379,
+        "withCalls": 18774,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 3136,
+        "followShare": 16.7,
+        "onlyOcr": 2693
+      },
+      "b04": {
+        "sessions": 93612,
+        "withCalls": 89834,
+        "expectedOrder": [
+          "ocr",
+          "cso_validation"
+        ],
+        "followFully": 55,
+        "followShare": 0.1,
+        "onlyOcr": 82553
+      },
+      "b01": {
+        "sessions": 742659,
+        "withCalls": 357266,
+        "expectedOrder": [
+          "document_verification",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 166285,
+        "followShare": 46.5,
+        "onlyOcr": 0
+      },
+      "b14": {
+        "sessions": 14346,
+        "withCalls": 11172,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 2778,
+        "followShare": 24.9,
+        "onlyOcr": 4185
+      },
+      "b05": {
+        "sessions": 93849,
+        "withCalls": 93844,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b26": {
+        "sessions": 1985,
+        "withCalls": 1985,
+        "expectedOrder": [
+          "ocr",
+          "facial_recognition",
+          "sanction_shield"
+        ],
+        "followFully": 1130,
+        "followShare": 56.9,
+        "onlyOcr": 602
+      },
+      "b29": {
+        "sessions": 1023,
+        "withCalls": 596,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 139,
+        "followShare": 23.3,
+        "onlyOcr": 340
+      },
+      "b41": {
+        "sessions": 74,
+        "withCalls": 16,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b02": {
+        "sessions": 401655,
+        "withCalls": 376506,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 116892
+      },
+      "b15": {
+        "sessions": 11992,
+        "withCalls": 11992,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 10155
+      },
+      "b07": {
+        "sessions": 50410,
+        "withCalls": 36488,
+        "expectedOrder": [
+          "ocr_conf",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 15597,
+        "followShare": 42.7,
+        "onlyOcr": 6936
+      },
+      "b16": {
+        "sessions": 10752,
+        "withCalls": 8065,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2595
+      },
+      "b31": {
+        "sessions": 814,
+        "withCalls": 798,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 318
+      },
+      "b03": {
+        "sessions": 288287,
+        "withCalls": 288285,
+        "expectedOrder": [
+          "ntra_validation",
+          "cso_validation"
+        ],
+        "followFully": 25795,
+        "followShare": 8.9,
+        "onlyOcr": 130816
+      },
+      "b06": {
+        "sessions": 92304,
+        "withCalls": 48512,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 48512
+      },
+      "b17": {
+        "sessions": 11144,
+        "withCalls": 11144,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 11144
+      },
+      "b24": {
+        "sessions": 2577,
+        "withCalls": 2492,
+        "expectedOrder": [
+          "ocr",
+          "sanction_shield"
+        ],
+        "followFully": 74,
+        "followShare": 3,
+        "onlyOcr": 1730
+      },
+      "b09": {
+        "sessions": 31390,
+        "withCalls": 31386,
+        "expectedOrder": [
+          "otp",
+          "ocr",
+          "cso_validation",
+          "ntra_validation"
+        ],
+        "followFully": 20,
+        "followShare": 0.1,
+        "onlyOcr": 6701
+      },
+      "b08": {
+        "sessions": 45556,
+        "withCalls": 45555,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 45555
+      },
+      "b33": {
+        "sessions": 657,
+        "withCalls": 189,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 164
+      },
+      "b27": {
+        "sessions": 1836,
+        "withCalls": 1836,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 675
+      },
+      "b25": {
+        "sessions": 2122,
+        "withCalls": 2122,
+        "expectedOrder": [
+          "ocr_conf",
+          "facial_recognition",
+          "egy_nid_transliteration"
+        ],
+        "followFully": 1840,
+        "followShare": 86.7,
+        "onlyOcr": 263
+      },
+      "b21": {
+        "sessions": 5205,
+        "withCalls": 5205,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1414
+      },
+      "b32": {
+        "sessions": 861,
+        "withCalls": 704,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 403,
+        "followShare": 57.2,
+        "onlyOcr": 200
+      },
+      "b28": {
+        "sessions": 1514,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b35": {
+        "sessions": 410,
+        "withCalls": 410,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 88
+      },
+      "b23": {
+        "sessions": 2689,
+        "withCalls": 2689,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1072
+      },
+      "b37": {
+        "sessions": 412,
+        "withCalls": 374,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 374
+      },
+      "b40": {
+        "sessions": 107,
+        "withCalls": 53,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 1,
+        "followShare": 1.9,
+        "onlyOcr": 11
+      },
+      "b30": {
+        "sessions": 984,
+        "withCalls": 983,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 983
+      },
+      "b39": {
+        "sessions": 165,
+        "withCalls": 165,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 165
+      },
+      "?": {
+        "sessions": 44,
+        "withCalls": 37,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 9
+      },
+      "b43": {
+        "sessions": 16,
+        "withCalls": 16,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 4
+      },
+      "b45": {
+        "sessions": 10,
+        "withCalls": 10,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b44": {
+        "sessions": 22,
+        "withCalls": 22,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 17
+      }
+    },
+    "ocrStop": {
+      "b39": {
+        "stoppedAfterOcr": 165,
+        "completeSuccess": 134,
+        "ocrNeverSucceeded": 30
+      },
+      "b02": {
+        "stoppedAfterOcr": 116893,
+        "withDevice": 65326,
+        "gap_1_24h": 1479,
+        "completeSuccess": 106312,
+        "gap_none_7d": 47452,
+        "ocrNeverSucceeded": 1521,
+        "gap_1_7d": 1069,
+        "gap_1_10m": 10604,
+        "next10mOcr": 13825,
+        "gap_10_60m": 1489,
+        "gap_0_60s": 3221,
+        "gap_overlap": 12
+      },
+      "b04": {
+        "stoppedAfterOcr": 82553,
+        "completeSuccess": 43683,
+        "withDevice": 12459,
+        "gap_none_7d": 10257,
+        "gap_1_24h": 134,
+        "ocrNeverSucceeded": 2977,
+        "gap_0_60s": 264,
+        "next10mOcr": 1703,
+        "gap_10_60m": 184,
+        "gap_1_10m": 1439,
+        "gap_1_7d": 180,
+        "gap_overlap": 1
+      },
+      "b11": {
+        "stoppedAfterOcr": 2693,
+        "completeSuccess": 2441,
+        "withDevice": 1512,
+        "gap_1_7d": 15,
+        "gap_0_60s": 1069,
+        "next10mOther": 1048,
+        "ocrNeverSucceeded": 78,
+        "gap_1_24h": 15,
+        "gap_10_60m": 14,
+        "gap_none_7d": 134,
+        "next10mOcr": 286,
+        "gap_1_10m": 265
+      },
+      "b20": {
+        "stoppedAfterOcr": 2704,
+        "completeSuccess": 2332,
+        "withDevice": 1496,
+        "gap_1_24h": 16,
+        "ocrNeverSucceeded": 100,
+        "gap_0_60s": 1162,
+        "next10mOcr": 215,
+        "gap_1_10m": 185,
+        "next10mOther": 1132,
+        "gap_10_60m": 18,
+        "gap_1_7d": 6,
+        "gap_none_7d": 109
+      },
+      "b14": {
+        "stoppedAfterOcr": 4185,
+        "ocrNeverSucceeded": 62,
+        "withDevice": 86,
+        "gap_0_60s": 42,
+        "next10mOcr": 49,
+        "completeSuccess": 3998,
+        "gap_10_60m": 5,
+        "gap_1_10m": 8,
+        "gap_none_7d": 26,
+        "gap_1_7d": 2,
+        "gap_1_24h": 2,
+        "next10mOther": 1,
+        "gap_overlap": 1
+      },
+      "b13": {
+        "stoppedAfterOcr": 1193,
+        "ocrNeverSucceeded": 16,
+        "completeSuccess": 1092
+      },
+      "b31": {
+        "stoppedAfterOcr": 318,
+        "ocrNeverSucceeded": 14,
+        "completeSuccess": 303
+      },
+      "b07": {
+        "stoppedAfterOcr": 6936,
+        "ocrNeverSucceeded": 215,
+        "completeSuccess": 3116,
+        "withDevice": 2400,
+        "gap_10_60m": 117,
+        "gap_none_7d": 464,
+        "gap_1_24h": 112,
+        "gap_overlap": 34,
+        "gap_0_60s": 566,
+        "next10mOcr": 1619,
+        "gap_1_7d": 54,
+        "gap_1_10m": 1053
+      },
+      "b33": {
+        "stoppedAfterOcr": 164,
+        "completeSuccess": 143,
+        "withDevice": 78,
+        "gap_1_10m": 7,
+        "next10mOcr": 11,
+        "ocrNeverSucceeded": 5,
+        "gap_none_7d": 66,
+        "gap_0_60s": 4,
+        "gap_10_60m": 1
+      },
+      "b34": {
+        "stoppedAfterOcr": 149,
+        "ocrNeverSucceeded": 8,
+        "completeSuccess": 139
+      },
+      "b03": {
+        "stoppedAfterOcr": 130816,
+        "completeSuccess": 111006,
+        "ocrNeverSucceeded": 16950
+      },
+      "b44": {
+        "stoppedAfterOcr": 17,
+        "completeSuccess": 16
+      },
+      "b27": {
+        "stoppedAfterOcr": 675,
+        "completeSuccess": 646,
+        "ocrNeverSucceeded": 17
+      },
+      "b26": {
+        "stoppedAfterOcr": 602,
+        "ocrNeverSucceeded": 554,
+        "completeSuccess": 48
+      },
+      "b06": {
+        "stoppedAfterOcr": 48512,
+        "completeSuccess": 43940,
+        "withDevice": 26967,
+        "gap_1_10m": 5405,
+        "next10mOcr": 9325,
+        "gap_none_7d": 16143,
+        "ocrNeverSucceeded": 378,
+        "gap_10_60m": 494,
+        "gap_0_60s": 3920,
+        "gap_1_24h": 574,
+        "gap_1_7d": 431
+      },
+      "b18": {
+        "stoppedAfterOcr": 2220,
+        "withDevice": 1239,
+        "gap_none_7d": 99,
+        "completeSuccess": 1977,
+        "gap_0_60s": 961,
+        "next10mOther": 993,
+        "next10mOcr": 122,
+        "gap_1_10m": 154,
+        "gap_1_24h": 5,
+        "ocrNeverSucceeded": 40,
+        "gap_10_60m": 14,
+        "gap_1_7d": 6
+      },
+      "b29": {
+        "stoppedAfterOcr": 340,
+        "completeSuccess": 279,
+        "ocrNeverSucceeded": 57
+      },
+      "b19": {
+        "stoppedAfterOcr": 711,
+        "ocrNeverSucceeded": 7,
+        "completeSuccess": 673
+      },
+      "b09": {
+        "stoppedAfterOcr": 6701,
+        "ocrNeverSucceeded": 181,
+        "completeSuccess": 6491
+      },
+      "b25": {
+        "stoppedAfterOcr": 263,
+        "completeSuccess": 5,
+        "ocrNeverSucceeded": 257
+      },
+      "b08": {
+        "stoppedAfterOcr": 45555,
+        "ocrNeverSucceeded": 84
+      },
+      "b30": {
+        "stoppedAfterOcr": 983,
+        "completeSuccess": 802,
+        "ocrNeverSucceeded": 51
+      },
+      "b21": {
+        "stoppedAfterOcr": 1414,
+        "completeSuccess": 1303,
+        "ocrNeverSucceeded": 94
+      },
+      "b23": {
+        "stoppedAfterOcr": 1072,
+        "ocrNeverSucceeded": 199,
+        "completeSuccess": 866
+      },
+      "b12": {
+        "stoppedAfterOcr": 4652,
+        "ocrNeverSucceeded": 392,
+        "completeSuccess": 4234
+      },
+      "b24": {
+        "stoppedAfterOcr": 1730,
+        "ocrNeverSucceeded": 236,
+        "completeSuccess": 1456
+      },
+      "b16": {
+        "stoppedAfterOcr": 2595,
+        "ocrNeverSucceeded": 89,
+        "completeSuccess": 2469
+      },
+      "b41": {
+        "stoppedAfterOcr": 2
+      },
+      "b17": {
+        "stoppedAfterOcr": 11144,
+        "completeSuccess": 10547,
+        "ocrNeverSucceeded": 544
+      },
+      "b32": {
+        "stoppedAfterOcr": 200,
+        "completeSuccess": 152,
+        "ocrNeverSucceeded": 18
+      },
+      "b10": {
+        "stoppedAfterOcr": 3000,
+        "ocrNeverSucceeded": 26,
+        "completeSuccess": 2946
+      },
+      "b22": {
+        "stoppedAfterOcr": 78,
+        "ocrNeverSucceeded": 5,
+        "completeSuccess": 66
+      },
+      "b15": {
+        "stoppedAfterOcr": 10155,
+        "ocrNeverSucceeded": 1658,
+        "completeSuccess": 8396
+      },
+      "?": {
+        "stoppedAfterOcr": 9,
+        "completeSuccess": 8
+      },
+      "b42": {
+        "stoppedAfterOcr": 58,
+        "completeSuccess": 55,
+        "ocrNeverSucceeded": 2
+      },
+      "b36": {
+        "stoppedAfterOcr": 29,
+        "completeSuccess": 18,
+        "ocrNeverSucceeded": 9
+      },
+      "b35": {
+        "stoppedAfterOcr": 88,
+        "completeSuccess": 86
+      },
+      "b37": {
+        "stoppedAfterOcr": 374,
+        "ocrNeverSucceeded": 20,
+        "completeSuccess": 351
+      },
+      "b43": {
+        "stoppedAfterOcr": 4,
+        "completeSuccess": 4
+      },
+      "b45": {
+        "stoppedAfterOcr": 3,
+        "completeSuccess": 3
+      },
+      "b38": {
+        "stoppedAfterOcr": 5,
+        "completeSuccess": 2,
+        "withDevice": 1,
+        "gap_none_7d": 1
+      },
+      "b40": {
+        "stoppedAfterOcr": 11,
+        "completeSuccess": 10
+      }
+    }
+  },
+  "stage": {
+    "sessions": 16317,
+    "started": 8589,
+    "notStarted": 7728,
+    "states": {
+      "complete_success": 7041,
+      "complete_failed": 7396,
+      "ended_not_complete": 1879,
+      "open": 1
+    },
+    "byBundle": {
+      "b52": {
+        "sessions": 412,
+        "withCalls": 373,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 20,
+        "followShare": 5.4,
+        "onlyOcr": 41
+      },
+      "b127": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b47": {
+        "sessions": 1264,
+        "withCalls": 967,
+        "expectedOrder": [
+          "tun_nid_ocr",
+          "liveness_detection",
+          "facial_recognition",
+          "transliteration"
+        ],
+        "followFully": 574,
+        "followShare": 59.4,
+        "onlyOcr": 0
+      },
+      "b46": {
+        "sessions": 1519,
+        "withCalls": 1215,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 59,
+        "followShare": 4.9,
+        "onlyOcr": 177
+      },
+      "b86": {
+        "sessions": 12,
+        "withCalls": 12,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 6
+      },
+      "b65": {
+        "sessions": 106,
+        "withCalls": 75,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 22,
+        "followShare": 29.3,
+        "onlyOcr": 19
+      },
+      "b78": {
+        "sessions": 22,
+        "withCalls": 14,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 8,
+        "followShare": 57.1,
+        "onlyOcr": 2
+      },
+      "b48": {
+        "sessions": 1066,
+        "withCalls": 1012,
+        "expectedOrder": [
+          "ocr",
+          "ntra_validation"
+        ],
+        "followFully": 2,
+        "followShare": 0.2,
+        "onlyOcr": 147
+      },
+      "b58": {
+        "sessions": 157,
+        "withCalls": 153,
+        "expectedOrder": [
+          "ocr",
+          "cso_validation",
+          "ntra_validation",
+          "otp"
+        ],
+        "followFully": 2,
+        "followShare": 1.3,
+        "onlyOcr": 106
+      },
+      "b57": {
+        "sessions": 683,
+        "withCalls": 622,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 12
+      },
+      "b62": {
+        "sessions": 90,
+        "withCalls": 73,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 19,
+        "followShare": 26,
+        "onlyOcr": 6
+      },
+      "b50": {
+        "sessions": 590,
+        "withCalls": 527,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 76,
+        "followShare": 14.4,
+        "onlyOcr": 58
+      },
+      "b83": {
+        "sessions": 14,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b59": {
+        "sessions": 112,
+        "withCalls": 106,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 27
+      },
+      "b94": {
+        "sessions": 6,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b70": {
+        "sessions": 99,
+        "withCalls": 93,
+        "expectedOrder": [
+          "ocr",
+          "ntra_validation"
+        ],
+        "followFully": 13,
+        "followShare": 14,
+        "onlyOcr": 29
+      },
+      "b49": {
+        "sessions": 586,
+        "withCalls": 396,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 74,
+        "followShare": 18.7,
+        "onlyOcr": 69
+      },
+      "b67": {
+        "sessions": 51,
+        "withCalls": 48,
+        "expectedOrder": [
+          "commercial_register_advanced",
+          "tax_card"
+        ],
+        "followFully": 5,
+        "followShare": 10.4,
+        "onlyOcr": 1
+      },
+      "b116": {
+        "sessions": 3,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b54": {
+        "sessions": 261,
+        "withCalls": 235,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 200
+      },
+      "b85": {
+        "sessions": 14,
+        "withCalls": 7,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 7
+      },
+      "b134": {
+        "sessions": 4,
+        "withCalls": 4,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b51": {
+        "sessions": 416,
+        "withCalls": 305,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 2,
+        "followShare": 0.7,
+        "onlyOcr": 239
+      },
+      "b153": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b84": {
+        "sessions": 13,
+        "withCalls": 12,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 1,
+        "followShare": 8.3,
+        "onlyOcr": 3
+      },
+      "b56": {
+        "sessions": 231,
+        "withCalls": 216,
+        "expectedOrder": [
+          "ocr",
+          "facial_recognition"
+        ],
+        "followFully": 18,
+        "followShare": 8.3,
+        "onlyOcr": 125
+      },
+      "b120": {
+        "sessions": 3,
+        "withCalls": 3,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 2,
+        "followShare": 66.7,
+        "onlyOcr": 0
+      },
+      "b87": {
+        "sessions": 11,
+        "withCalls": 8,
+        "expectedOrder": [
+          "ocr",
+          "biometrics"
+        ],
+        "followFully": 7,
+        "followShare": 87.5,
+        "onlyOcr": 1
+      },
+      "b55": {
+        "sessions": 258,
+        "withCalls": 222,
+        "expectedOrder": [
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 44,
+        "followShare": 19.8,
+        "onlyOcr": 63
+      },
+      "b71": {
+        "sessions": 38,
+        "withCalls": 38,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 15
+      },
+      "?": {
+        "sessions": 3,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b76": {
+        "sessions": 26,
+        "withCalls": 12,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b136": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b135": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b82": {
+        "sessions": 16,
+        "withCalls": 11,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 6,
+        "followShare": 54.5,
+        "onlyOcr": 1
+      },
+      "b115": {
+        "sessions": 3,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b75": {
+        "sessions": 27,
+        "withCalls": 22,
+        "expectedOrder": [
+          "document_verification",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 6,
+        "followShare": 27.3,
+        "onlyOcr": 1
+      },
+      "b61": {
+        "sessions": 85,
+        "withCalls": 85,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 17
+      },
+      "b96": {
+        "sessions": 7,
+        "withCalls": 3,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection"
+        ],
+        "followFully": 1,
+        "followShare": 33.3,
+        "onlyOcr": 0
+      },
+      "b92": {
+        "sessions": 8,
+        "withCalls": 8,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b133": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b131": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b66": {
+        "sessions": 52,
+        "withCalls": 42,
+        "expectedOrder": [
+          "facial_recognition",
+          "sanction_shield"
+        ],
+        "followFully": 13,
+        "followShare": 31,
+        "onlyOcr": 23
+      },
+      "b77": {
+        "sessions": 25,
+        "withCalls": 20,
+        "expectedOrder": [
+          "otp",
+          "ntra_validation"
+        ],
+        "followFully": 5,
+        "followShare": 25,
+        "onlyOcr": 0
+      },
+      "b91": {
+        "sessions": 9,
+        "withCalls": 9,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b60": {
+        "sessions": 103,
+        "withCalls": 96,
+        "expectedOrder": [
+          "otp",
+          "ocr",
+          "cso_validation",
+          "ntra_validation"
+        ],
+        "followFully": 6,
+        "followShare": 6.3,
+        "onlyOcr": 24
+      },
+      "b158": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b150": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b72": {
+        "sessions": 35,
+        "withCalls": 26,
+        "expectedOrder": [
+          "cso_validation",
+          "egy_nid_transliteration"
+        ],
+        "followFully": 1,
+        "followShare": 3.8,
+        "onlyOcr": 8
+      },
+      "b53": {
+        "sessions": 7285,
+        "withCalls": 1272,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1268
+      },
+      "b102": {
+        "sessions": 5,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b73": {
+        "sessions": 35,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b88": {
+        "sessions": 11,
+        "withCalls": 6,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 4
+      },
+      "b105": {
+        "sessions": 5,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b162": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b106": {
+        "sessions": 5,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b97": {
+        "sessions": 6,
+        "withCalls": 1,
+        "expectedOrder": [
+          "ocr",
+          "liveness_detection",
+          "facial_recognition"
+        ],
+        "followFully": 1,
+        "followShare": 100,
+        "onlyOcr": 0
+      },
+      "b64": {
+        "sessions": 79,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b121": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b124": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b199": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b107": {
+        "sessions": 4,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b93": {
+        "sessions": 8,
+        "withCalls": 5,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b79": {
+        "sessions": 20,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b89": {
+        "sessions": 11,
+        "withCalls": 6,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b112": {
+        "sessions": 4,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b74": {
+        "sessions": 33,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b63": {
+        "sessions": 68,
+        "withCalls": 64,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 38
+      },
+      "b69": {
+        "sessions": 48,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b109": {
+        "sessions": 4,
+        "withCalls": 4,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b137": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b138": {
+        "sessions": 2,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b113": {
+        "sessions": 4,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b155": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b126": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b111": {
+        "sessions": 4,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b80": {
+        "sessions": 17,
+        "withCalls": 10,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b130": {
+        "sessions": 2,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b95": {
+        "sessions": 6,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b139": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b161": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b81": {
+        "sessions": 17,
+        "withCalls": 16,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b117": {
+        "sessions": 3,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b159": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b118": {
+        "sessions": 3,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b140": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b147": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b101": {
+        "sessions": 5,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b149": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b122": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b98": {
+        "sessions": 6,
+        "withCalls": 6,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 6
+      },
+      "b68": {
+        "sessions": 59,
+        "withCalls": 45,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 45
+      },
+      "b100": {
+        "sessions": 12,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b125": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b119": {
+        "sessions": 3,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b123": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b129": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b143": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 0
+      },
+      "b142": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b270": {
+        "sessions": 5,
+        "withCalls": 5,
+        "expectedOrder": [
+          "ocr",
+          "cso_validation"
+        ],
+        "followFully": 1,
+        "followShare": 20,
+        "onlyOcr": 2
+      },
+      "b156": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b103": {
+        "sessions": 5,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b164": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b90": {
+        "sessions": 10,
+        "withCalls": 10,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 10
+      },
+      "b141": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b145": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b157": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b132": {
+        "sessions": 2,
+        "withCalls": 2,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 2
+      },
+      "b148": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b151": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b110": {
+        "sessions": 4,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b163": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b104": {
+        "sessions": 5,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b99": {
+        "sessions": 5,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b144": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b146": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": [
+          "otp",
+          "ocr"
+        ],
+        "followFully": 1,
+        "followShare": 100,
+        "onlyOcr": 0
+      },
+      "b154": {
+        "sessions": 1,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b128": {
+        "sessions": 2,
+        "withCalls": 0,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": null,
+        "onlyOcr": 0
+      },
+      "b108": {
+        "sessions": 4,
+        "withCalls": 4,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 4
+      },
+      "b152": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      },
+      "b114": {
+        "sessions": 3,
+        "withCalls": 3,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 3
+      },
+      "b160": {
+        "sessions": 1,
+        "withCalls": 1,
+        "expectedOrder": null,
+        "followFully": 0,
+        "followShare": 0,
+        "onlyOcr": 1
+      }
+    },
+    "ocrStop": {
+      "b48": {
+        "stoppedAfterOcr": 147,
+        "completeSuccess": 135,
+        "withDevice": 144,
+        "gap_10_60m": 19,
+        "ocrNeverSucceeded": 1,
+        "gap_1_10m": 43,
+        "next10mOcr": 60,
+        "gap_1_24h": 22,
+        "gap_1_7d": 15,
+        "gap_0_60s": 17,
+        "gap_none_7d": 28
+      },
+      "b61": {
+        "stoppedAfterOcr": 17,
+        "completeSuccess": 17
+      },
+      "b55": {
+        "stoppedAfterOcr": 63,
+        "completeSuccess": 60,
+        "withDevice": 57,
+        "gap_none_7d": 4,
+        "gap_1_10m": 11,
+        "next10mOcr": 7,
+        "next10mOther": 42,
+        "gap_0_60s": 38,
+        "gap_10_60m": 3,
+        "gap_1_7d": 1
+      },
+      "b115": {
+        "stoppedAfterOcr": 3,
+        "ocrNeverSucceeded": 3
+      },
+      "b56": {
+        "stoppedAfterOcr": 125,
+        "ocrNeverSucceeded": 5,
+        "completeSuccess": 102
+      },
+      "b71": {
+        "stoppedAfterOcr": 15,
+        "completeSuccess": 15
+      },
+      "b50": {
+        "stoppedAfterOcr": 58,
+        "completeSuccess": 50
+      },
+      "b65": {
+        "stoppedAfterOcr": 19,
+        "completeSuccess": 19
+      },
+      "b123": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b157": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b163": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b66": {
+        "stoppedAfterOcr": 23,
+        "completeSuccess": 20,
+        "ocrNeverSucceeded": 3
+      },
+      "b53": {
+        "stoppedAfterOcr": 1268,
+        "completeSuccess": 1262,
+        "ocrNeverSucceeded": 6
+      },
+      "b46": {
+        "stoppedAfterOcr": 177,
+        "ocrNeverSucceeded": 52,
+        "completeSuccess": 123
+      },
+      "b147": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b87": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1,
+        "withDevice": 1,
+        "gap_10_60m": 1
+      },
+      "b58": {
+        "stoppedAfterOcr": 106,
+        "completeSuccess": 105,
+        "ocrNeverSucceeded": 1
+      },
+      "b131": {
+        "stoppedAfterOcr": 2,
+        "ocrNeverSucceeded": 1,
+        "completeSuccess": 1
+      },
+      "b51": {
+        "stoppedAfterOcr": 239,
+        "completeSuccess": 233
+      },
+      "b85": {
+        "stoppedAfterOcr": 7,
+        "completeSuccess": 7,
+        "withDevice": 7,
+        "gap_1_10m": 3,
+        "next10mOcr": 4,
+        "gap_none_7d": 3,
+        "gap_0_60s": 1
+      },
+      "?": {
+        "stoppedAfterOcr": 5,
+        "completeSuccess": 5
+      },
+      "b81": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b102": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b63": {
+        "stoppedAfterOcr": 38,
+        "completeSuccess": 36,
+        "withDevice": 38,
+        "gap_1_7d": 2,
+        "gap_0_60s": 6,
+        "next10mOcr": 26,
+        "gap_1_10m": 20,
+        "gap_none_7d": 3,
+        "gap_1_24h": 4,
+        "gap_10_60m": 3
+      },
+      "b68": {
+        "stoppedAfterOcr": 45,
+        "completeSuccess": 34,
+        "ocrNeverSucceeded": 10
+      },
+      "b67": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b91": {
+        "stoppedAfterOcr": 3,
+        "completeSuccess": 3
+      },
+      "b137": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b112": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b49": {
+        "stoppedAfterOcr": 69,
+        "completeSuccess": 48,
+        "ocrNeverSucceeded": 14
+      },
+      "b52": {
+        "stoppedAfterOcr": 41,
+        "completeSuccess": 41
+      },
+      "b159": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b116": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b86": {
+        "stoppedAfterOcr": 6,
+        "completeSuccess": 6
+      },
+      "b60": {
+        "stoppedAfterOcr": 24,
+        "completeSuccess": 23,
+        "ocrNeverSucceeded": 1
+      },
+      "b54": {
+        "stoppedAfterOcr": 200,
+        "completeSuccess": 166,
+        "ocrNeverSucceeded": 23,
+        "withDevice": 2,
+        "gap_none_7d": 1,
+        "gap_1_10m": 1,
+        "next10mOcr": 1
+      },
+      "b62": {
+        "stoppedAfterOcr": 6,
+        "completeSuccess": 6
+      },
+      "b57": {
+        "stoppedAfterOcr": 12
+      },
+      "b160": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b90": {
+        "stoppedAfterOcr": 10,
+        "completeSuccess": 5,
+        "ocrNeverSucceeded": 5
+      },
+      "b118": {
+        "stoppedAfterOcr": 3,
+        "ocrNeverSucceeded": 3
+      },
+      "b59": {
+        "stoppedAfterOcr": 27,
+        "completeSuccess": 14,
+        "ocrNeverSucceeded": 8
+      },
+      "b113": {
+        "stoppedAfterOcr": 1
+      },
+      "b152": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b75": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b88": {
+        "stoppedAfterOcr": 4,
+        "completeSuccess": 4
+      },
+      "b110": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b106": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b89": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b70": {
+        "stoppedAfterOcr": 29,
+        "ocrNeverSucceeded": 7,
+        "completeSuccess": 22
+      },
+      "b117": {
+        "stoppedAfterOcr": 3,
+        "completeSuccess": 3
+      },
+      "b84": {
+        "stoppedAfterOcr": 3,
+        "ocrNeverSucceeded": 1,
+        "completeSuccess": 2
+      },
+      "b114": {
+        "stoppedAfterOcr": 3,
+        "completeSuccess": 3
+      },
+      "b78": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b76": {
+        "stoppedAfterOcr": 3,
+        "completeSuccess": 3
+      },
+      "b138": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b130": {
+        "stoppedAfterOcr": 1
+      },
+      "b164": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b98": {
+        "stoppedAfterOcr": 6,
+        "ocrNeverSucceeded": 6
+      },
+      "b72": {
+        "stoppedAfterOcr": 8,
+        "completeSuccess": 8
+      },
+      "b270": {
+        "stoppedAfterOcr": 2
+      },
+      "b93": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b109": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b82": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b149": {
+        "stoppedAfterOcr": 1,
+        "ocrNeverSucceeded": 1
+      },
+      "b108": {
+        "stoppedAfterOcr": 4,
+        "completeSuccess": 4
+      },
+      "b80": {
+        "stoppedAfterOcr": 1
+      },
+      "b132": {
+        "stoppedAfterOcr": 2,
+        "ocrNeverSucceeded": 2
+      },
+      "b145": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b129": {
+        "stoppedAfterOcr": 2,
+        "completeSuccess": 2
+      },
+      "b142": {
+        "stoppedAfterOcr": 1,
+        "completeSuccess": 1
+      },
+      "b111": {
+        "stoppedAfterOcr": 1
+      }
+    }
+  }
+}

@@ -31,3 +31,16 @@ Built page: `app/service-performance/page.tsx`.
 | 12 | `Tablet.dc.html` artboard | Same component, responsive CSS from `pulse.css` (art and "soon" nav hidden under 860 px) | No separate tablet layout in the design; checked at 834 px and 390 px with no sideways page scroll |
 | 13 | Fixed order (worst first) | Every column except Cause sorts both ways. First click surfaces problems first (lowest rate, biggest drop, most calls); rows with nothing to compare stay at the bottom. Sort is kept in the URL (`?sort=&dir=`) | Requested 2026-11-29. Headings are buttons with `aria-sort`, and the new order is announced to screen readers |
 | 14 | "Change" column, "Before: x%" | "Success rate change", "Previous: x%"; calls line reads "vs previous" | "Change" did not say change of what, and "before" did not say before what. Requested 2026-11-29 |
+
+---
+
+# Journey: Notes on the Design
+
+There is no design handoff for the Journey page. Claude Design could not be used (D-08): the available sync tool only syncs design systems, not new screens. The page was designed in code with the existing system (tokens, Montserrat, header, filter bar, status pills, empty and error states from Service Performance). Design notes and screenshots: `design/journey/DESIGN.md`. Design review: `design/journey/REVIEW-*.md`.
+
+| # | Rule or pattern | Built | Why |
+|---|---|---|---|
+| 1 | At most 4 font sizes | 12, 14 and 20 px plus the default body size, inside the Journey content | The shared header and filter bar keep their sizes (D-19) |
+| 2 | One attention color | Red marks the Worse change and the step most sessions never reached. Better is a neutral pill with an up icon | Design review round 1, finding I7 (D-20) |
+| 3 | Row-open animation | 240 ms, off with reduced motion | Prompt asks for 200 to 300 ms |
+| 4 | Error state | Shared header and navigation above the error card, with "Try again" | Design review round 1, finding I8: a way out when retry keeps failing |

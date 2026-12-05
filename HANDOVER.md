@@ -1,7 +1,8 @@
 # Product Pulse: Handover
 
 > **Written:** 2026-11-30, at the end of iteration 1 (Service Performance page).
-> **Branch:** `claude/zen-curie-ygc18s` (all work is pushed here; there is no `main` branch yet).
+> **Updated:** 2026-12-03, at the end of iteration 2 (Failures page, merged in [the-omarfarghaly/Valify-Data-Hub#1](https://github.com/the-omarfarghaly/Valify-Data-Hub/pull/1)).
+> **Branch:** `claude/zen-curie-ygc18s` is the repository's default branch and holds all merged work. There is no `main` branch. Work for a new iteration goes on a session branch and reaches the default branch through a pull request.
 > **For:** whoever builds the next iteration, a person or a Claude session.
 
 This document tells you what exists, why it was built that way, what is still open, and exactly how to continue. Read it top to bottom once. After that, use it as a reference.
@@ -37,13 +38,13 @@ The project owner's framing: **Product and Tech teams open this page when someth
 Three principles make it more than a set of charts:
 1. **One trusted definition per number.** Every metric is defined once, checked against BigQuery, and written down (`docs/bigquery-kb.md`, later the Definitions page). Two people looking at "success rate" should see the same thing.
 2. **Comparison, not just totals.** A number alone says little. Each view compares a period with the one before and says plainly whether it got worse, better or stayed stable, with thresholds kept in one place (`config/thresholds.ts`).
-3. **Safe by default.** Read-only access, client names masked, status never shown by color alone, and every view shareable as a link, so a conversation in Slack starts from the same screen.
+3. **Safe by default.** Read-only access, status never shown by color alone, and every view shareable as a link, so a conversation in Slack starts from the same screen. **Client names are shown as stored** (no masking, no hashing): this is an internal, confidential tool (owner decision, 2026-11-30, which replaced the earlier masking rule).
 
 ### Who benefits, and how
 
 - **Product managers:** see service health and journey drop-off without waiting on a query, and back roadmap decisions with consistent numbers.
-- **Engineering and on-call:** spot a degrading service, then (once the Cause column lands) see whether the failures are from our system, a provider, or client input.
-- **Leadership and client-facing teams (later):** a shared, plain-English view of how services perform, with clients masked.
+- **Engineering and on-call:** spot a degrading service, then use the Failures page to see whether the failures point to our system, a provider, the client's integration or the end user, and which clients are affected.
+- **Leadership and client-facing teams (later):** a shared, plain-English view of how services perform.
 
 ### How it can be extended
 
@@ -52,13 +53,13 @@ The architecture was built for this: one read-only data layer (`lib/bigquery/`),
 The data sources below are **confirmed to exist** in BigQuery (see `docs/bigquery-kb.md`). Which extensions to build, and in what order, is a product decision for the owner; these are options, not commitments.
 
 **Within Product Pulse (planned):**
-- **Cause and drill-down** for Service Performance: failures split by fault owner, daily trend, top error codes, masked clients (backlog B3, B4).
+- **Cause column** for Service Performance, reusing the Failures page's category config (backlog B3). The Failures page already gives the drill-down by category, code, client and day.
 - **Latency and volume views**, as separate views or subpages, as the owner asked (B5, B6).
 - **Pulse** as the landing page and **Definitions** as the single source of meaning (B7, B8).
 - **Journey**, using `public_bundlesession` (user journeys) and `public_servicesession` (each service step inside a journey), plus the mobile SDK telemetry tables (`public_sdkeventlog`, `public_sdkeventaction`, `public_sdkeventerror`) for on-device drop-off. Note from the KB: SDK telemetry only covers clients that integrate the SDK, so API-only clients have no on-device visibility.
 
 **Beyond Product Pulse (possible new products in the hub):**
-- **Verdict quality views**: liveness pass rate and document decision rates (APPROVED, DECLINED, FAILED), which differ from API success. The fields are mapped in the KB but read from `meta_data` and `ml_errors`, which cost about 16 GB per scan; they need a cheaper design (for example a scheduled summary table) before going on a dashboard.
+- **Verdict quality views**: liveness pass rate and document decision rates (APPROVED, DECLINED, FAILED), which differ from API success. The fields are mapped in the KB. Liveness verdicts are in `meta_data`, which costs about 13.7 GB per scan and needs a cheaper design (for example a scheduled summary table) before going on a dashboard. Document decisions are in `ml_errors`, which is cheap (about 0.23 GB; KB section 10, corrected 2026-11-30).
 - **Commercial views**: contract consumption, billable usage, monthly recurring revenue and alerts from the `contract_management_reporting_views` dataset. These already exist in that dataset as views; the hub could show them next to service health, so a quality drop can be read against a client's contract and usage. This touches finance data, so it needs the owner's and finance's agreement on access.
 - **Alerts**: once thresholds have been tuned (B9), the same rules that mark a service "Worse" could send a message to Slack or email, so people do not have to open the page to find out.
 - **Release and model impact**: the KB records events such as the liveness pass-rate drop on 2026-11-10 with an unknown cause. A view that lines up service changes against version fields (`api_version`, `service_version`) would help answer "did our release cause this?".
@@ -76,9 +77,10 @@ The owner has not set targets. Reasonable signals to agree on with them:
 
 1. **This file**, sections 1 to 4. It takes about 15 minutes.
 2. **`CONTEXT.md`**: the product goal, the users, the non-negotiable rules, and every decision made so far.
-3. **`docs/bigquery-kb.md`**: how Valify's BigQuery data works. Section 10 holds everything learned while building this page.
-4. **`docs/error-code-fault-mapping.md`**: what is still missing to build the "Cause" column.
-5. **`docs/design-gaps.md`**: where and why the build differs from the design.
+3. **`docs/bigquery-kb.md`**: how Valify's BigQuery data works. Section 10 covers Service Performance, section 11 the Failures page, section 12 the ML internal error codes.
+4. **`docs/error-codes.md`**: every error code, its format, and the proposed category model. It replaces `docs/error-code-fault-mapping.md` (kept for history only).
+5. **`config/error-categories.ts`**: the mapping the Failures page actually uses.
+6. **`docs/design-gaps.md`**: where and why the Service Performance build differs from its design.
 
 Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at the start of every task, then confirm details in BigQuery directly.** Never guess a table, field, metric or threshold.
 
@@ -94,6 +96,7 @@ Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at th
 | 2 | **Service Performance** (shown as "Service health") | Which service is degrading, and is it our fault? | **Built.** "Is it our fault" is pending (Cause column) |
 | 3 | Journey | Where do users fall out, and who feels it worst? | Not started |
 | 4 | Definitions | What does each number mean? | Not started |
+| 5 | **Failures** | Why are transactions failing, and who can fix it? | **Built** (iteration 2). Categories are a proposal, not signed off |
 
 **Users** open the page when something looks wrong and need to know in a few seconds which service to look at.
 
@@ -107,9 +110,20 @@ Rule from the project owner: **read `CONTEXT.md` and `docs/bigquery-kb.md` at th
 - States: loading, empty, error with retry, nothing to compare.
 - Results cached for 12 hours. "Refresh now" and a browser reload query BigQuery again (2026-11-30).
 
+**Failures page (`/failures`):**
+- Totals: "Failed transactions" and "Failures with a reason", each with a one-line definition the user can open.
+- Category tiles under "Proposed categories", in two groups: "Has a reason" (Valify platform, Third-party provider, Client integration, User capture or input, Legitimate decline) and "No reason or not assigned" (Owner not confirmed, Failed with no error code, Unmapped). Selecting a tile filters the page; a selected tile shows "Selected" and uses `aria-pressed`. The "Failed with no error code" tile names its top service live.
+- Tab "All clients": error log with 7 columns (Code and reason, Category, Count, Share of failures, Rate change, Clients affected, Client pattern) and a total row; the rows always add up to the total.
+- Tab "By client": "Clients with a higher rate than others", then a searchable client picker that shows one client's full error log.
+- Detail panel per code: category, who can fix it, client pattern, notes, ML codes with stored values, daily trend against the previous period, clients and services. Full width with a Close button on narrow screens.
+- Filters: Environment, Period and Service (server side), plus category, tab, open code and client (browser side). All in the URL.
+- CSV export on every table. States: loading, empty, error with retry, "Nothing to compare with", and the panel's own loading, error and empty states.
+
 ### 1.2 What does not work yet
 
-- **Cause column** ("is it our fault") shows "Coming soon". Blocked on the error code fault mapping (section 9.1).
+- **Cause column** on Service Performance still shows "Coming soon". The mapping now exists (`config/error-categories.ts`) but is not signed off (section 9.1, backlog B3).
+- **Failures categories and thresholds are proposals.** The page says "Proposed categories". The thresholds in `failureThresholds` are proposed starting values (section 4.2).
+- **No design review of the Failures page yet.** The owner deferred it to a review of the whole site (backlog B13).
 - **Latency** is not shown. Blocked on engineering confirming what `last_updated` means (section 9.2).
 - **No automated tests.** Logic was checked by scripts and browser runs during the build, but nothing runs in CI.
 - **Credentials are a personal Google login** (the project owner's), not a service account. See section 7.
@@ -154,7 +168,25 @@ Key points:
 - **BigQuery is only called on the server.** `lib/bigquery/client.ts` imports `server-only`, so a client import fails the build.
 - **The Suspense key is the filter set.** Changing environment or dates remounts the results and shows the loading skeleton. Sorting does not change the key: it sorts in the browser and updates the URL with `history.replaceState`, with no server round trip.
 - **Two caches.** `cache()` from React removes duplicate calls inside one request (the header and the table use the same data). `unstable_cache` keeps results across requests for 12 hours, keyed by environment and dates.
-- **Refresh now** calls a server action (`app/service-performance/actions.ts`) that runs `revalidateTag("bigquery")`, then `router.refresh()`.
+- **Refresh now** calls a server action (`app/service-performance/actions.ts`) that runs `revalidateTag("bigquery")`, then `router.refresh()`. **A browser reload does the same automatically** (owner decision, 2026-11-30): `RefreshButton` checks `performance.getEntriesByType("navigation")[0].type === "reload"` once per loaded document. Link navigation and filter changes still use the 12-hour cache. The page first shows the cached numbers, the button reads "Refreshing from BigQuery", then the new numbers and "Updated" time appear.
+
+**Failures page flow:**
+```
+Browser  GET /failures?period=30&service=ocr&category=provider&tab=clients&code=4201
+   |
+   v
+app/failures/page.tsx                         (server component, force-dynamic)
+   | parseFilters() -> env, period, range;  parseView() -> service, category, tab, code, client
+   +--> <Filters keepParams=...> with <ServiceFilter> inside (service list from the same cached query)
+   +--> <Suspense key=env:start:end:service fallback=<FailuresLoading>>
+            <FailuresResults> (server)
+               getFailureBase(env, range)   -> FAILURES_SQL, one query, compact result, cached 12 hours
+               aggregate(base, {service})   -> lib/failures/compute.ts (pure)
+               computeSummary / computeErrorLog / computeClientErrorLog / computeCodeDetail
+               -> <ErrorState> | <FailuresEmpty> | <FailuresView> (client)
+```
+- Category, tab, open code and client change in the browser only (`history.replaceState`), with no server round trip.
+- The detail panel loads through the server action `loadCodeDetail` (`app/failures/actions.ts`), which reads the same cached query. A shared link with `?code=` gets its detail from the server render.
 
 ### 2.3 File map
 
@@ -167,10 +199,20 @@ Key points:
 | `components/pulse/` | Shared frame for every Pulse page: `PulseHeader` (nav, title, artwork), `ThemeToggle`, `icons`, `pulse.module.css` | Adding a page to the nav (`PAGES` in `PulseHeader.tsx`) |
 | `components/service-performance/DataSections.tsx` | Server components `Results` and `UpdatedLine`; error handling and logging | Changing what happens on load or failure |
 | `components/service-performance/ResultsView.tsx` | Client: summary cards, table, sorting, count-up and row animations, footnote | Most UI changes to the table |
-| `components/service-performance/Filters.tsx` | Client: environment and period controls, custom date form | Adding a filter |
+| `components/pulse/Filters.tsx` | Client: environment and period controls, custom date form, shared by every page. `keepParams` keeps a page's own URL parameters; `children` adds page controls | Adding a filter |
 | `components/service-performance/States.tsx` | Loading skeleton and empty state | |
 | `components/service-performance/ErrorState.tsx` | Error card with "Try again" | |
-| `components/service-performance/RefreshButton.tsx` | "Refresh now" | |
+| `components/service-performance/RefreshButton.tsx` | "Refresh now", and the automatic refresh on a browser reload (used by both pages) | Changing refresh behavior |
+| `app/failures/page.tsx` | Failures page shell | Adding sections to this page |
+| `app/failures/actions.ts` | Server action `loadCodeDetail` for the detail panel | |
+| `components/failures/FailuresSections.tsx` | Server: `FailuresResults`, `FailuresUpdatedLine`, error handling | Changing what happens on load or failure |
+| `components/failures/FailuresView.tsx` | Client: totals, category tiles, filter line, tabs, footnote | Most UI changes |
+| `components/failures/ErrorLogTable.tsx`, `ClientsTab.tsx`, `DetailPanel.tsx`, `TrendChart.tsx`, `Definition.tsx` | Error log, By client tab and picker, detail panel, inline SVG chart, definition buttons | |
+| `components/failures/ServiceFilter.tsx`, `ServiceSelect.tsx`, `FailuresStates.tsx`, `failures.module.css` | Service filter, loading and empty states, styles | |
+| `config/error-categories.ts` | **The only place** that maps a code to reason, category and who can fix it; ML code rules; `classifyFailure()` | Category sign-off, a new code, a confirmed owner |
+| `lib/data/failures.ts`, `lib/data/failures-types.ts` | `FAILURES_SQL`, the compact cached result, the four data functions, shared types | Changing what data the page gets |
+| `lib/failures/compute.ts` | Pure logic: counts, rates, ratios, rate change, client pattern, code detail | Changing a metric or rule |
+| `lib/failures/format.ts`, `url.ts`, `csv.ts` | Wording, definitions and number formats; URL parameters; CSV export | Changing a label or definition |
 | `config/thresholds.ts` | Every status and flag threshold | Changing what counts as Worse, Better, or a volume flag |
 | `lib/bigquery/client.ts` | The only BigQuery client: credentials, read-only guard, cost cap | Changing credentials or cost limits |
 | `lib/bigquery/cache.ts` | `cached()` wrapper, 12 hour revalidate, `refreshAll()` | Changing cache time |
@@ -183,7 +225,7 @@ Key points:
 | `styles/tokens.css` | Valify brand tokens + light and dark theme variables + status colors | Changing colors |
 | `styles/pulse.css` | Keyframes, skeleton shimmer, focus ring, reduced motion, responsive helpers | Changing motion |
 | `design/service-performance/` | The original Claude Design handoff bundle (reference only, not served) | Comparing against the design |
-| `docs/` | Knowledge base, wiki copy, fault mapping gaps, design gaps | Every time you learn something about the data |
+| `docs/` | Knowledge base, error codes guide, wiki copy, old fault mapping (replaced), design gaps | Every time you learn something about the data |
 
 ---
 
@@ -224,10 +266,11 @@ Key points:
    SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(time, 1, 19), 'UTC')
    ```
 2. **Day boundaries are Cairo time** (`DATE(ts, 'Africa/Cairo')`), to match the Contract Management portal. Pre-filter with `SUBSTR(time, 1, 10)` and one day of margin, then apply the exact Cairo filter. The SQL already does this.
-3. **`error_codes` is not JSON when populated.** It is quoted text like `"4201 - Incorrect document type..."`, sometimes in Arabic. Empty is `{}`. Extract with `REGEXP_EXTRACT(error_codes, r'(\d{4}) - ')`.
-4. **Never read `meta_data` or `ml_errors` on a schedule.** The tables are not partitioned, so a query scans whole columns. Without those columns the page query scans about 1.8 GB; with `meta_data` it is about 16 GB, which the 5 GiB cap will refuse.
+3. **`error_codes` is not JSON when populated.** It is quoted text like `"4201 - Incorrect document type..."`, sometimes in Arabic. Empty is `{}`. The Failures page extracts with `REGEXP_EXTRACT(error_codes, r'^"?\s*(\d{3,5})')`; it agreed with the older `r'(\d{4}) - '` on every row from 2026-09-01 to 2026-11-30.
+4. **Never read `meta_data` on a schedule.** The tables are not partitioned, so a query scans whole columns. `meta_data` alone is about 13.7 GB, which the 5 GiB cap refuses. **[Corrected 2026-11-30]** `ml_errors` is cheap (about 0.23 GB); the Failures query reads it and scans 2.66 GB in total.
 5. **Data starts** on 2019-12-02 (production) and 2019-09-06 (stage). These dates are in `DATA_START` and drive the "nothing to compare" message.
 6. **The stage environment is noisy:** many test services with 1 to 30 calls. The 100 call minimum (section 4) keeps them out of Worse and Better.
+7. **`ml_errors` for iScore contains national ID numbers.** Never return its text to a page. The Failures query returns only flags and short stored values.
 
 ### 3.5 The SQL
 
@@ -237,7 +280,20 @@ It lives in `SERVICE_PERFORMANCE_SQL` in `lib/data/service-performance.ts`. Para
 
 ### 3.6 Costs
 
-Each uncached query bills about 1.8 GB to `valify-cloud` (Valify's billing account, not the person logged in). The query reads the same columns whatever the range, so cost does not grow with longer periods. Cached results last 12 hours per environment and date range.
+Each uncached query bills about 1.8 GB (Service Performance) or 2.66 GB (Failures) to `valify-cloud` (Valify's billing account, not the person logged in). The queries read the same columns whatever the range, so cost does not grow with longer periods. Cached results last 12 hours per environment and date range. **Every "Refresh now" and every browser reload is a new query.**
+
+### 3.7 Failures page data
+
+- **Query:** `FAILURES_SQL` in `lib/data/failures.ts`. Parameters: `@environment`, `@start_date`, `@end_date`, `@tz`, `@dv_service`, `@iscore_service`, `@iscore_like`. It returns one row per day, service, client and distinct failure key (code, document_verification `failure_code`, iScore flag, first ML code, short ML value), with a count. Successful rows collapse into one key per day, service and client, so rate denominators come from the same query. About 29,000 rows for a 90-day view.
+- **Cache limit:** Next.js refuses to cache any entry over 2 MB, so the result is stored in a compact indexed form (`compact()`); a warning is logged if it grows past the limit.
+- **Classification** happens in TypeScript, from `config/error-categories.ts` only. Key rules (all owner decisions, 2026-11-30):
+  - A failure is `status = false`. Legacy `ValificationErrorCodes.*` and the 4 junk rows are excluded. Codes are grouped by leading digits, never by message.
+  - `document_verification`: `core_bridge.failure_code` decides. UNSUPPORTED_DOCUMENT (4201), UNREADABLE_DOCUMENT (4204) and OCR_ENGINE_FAILED (4004) count under their public code. REQUEST_CANCELLED, OCR_ENGINE_UNAVAILABLE and IMAGE_STORAGE_UNAVAILABLE are "Owner not confirmed", one line each.
+  - 5015 with "IScore Interface Error" in `ml_errors` is "Third-party provider".
+  - 4001, 5009 and 5015 are "Valify platform" only when `ml_errors` holds ML 700, 703, 706, 7000 or a 90x code; otherwise "Owner not confirmed". ML 816 (check digits) and the undocumented 704 and 707 stay "Owner not confirmed".
+  - 4201's reason is the stored message, "Incorrect or unsupported document type". Its passport_ocr note shows ML 804 and 801 with stored values. The Amazon annotation figure (42.1%) is excluded: BigQuery is the only source of facts for this page.
+- **Rates:** a code's rate is its failures divided by all transactions in the services where the code occurred, in the selected or previous period. Client rate is the same for one client. Ratio is client rate divided by overall rate.
+- **Reference numbers** (production, 31 Oct to 29 Nov 2026, checked against an independent query on 2026-11-30): 216,950 failed transactions; Valify platform 24, Third-party provider 193, Client integration 6,641, User capture or input 59,323, Legitimate decline 2,077, Owner not confirmed 16,189, Failed with no error code 132,503, Unmapped 0; 4201: 47,400 (21.8%), 37 clients; thndr 4201: client rate 11.6%, overall 4.09%, ratio 2.8; thndr 4205: 0.82%, 0.28%, 2.9.
 
 ---
 
@@ -261,6 +317,19 @@ Details:
 
 **Why these numbers:** in a normal week, most production services moved less than 2 points and volume moved up to 37%. Re-check them after a month of real use (backlog B9).
 
+### 4.2 Failures page thresholds (proposed, `failureThresholds`)
+
+Proposed starting values kept by the owner on 2026-11-30, still marked as proposed. Applied in `lib/failures/compute.ts`.
+
+| Rule | Value | Effect |
+|---|---|---|
+| `higherThanOthers` | ratio 2.0 or more, and 30 or more failures | "Higher than other clients" |
+| `mostlyOneClient.minShare` | 0.8 | "Mostly one client". Not shown when only one client used the code's services: "Only one client uses this service" instead |
+| `manyClientsSameDay` | 3 or more clients, each at least 3 times its previous daily average and at least 10 failures | "Many clients on the same day" (can point to an incident) |
+| `rateChange` | 20% or more change in the rate, with 30 or more failures in one period | Worse or Better, shown in words ("Rate up 25.0% vs previous 30 days"). The 2-point rule from Service Performance is not used: code rates are often below 1% |
+
+Client pattern priority: Only one client uses this service, then Many clients on the same day, then Mostly one client, then Several clients. Distributions measured on 2026-11-30 (production, 31 Oct to 29 Nov vs 1 to 30 Oct): 35 client and code pairs reach ratio 2.0 with 30 or more failures (45 at 1.5, 19 at 3.0); 18 of 27 codes have one client with 80% or more (13 at 90%); the same-day rule flags 6 codes; the 20% rate rule marks 11 codes Worse and 7 Better.
+
 ---
 
 ## 5. The UI
@@ -281,6 +350,16 @@ The Claude Design handoff is committed in `design/service-performance/`. `Main.d
 
 Invalid values fall back to the defaults silently. Defaults are left out of links to keep them short.
 
+**Failures page** uses `env`, `period`, `from`, `to` as above, plus:
+
+| Param | Values | Default |
+|---|---|---|
+| `service` | a `service_name` | all services |
+| `category` | a category id from `config/error-categories.ts` (`user_input`, `decline`, `client_integration`, `valify_platform`, `provider`, `no_code`, `owner_not_confirmed`, `unmapped`) | none |
+| `tab` | `clients` | All clients |
+| `code` | a log key, for example `4201` or `5015:REQUEST_CANCELLED` | panel closed |
+| `client` | a client name | none |
+
 ### 5.3 Sorting
 
 - The first click on a column shows problems first: Status worst first, Success rate lowest first, Success rate change biggest drop first, Calls most first, Service A to Z. The second click reverses.
@@ -300,7 +379,15 @@ How to check: run axe-core in Playwright against each state, in light and dark (
 
 ### 5.5 Copy rules
 
-Plain English. **No em dashes or en dashes anywhere.** Client names masked by default (no client names appear on this page yet; any new page that shows `organization_name` must mask it).
+Plain English. **No em dashes or en dashes anywhere.** Client names are shown as stored (owner decision, 2026-11-30).
+
+Wording rules for every label (owner, Failures page prompt):
+- Clear, literal words. No metaphors ("health", "on fire", "hotspot", "noisy"). Category F is "Failed with no error code", not "Silent failure".
+- Every label says exactly what it measures, and every metric has a one-line definition the user can open. Definitions live in `DEFINITIONS` in `lib/failures/format.ts`.
+- Never show an error code alone; always the code with its reason.
+- Every number shows its unit (count, %, or times) and its period.
+
+Note: the nav label "Service health" predates these rules.
 
 ---
 
@@ -392,18 +479,36 @@ A Claude session may have BigQuery access only through the MCP connector, with n
 
 Gotcha: two dev servers on the same folder share `.next/cache`, so cached results leak between them. Use an uncached date range to test the error state.
 
+**Updates from iteration 2:**
+- Large query results: the MCP connector saves any result too large to return into a file under `tool-results/`. Make the query return one JSON string (`CONCAT('[', STRING_AGG(TO_JSON_STRING([...]), ','), ']')`; BigQuery refuses arrays of arrays), then extract it with `jq -r '.rows[0].f[0].v'` into the scratchpad. The data never has to pass through the conversation.
+- Name the file `fixture-<env>-<start_date>.json`. **`.gitignore` blocks these files: they hold real client names.**
+- A stale cached result survives restarts in `.next/cache` (for example an empty result cached before the file existed). Click "Refresh now", or delete `.next/cache`.
+- `pkill -f "next-server\|next start"` does not match (ERE treats `\|` literally). Use `pkill -f next-server` and check `ps` before starting a new server.
+- In Playwright, scope client options to the picker's list box (`getByRole('listbox', { name: 'Clients' })`) and type with `getByPlaceholder('Type a client name')`: `getByRole('option')` and `getByRole('combobox')` also match the Service select.
+
+### 8.4 Number check (method used in iteration 2)
+
+1. Load the page with the fixture of the page's own query for the range.
+2. Write **new** SQL (not the page's query): a different date parser, its own category CASE from `config/error-categories.ts`, and a separate denominator query.
+3. Compare totals, every category, one code (count, share, clients affected), and one client's client rate, overall rate and ratio for two codes. Section 3.7 holds the reference numbers from 2026-11-30; all matched.
+
 ---
 
 ## 9. Open questions (blocking or important)
 
 | # | Question | Blocks | Who can answer |
 |---|---|---|---|
-| 9.1 | Fault owner for each error code (20 codes) and 4 decisions; full list in `docs/error-code-fault-mapping.md`. Only 5015 is confirmed (Valify system, per the Azure DevOps wiki) | Cause column | Product owner + Core engineering |
+| 9.1 | **Sign-off of the category model** in `config/error-categories.ts` (`docs/error-codes.md` section 4). After sign-off only that file changes, and the "Proposed categories" label can go | Failures labels, Cause column | Product owner |
+| 9.7 | Owner of "Owner not confirmed" failures: 5015 with no reason (otp, ocr, iScore without provider payload, egy_nid_transliteration, others), 4001 in ocr and ocr_conf, 5009, and the document_verification reasons REQUEST_CANCELLED, OCR_ENGINE_UNAVAILABLE, IMAGE_STORAGE_UNAVAILABLE. 25,848 rows from 2026-09-01 to 2026-11-30 | Moving them to Valify platform or Third-party provider | Core engineering |
+| 9.8 | Meaning of ML 704 and 707 (wiki gives names only) and ML 6001 (in `ml_errors`, not on the wiki) | ML code rules | ML team |
+| 9.9 | Where 5045 ("National ID number is incorrect") belongs: now Legitimate decline, as the guide proposed | Category sign-off | Product owner |
+| 9.10 | Confirm the proposed `failureThresholds` after real use | Failures patterns and Worse/Better | Product Manager |
 | 9.2 | Is `last_updated` minus `time` the API response time, or can `last_updated` change later? (KB OQ #23). Medians look plausible for server-only services (cropper 50 ms, ocr about 2 s) but include user time for liveness (about 25 s) | Latency view | Core engineering |
 | 9.3 | Why `daily_transactions` is 11 to 115 calls per week lower than raw for 7 services after aligning to Cairo days (KB OQ #24) | Using the cheaper table | Contract Management portal owner |
 | 9.4 | Should "success" mean the verdict for liveness and document verification, not API success? | B2 | Product owner |
 | 9.5 | Where should this be hosted long term (Vercel Hobby terms, personal credential)? | Production readiness | IT |
-| 9.6 | Vercel project name | Docs | Owner (check dashboard) |
+| 9.6 | Vercel project name, and which branch deploys to production (the default branch is `claude/zen-curie-ygc18s`; PR #1 merged into it on 2026-11-30) | Docs, knowing what is live | Owner (check dashboard) |
+| 9.11 | `CONTEXT.md` still says "Mask client names by default". The owner replaced that rule on 2026-11-30; update `CONTEXT.md` when convenient | Consistency | Owner |
 
 ---
 
@@ -427,19 +532,18 @@ Each item says why, where to change, and how to check. Do them in order unless t
 
 ### B3. Cause column ("is it our fault")
 
-**Prerequisite:** 9.1 answered.
+**Prerequisite:** 9.1 answered (category sign-off).
 **Steps:**
-1. Add a mapping file, for example `config/error-code-faults.ts`: code to bucket (`valify`, `upstream`, `client`, `end_user`, `business`, `rate_limit`, `unknown`).
-2. Extend the SQL (or add a second function in `lib/data/`) to count failures by extracted code per service and period: `REGEXP_EXTRACT(error_codes, r'(\d{4}) - ')`. Read `error_codes` only, never `meta_data`. Dry-run to confirm bytes stay under the 5 GiB cap.
-3. Bucket in `view-model.ts`; show for example "38% our system" with an icon and text, plus a tooltip or detail with the top codes.
-4. Treat `{}` failures as "No reason recorded" unless the owner decides otherwise.
-5. Remove "Coming soon"; update the footnote and `docs/design-gaps.md`.
-**Check:** numbers reconcile with a hand-run query for one service.
+1. Do not add a new mapping file: reuse `config/error-categories.ts` and `classifyFailure()`.
+2. Reuse the Failures data: `getFailureBase()` and `aggregate(base, { service })` already give failures per category per service. No new query is needed.
+3. In the Cause cell, show the largest category share with an icon and text, and link to `/failures?service=<service>` for the detail.
+4. Remove "Coming soon"; update the footnote and `docs/design-gaps.md`.
+**Check:** numbers reconcile with the Failures page for the same service and period.
 
 ### B4. Row detail (drill-down)
 
 **Why:** a Worse row is a dead end today.
-**Steps:** add `app/service-performance/[service]/page.tsx` (same URL filters), showing a daily trend of calls and success rate, the top error codes, and (masked) clients. Use `organization_name` only with masking (for example "Client A", stable per session or by hashed name). Load the `dataviz` skill before building charts.
+**Steps:** the Failures page covers codes and clients. The smallest step is a link from each Service Performance row to `/failures?service=<service>` with the same `env`, `period`, `from`, `to`. A daily trend of calls and success rate per service is still open; reuse `TrendChart` and load the `dataviz` skill first.
 
 ### B5. Latency view
 
@@ -463,7 +567,7 @@ Pull 4 to 8 weeks of week-on-week changes per service and check how often each s
 
 ### B10. Automated tests
 
-Add Vitest for `view-model.ts`, `sort.ts`, `filters.ts`, `dates.ts` (pure, easy). Add a Playwright smoke test using the fixture approach in 8.3, built properly as a test-only data provider instead of a patch.
+Add Vitest for `view-model.ts`, `sort.ts`, `filters.ts`, `dates.ts`, `lib/failures/compute.ts` and `classifyFailure()` in `config/error-categories.ts` (all pure). Add a Playwright smoke test using the fixture approach in 8.3, built properly as a test-only data provider instead of a patch.
 
 ### B11. Move to a service account
 
@@ -472,8 +576,18 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 ### B12. Small cleanups
 
 - `lib/bigquery/client.ts` uses the deprecated `credentials` option (prints a warning). Switch to an `auth` object when convenient.
-- "Refresh now" can be clicked repeatedly; each click clears all cached results. Consider a short cooldown.
+- "Refresh now" can be clicked repeatedly, and every browser reload now queries BigQuery too; each clears all cached results (`revalidateTag("bigquery")`, both pages). Consider a short cooldown, or a page-specific tag (`failures`, `service-performance` already exist).
 - The design review also suggested a one-line legend under the summary cards and dropping the duplicate number from the status badge (polish).
+
+### B13. Design review of the whole site
+
+The owner deferred `/design-verdict` on the Failures page to a single review of the whole site. Cover both pages, both Failures tabs, the detail panel (desktop and narrow), and the empty and error states, in light and dark. Run axe-core as in 8.3. Fix Critical and Important findings.
+
+### B14. Failures page follow-ups
+
+- The panel's error state and the "Nothing to compare with" banner are built but were not seen in a screenshot; test them with the fixture method (make the fixture switch throw for one range).
+- The filter bar is taller on Failures (the Service filter wraps to its own row, three rows with Custom open) and stays at the top while scrolling. Consider putting Service on the first row.
+- The error log is sorted by count only; add column sorting if users ask for it (same pattern as `lib/service-performance/sort.ts`).
 
 ---
 
@@ -484,7 +598,7 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 2. `lib/data/<page>.ts`: one typed function, SQL with `@named` params, `runQuery`, wrapped with `cached(...)` and React `cache()`.
 3. `app/<page>/page.tsx` as a server component; reuse `PulseHeader`, mark the page ready in `PAGES`.
 4. Put thresholds in `config/`, tokens in `styles/tokens.css`. Build loading, empty, error and edge states.
-5. Mask client names.
+5. Show client names as stored (no masking; owner decision 2026-11-30). Follow the wording rules in 5.5.
 
 **A new data source:** add its client under `lib/` next to `lib/bigquery/`, keep it server-only and read-only, and document it in the KB.
 
@@ -494,7 +608,47 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 
 ---
 
-## 12. History
+## 12. Journey page
+
+**Status (2026-12-05):** built on branch `claude/inspiring-hamilton-5bach1` (draft pull request, not merged). Page question: "Where do sessions stop, and which clients are most affected?" Data rules come from **[`docs/Journey_Data_Spec.md`](docs/Journey_Data_Spec.md)**; every rule applied while building is in [`docs/journey/DECISIONS.md`](docs/journey/DECISIONS.md).
+
+**What is on the page**
+
+| Level | Route | Content |
+|---|---|---|
+| 0 | `/journey` | Filters (environment, period, data source), one summary sentence, a table of client and product rows, sorted Worse first |
+| 1 | `/journey?open=<row>` | Opened row: how sessions ended, steps reached, why sessions ended, app facts, links |
+| 2 | `/journey/<client>/<row>` | Full report with five tabs: steps and reasons, weekly trend, in the app, came back, sessions |
+| | `/journey/how-we-count` | Definitions used on the page |
+
+**Where the data comes from (D-07, D-21)**
+
+| `JOURNEY_SOURCE` | Source | Cost |
+|---|---|---|
+| `live` (production setting) | The app runs the four snapshot queries on the Vercel credential, cached per week. A Vercel cron loads each new week on Monday 04:00 UTC; "Refresh now" runs them at once | About 44.8 GB per run (weekly, plus each Refresh click) |
+| not set | Committed `data/journey/snapshot-<date>.json`, masked | 0 at runtime |
+| `summary` | Weekly summary tables, once created (`sql/journey/summary_*.sql`) | A few MB per read |
+
+- **Vercel variables for `live`:** `JOURNEY_SOURCE=live` and `JOURNEY_PRODUCT_BUNDLES` (JSON array of the D1 bundle names, D-11). Real names come from the query, so `JOURNEY_NAMES` is not needed. Never set `JOURNEY_DATA_DIR` or `JOURNEY_TODAY` (test hooks, D-18).
+- **When the live run fails** (for example the Google login expired, section 7.1), the page shows the committed snapshot with a notice, and the Vercel logs give the reason.
+- **Manual snapshot:** `npx tsx scripts/journey-snapshot.ts --through <last Sunday>` still works and needs the git-ignored `data/journey/product-bundles.local.json`.
+- Client names already in older docs stay as they are (owner decision, D-22).
+
+**How to check it**
+
+- `npm test` (Vitest, includes the copy scan and the no-names check).
+- `npm run build`, then `npm run e2e:journey` (axe-core on every state, light and dark, 1440 and 1024 px, keyboard and badge checks). Add `-- --screens design/journey/screens` to refresh screenshots.
+
+**Open items for humans**
+
+1. Not-started sessions are 0.73% above the spec (outside the 0.5% tolerance). Rerun spec Q1 to find the cause (`docs/journey/RECONCILIATION.md`).
+2. Confirm the human checks listed under each decision in `docs/journey/DECISIONS.md`.
+3. Weekly refresh: runs automatically on the owner's credential (D-21). Check the first Monday run in the Vercel logs.
+4. The research decisions D1 to D8 and the spec open items (Section 9) still stand; see the spec.
+
+---
+
+## 13. History
 
 | Date | Commit | What |
 |---|---|---|
@@ -504,4 +658,13 @@ See 7.2. No code change; swap the Vercel variable and redeploy. Then remove the 
 | 2026-11-29 | `396701c` | Personal Google login supported as the credential |
 | 2026-11-29 | `5c86eb4` | Column sorting; "Change" renamed to "Success rate change" |
 | 2026-11-30 | this file | Handover |
-| 2026-11-30 | branch `claude/cool-brown-i9tdzj` | Failures page, error categories config, ML codes in the KB, refresh on browser reload |
+| 2026-11-30 | `7204bb4` | `docs/error-codes.md` added |
+| 2026-11-30 | `56ef630` | Proposed error categories config; Failures data findings in the KB |
+| 2026-11-30 | `0c05d7b` | Failures data functions, compute logic, proposed thresholds; old fault-mapping doc marked as replaced |
+| 2026-11-30 | `42ae1ce` | ML code category rules; ML internal error codes in the KB |
+| 2026-11-30 | `c769aff` | Failures page built; Filters shared by both pages |
+| 2026-11-30 | `e7f6a62` | Browser reload queries BigQuery again; local test data ignored by git |
+| 2026-11-30 | `4744f44` | PR #1 merged into `claude/zen-curie-ygc18s` |
+| 2026-12-03 | this update | Handover updated for iteration 2 |
+| 2026-12-03 | `4c3a4f6`, `99a5fdb` | Journey data availability (Round 1) and KB corrections |
+| 2026-12-03 | branch `claude/upbeat-darwin-uual8y` | Journey research Round 2 and Journey Data Spec (Round 3); section 12 added |
