@@ -1,6 +1,6 @@
 /**
- * Acceptance check: committed Journey data holds no real client or bundle names, no device IDs,
- * no session IDs and no secrets (prompt section 9; decision D-05).
+ * Acceptance check: committed Journey data holds no device IDs, no session IDs and no secrets, and
+ * real names only in names.json and product-bundles.json (decisions D-05, D-23).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -11,6 +11,7 @@ const committed = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith(".
 
 // Our own company's name appears in SDK event keys ("valify_SmileRequest"); it is not a client name.
 const ALLOWED = new Set(["valify"]);
+const NAME_FILES = new Set(["names.json", "product-bundles.json"]);
 
 describe("committed Journey data", () => {
   it("has at least one snapshot", () => {
@@ -30,9 +31,13 @@ describe("committed Journey data", () => {
       expect(text).not.toMatch(/private_key|client_secret|refresh_token|BEGIN [A-Z ]*KEY/);
     });
 
-    it(`${file}: no real client or bundle name (checked when the local names file exists)`, () => {
-      const namesFile = path.join(DIR, "names.local.json");
-      if (!existsSync(namesFile)) return;
+    // names.json and product-bundles.json hold real names on purpose (owner decision D-23). Every
+    // other file, the snapshot included, keeps keys only.
+    if (NAME_FILES.has(file)) continue;
+
+    it(`${file}: no real client or bundle name`, () => {
+      const namesFile = path.join(DIR, "names.json");
+      expect(existsSync(namesFile)).toBe(true);
       const names = JSON.parse(readFileSync(namesFile, "utf8")) as { clients: Record<string, string>; bundles: Record<string, string> };
       const values = [...Object.values(names.clients), ...Object.values(names.bundles)].filter(
         (v) => v.length >= 4 && !ALLOWED.has(v.toLowerCase()),

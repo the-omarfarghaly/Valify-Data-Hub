@@ -22,8 +22,8 @@ export type SourceFilter = "all" | "app" | "server";
 
 export const SOURCE_OPTIONS: { id: SourceFilter; label: string }[] = [
   { id: "all", label: "All clients" },
-  { id: "app", label: "App + server" },
-  { id: "server", label: "Server only" },
+  { id: "app", label: "SDK + API" },
+  { id: "server", label: "API only" },
 ];
 
 export const JOURNEY_DEFAULTS = { env: "production" as Env, period: "4w" as JourneyPeriodId, source: "all" as SourceFilter };

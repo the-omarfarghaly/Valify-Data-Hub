@@ -167,3 +167,26 @@ Pre-made decisions D-01 to D-08 come from the build prompt; they are recorded he
 ## D-22 Client names in existing docs (owner decision, 2026-12-05)
 
 - **Choice:** client names already in `HANDOVER.md`, `docs/bigquery-kb.md` and `docs/error-codes.md` stay as they are. The page and snapshot keep masking (D-05).
+
+## D-23 Real client names on the page (owner decision, 2026-12-05)
+
+- **Question:** the page showed "Client 04" labels because no names reached production.
+- **Choice:** the owner asked for names to be shown freely. `data/journey/names.json` (key to real name) and `data/journey/product-bundles.json` (D-11 list) are committed. The snapshot itself still holds keys only; names are joined at runtime. This replaces the git-ignored `*.local.json` files and the "never commit real client names" rule of the build prompt. `tests/journey-no-pii.test.ts` still checks every committed file for device IDs, session IDs and credentials, and every file other than these two for names.
+- **Reverse:** delete the two files (git history keeps them); `lib/data/journey.ts` (`getJourneyNames`, `productBundlesFromEnv`).
+
+## D-24 Live source on by default in production
+
+- **Choice:** with `JOURNEY_SOURCE` unset, the Vercel production deployment uses the live source (D-21); previews, local runs and tests use the committed snapshot, so previews never run the 44.8 GB queries. No Vercel setting is needed. The snapshot SQL files now ship with the pages and the cron route (`next.config.ts`); before this, a live run on Vercel would have failed and fallen back.
+- **Reverse:** set `JOURNEY_SOURCE=snapshot` on Vercel; `journeySourceId` in `lib/data/journey.ts`.
+
+## D-25 Data source names and note (owner feedback, 2026-12-05)
+
+- **Question:** "App + server" and "Server only" were not understood.
+- **Choice:** "SDK + API" (uses our Android or iOS SDK: we see API calls and what happened on screen) and "API only" (calls our API directly: we see only API calls). An "i" note explains both next to the Data source filter and the table column. Wording in `lib/journey/copy.ts`.
+- **Reverse:** `lib/journey/copy.ts`, `lib/journey/period.ts` (`SOURCE_OPTIONS`).
+
+## D-26 Service flow first (owner feedback, 2026-12-05)
+
+- **Question:** for clients with several flows or no single order, it was unclear what Passed covers and which services sessions used; the opened row did not show the flow it talked about.
+- **Choice:** the snapshot now keeps, per row and week, the service orders sessions took (services in the order first called) with sessions and passed for each (`RowWeek.orders`). The opened row and the full report start with "Service flow": the expected flow as numbered steps (when there is one), a sentence on what Passed covers, and a table of the orders seen in the period with sessions and passed share (top 6 on the row, top 15 in the report, the rest summed). The stop sentence names the step number ("after step 2 of 3"). The 2026-11-29 snapshot was rebuilt from the saved query results: every other number is unchanged (checked), and each row's orders add up to its sessions and passed.
+- **Reverse:** `components/journey/ServiceFlow.tsx`; `lib/journey/build.ts` (`orders`); `lib/journey/view.ts` (`ordersFor`).

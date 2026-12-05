@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { SOURCE_COPY } from "@/lib/journey/copy";
 import j from "./journey.module.css";
 
-const TIP_APP = "This client uses our mobile SDK. Open the row to see screens, how sessions ended in the app, and who came back.";
-const TIP_SERVER = "This client calls our API directly. Only server steps are visible.";
+const TIP_APP = SOURCE_COPY.app.text;
+const TIP_SERVER = SOURCE_COPY.server.text;
 
 interface Props {
   hasApp: boolean;
@@ -61,7 +62,7 @@ export function SourceBadge({ hasApp, appShare }: Props) {
           setOpen((o) => !o);
         }}
       >
-        {hasApp ? "App + server" : "Server only"}
+        {hasApp ? SOURCE_COPY.app.label : SOURCE_COPY.server.label}
       </button>
       {showTip && (
         <span role="tooltip" id={`${id}-tip`} className={j.tip}>
@@ -70,7 +71,7 @@ export function SourceBadge({ hasApp, appShare }: Props) {
       )}
       <span id={`${id}-pop`} className={j.tip} hidden={!open} role="note">
         <p>{tip}</p>
-        {hasApp && share !== null && <p>App data exists for {share}% of this client&apos;s sessions. Android and iOS only. No web SDK data.</p>}
+        {hasApp && share !== null && <p>SDK data exists for {share}% of this client&apos;s sessions (Android and iOS; web SDK sessions are not logged).</p>}
       </span>
     </span>
   );

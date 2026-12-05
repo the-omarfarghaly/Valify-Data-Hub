@@ -166,6 +166,7 @@ function emptyRowWeek(steps: number): RowWeek {
     ends: {},
     svc: {},
     dur: {},
+    orders: {},
   };
 }
 
@@ -348,6 +349,9 @@ export function buildSnapshot(raw: RawData, opts: BuildOptions): BuildResult {
       for (let k = 0; k < reached; k++) w.reach[k] += r.n;
       if (steps.length && seq.length === steps.length && reached === steps.length) w.fullPath += r.n;
       if (outcome !== "passed") w.stopAt[Math.min(reached, steps.length)] += r.n;
+      const ord = (w.orders[seq.join(">")] ??= [0, 0]);
+      ord[0] += r.n;
+      if (outcome === "passed") ord[1] += r.n;
 
       if (r.platform) w.app[r.platform] += r.n;
 

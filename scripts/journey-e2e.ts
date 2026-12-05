@@ -104,9 +104,9 @@ async function run() {
     const R = "http://localhost:3201";
     const checks: Check[] = [
       { name: "default", url: `${R}/journey`, expect: "Clients and products" },
-      { name: "opened-app", url: `${R}/journey?open=c07-b07-p1`, expect: "From the app" },
+      { name: "opened-app", url: `${R}/journey?open=c07-b07-p1`, expect: "expected flow has 3 services" },
       { name: "opened-server", url: `${R}/journey?open=c03-b03-p1`, expect: "No in-app detail" },
-      { name: "opened-no-order", url: `${R}/journey?open=c22-b23-p1`, expect: "No expected order" },
+      { name: "opened-no-order", url: `${R}/journey?open=c22-b23-p1`, expect: "Services called, in order, in this period" },
       { name: "opened-other", url: `${R}/journey?open=c14-b13-other`, expect: "fits no product" },
       { name: "opened-app-no-data", url: `${R}/journey?open=c33-b40-p1`, expect: "no session in this period has app data" },
       { name: "cant-compare", url: `${R}/journey?period=custom&from=2026-09-07&to=2026-09-13`, expect: "Can't compare" },
@@ -176,19 +176,19 @@ async function run() {
     log(sorted === 1, "table: one column carries aria-sort");
     await page.keyboard.press("Enter");
     log((await first.getAttribute("aria-expanded")) === "false", "keyboard: Enter closes the row");
-    const badge = page.locator("tbody button", { hasText: "App + server" }).first();
+    const badge = page.locator("tbody button", { hasText: "SDK + API" }).first();
     await badge.focus();
     log((await page.locator("[role=tooltip]").count()) === 1, "badge: keyboard focus shows the tooltip");
     await page.keyboard.press("Enter");
-    log(await page.locator("[role=note]:visible", { hasText: "App data exists for" }).first().isVisible(), "badge: Enter opens the popover");
+    log(await page.locator("[role=note]:visible", { hasText: "SDK data exists for" }).first().isVisible(), "badge: Enter opens the popover");
     await page.keyboard.press("Escape");
-    log((await page.locator("[role=note]:visible", { hasText: "App data exists for" }).count()) === 0, "badge: Escape closes the popover");
+    log((await page.locator("[role=note]:visible", { hasText: "SDK data exists for" }).count()) === 0, "badge: Escape closes the popover");
     // Touch: a tap opens the popover.
     const touch = await browser.newContext({ viewport: { width: 1024, height: 900 }, hasTouch: true });
     const tp = await touch.newPage();
     await tp.goto(`${R}/journey`, { waitUntil: "networkidle" });
-    await tp.locator("tbody button", { hasText: "Server only" }).first().tap();
-    log(await tp.locator("[role=note]:visible", { hasText: "calls our API directly" }).first().isVisible(), "badge: a tap opens the popover");
+    await tp.locator("tbody button", { hasText: "API only" }).first().tap();
+    log(await tp.locator("[role=note]:visible", { hasText: "Calls our API directly" }).first().isVisible(), "badge: a tap opens the popover");
     // Reduced motion: the row panel has no animation.
     const rm = await browser.newContext({ reducedMotion: "reduce" });
     const rp = await rm.newPage();

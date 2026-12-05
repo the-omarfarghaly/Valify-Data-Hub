@@ -103,14 +103,18 @@ export function lastFullWeekEnd(today: string): string {
   return iso(t - (dow === 0 ? 7 : dow) * DAY);
 }
 
+/** Bundles split into products (D-11): JOURNEY_PRODUCT_BUNDLES, else data/journey/product-bundles.json. */
 function productBundlesFromEnv(): Set<string> {
   const raw = process.env.JOURNEY_PRODUCT_BUNDLES;
-  if (!raw) return new Set();
-  try {
-    return new Set(JSON.parse(raw) as string[]);
-  } catch {
-    throw new Error("JOURNEY_PRODUCT_BUNDLES must be a JSON array of bundle names.");
+  if (raw) {
+    try {
+      return new Set(JSON.parse(raw) as string[]);
+    } catch {
+      throw new Error("JOURNEY_PRODUCT_BUNDLES must be a JSON array of bundle names.");
+    }
   }
+  const file = path.join(DATA_DIR, "product-bundles.json");
+  return existsSync(file) ? new Set(JSON.parse(readFileSync(file, "utf8")) as string[]) : new Set();
 }
 
 const loadSummary = cached("journey:summary", async (through: string): Promise<JourneySnapshot> => {
@@ -202,9 +206,15 @@ const loadLiveCached = unstable_cache(
   { revalidate: WEEK_SECONDS, tags: [JOURNEY_LIVE_TAG] },
 );
 
+/**
+ * JOURNEY_SOURCE when set. Otherwise live on the Vercel production deployment (owner decision,
+ * D-21), and the committed snapshot everywhere else (previews, local, tests), so previews do not
+ * run 44.8 GB queries.
+ */
 export function journeySourceId(): JourneySourceId {
   const v = process.env.JOURNEY_SOURCE;
-  return v === "summary" || v === "live" ? v : "snapshot";
+  if (v === "summary" || v === "live" || v === "snapshot") return v;
+  return process.env.VERCEL_ENV === "production" ? "live" : "snapshot";
 }
 
 export function journeyProvider(): JourneyProvider {
@@ -237,16 +247,18 @@ export const getJourney = cache(async (): Promise<JourneyData> => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Real names (decision D-05): never committed. JOURNEY_NAMES (JSON) on Vercel, or the git-ignored
-// data/journey/names.local.json locally. Without either, the page shows masked labels.
+// Real names (D-05, owner decision D-23): the snapshot keeps keys; names come from the live query, or
+// JOURNEY_NAMES (JSON or base64), or the committed data/journey/names.json.
 // ---------------------------------------------------------------------------------------------
 
 export const getJourneyNames = cache((): JourneyNames | null => {
   const fromEnv = process.env.JOURNEY_NAMES;
   try {
     if (fromEnv) return JSON.parse(fromEnv.trim().startsWith("{") ? fromEnv : Buffer.from(fromEnv, "base64").toString("utf8")) as JourneyNames;
-    const file = path.join(DATA_DIR, "names.local.json");
-    if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as JourneyNames;
+    for (const f of ["names.json", "names.local.json"]) {
+      const file = path.join(DATA_DIR, f);
+      if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as JourneyNames;
+    }
   } catch {
     // A broken names value must not take the page down: fall back to masked labels.
   }

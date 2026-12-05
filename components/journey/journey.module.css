@@ -597,3 +597,80 @@
   .panel { animation: none; }
   .chevron, .barFill { transition: none; }
 }
+
+/* "i" note next to a label */
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--pp-muted);
+  color: var(--pp-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  vertical-align: middle;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.info:hover {
+  color: var(--pp-text);
+  border-color: var(--pp-text);
+}
+
+/* Service flow trail */
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.trailStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--pp-border);
+  border-radius: 999px;
+  background: var(--pp-card);
+  font-size: 14px;
+  font-weight: 600;
+}
+.trailStep + .trailStep::before {
+  content: "›";
+  margin-right: 8px;
+  margin-left: -8px;
+  color: var(--pp-muted);
+  font-weight: 400;
+}
+.trailNum {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pp-row-hover);
+  color: var(--pp-muted);
+  font-size: 12px;
+}
+.captionLeft {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: 8px;
+  color: var(--pp-muted);
+  font-size: 12px;
+}
+.tag {
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--pp-border);
+  border-radius: 999px;
+  color: var(--pp-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}

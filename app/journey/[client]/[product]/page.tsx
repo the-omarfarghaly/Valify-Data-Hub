@@ -7,6 +7,7 @@ import { TrendChart } from "@/components/journey/TrendChart";
 import { SourceBadge } from "@/components/journey/SourceBadge";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
 import { DataAsOf, LiveFallbackNotice } from "@/components/journey/DataAsOf";
+import { ServiceFlow } from "@/components/journey/ServiceFlow";
 import { getJourney, journeyToday } from "@/lib/data/journey";
 import { formatDay, formatRange, todayCairo } from "@/lib/dates";
 import { appBaseLine } from "@/lib/journey/page-model";
@@ -29,6 +30,7 @@ import {
   bundleLabel,
   clientLabel,
   isStale,
+  ordersFor,
   pct,
   productLabel,
   rowDetail,
@@ -143,6 +145,9 @@ function StepsTab({ row, w }: { row: Parameters<typeof rowDetail>[0]; w: NonNull
   const hotBar = d.highlight === null || d.highlight === 0 ? null : Math.min(d.highlight + 1, d.bars.length - 1);
   return (
     <div className={s.stack}>
+      <section className={j.card}>
+        <ServiceFlow p={{ ...d, orders: ordersFor(row, w, 15) }} kind={row.kind} headingLevel={2} />
+      </section>
       {d.bars.length > 0 && (
         <section className={j.card} aria-labelledby="steps-h">
           <h2 id="steps-h" className={j.blockTitle}>
@@ -251,7 +256,7 @@ function TrendTab({ points }: { points: ReturnType<typeof weeklyTrend> }) {
   );
 }
 
-const SERVER_ONLY = "No in-app detail. This client calls our API directly, so only server steps are visible.";
+const SERVER_ONLY = "No in-app detail: this client calls our API directly, without our SDK, so we see only the API calls.";
 
 function AppTab({ hasApp, app, base, multi }: { hasApp: boolean; app: ReturnType<typeof bundleApp>; base: string | null; multi: boolean }) {
   if (!hasApp) return <p className={j.quiet}>{SERVER_ONLY}</p>;

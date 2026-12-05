@@ -621,18 +621,20 @@ The owner deferred `/design-verdict` on the Failures page to a single review of 
 | 2 | `/journey/<client>/<row>` | Full report with five tabs: steps and reasons, weekly trend, in the app, came back, sessions |
 | | `/journey/how-we-count` | Definitions used on the page |
 
-**Where the data comes from (D-07, D-21)**
+**Where the data comes from (D-07, D-21, D-24)**
 
 | `JOURNEY_SOURCE` | Source | Cost |
 |---|---|---|
-| `live` (production setting) | The app runs the four snapshot queries on the Vercel credential, cached per week. A Vercel cron loads each new week on Monday 04:00 UTC; "Refresh now" runs them at once | About 44.8 GB per run (weekly, plus each Refresh click) |
-| not set | Committed `data/journey/snapshot-<date>.json`, masked | 0 at runtime |
-| `summary` | Weekly summary tables, once created (`sql/journey/summary_*.sql`) | A few MB per read |
+| not set, on Vercel production | Live: the app runs the four snapshot queries on the Vercel credential, cached per week. A Vercel cron loads each new week on Monday 04:00 UTC; "Refresh now" runs them at once | About 44.8 GB per run (weekly, plus each Refresh click) |
+| not set, anywhere else | Committed `data/journey/snapshot-<date>.json` | 0 at runtime |
+| `live`, `snapshot` or `summary` | Forces that source (`summary` reads the weekly summary tables once they exist) | |
 
-- **Vercel variables for `live`:** `JOURNEY_SOURCE=live` and `JOURNEY_PRODUCT_BUNDLES` (JSON array of the D1 bundle names, D-11). Real names come from the query, so `JOURNEY_NAMES` is not needed. Never set `JOURNEY_DATA_DIR` or `JOURNEY_TODAY` (test hooks, D-18).
+- **Names (D-23):** shown in full. From the live query, else `data/journey/names.json` (committed). The bundles split into products are in `data/journey/product-bundles.json` (D-11).
 - **When the live run fails** (for example the Google login expired, section 7.1), the page shows the committed snapshot with a notice, and the Vercel logs give the reason.
-- **Manual snapshot:** `npx tsx scripts/journey-snapshot.ts --through <last Sunday>` still works and needs the git-ignored `data/journey/product-bundles.local.json`.
-- Client names already in older docs stay as they are (owner decision, D-22).
+- **Manual snapshot:** `npx tsx scripts/journey-snapshot.ts --through <last Sunday>`.
+- **Data source labels (D-25):** "SDK + API" (Android or iOS SDK) and "API only", explained by an "i" note.
+- **Service flow (D-26):** each opened row starts with its expected flow and the service orders its sessions took.
+- Client names already in older docs stay as they are (D-22).
 
 **How to check it**
 

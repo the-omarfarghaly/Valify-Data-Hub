@@ -28,7 +28,7 @@ export function sumRow(weeks: readonly (RowWeek | null)[] | undefined, span: Wee
     out ??= {
       sessions: 0, notStarted: 0, passed: 0, failed: 0, stopped: 0,
       reach: new Array(steps).fill(0), stopAt: new Array(steps + 1).fill(0),
-      fullPath: 0, retried: 0, app: { android: 0, ios: 0, both: 0 }, ends: {}, svc: {}, dur: {},
+      fullPath: 0, retried: 0, app: { android: 0, ios: 0, both: 0 }, ends: {}, svc: {}, dur: {}, orders: {},
     };
     out.sessions += w.sessions;
     out.notStarted += w.notStarted;
@@ -50,6 +50,12 @@ export function sumRow(weeks: readonly (RowWeek | null)[] | undefined, span: Wee
       if (st.bySide) addInto((o.bySide ??= {}) as Record<string, number>, st.bySide as Record<string, number>);
     }
     for (const [svc, h] of Object.entries(w.dur)) addInto((out.dur[svc] ??= {}), h);
+    // Older snapshots have no orders.
+    for (const [k, [n, p]] of Object.entries(w.orders ?? {})) {
+      const o = (out.orders[k] ??= [0, 0]);
+      o[0] += n;
+      o[1] += p;
+    }
   }
   return out;
 }
@@ -395,7 +401,35 @@ export interface ReasonItem {
   share: number;
 }
 
+export interface OrderRow {
+  /** Service labels in the order first called; empty = no service called. */
+  steps: string[];
+  sessions: number;
+  passed: number;
+  /** True when this is the row's expected order. */
+  expected: boolean;
+}
+
+/** How many service orders the panel lists before summing the rest. */
+export const ORDERS_SHOWN = 6;
+
+/** Service orders a row's sessions took in the period, most sessions first. */
+export function ordersFor(row: RowDef, w: RowWeek, limit = ORDERS_SHOWN): { top: OrderRow[]; more: { orders: number; sessions: number; passed: number } } {
+  const expectedKey = row.steps.join(">");
+  const all = Object.entries(w.orders ?? {})
+    .map(([k, [n, p]]) => ({ steps: k ? k.split(">").map(serviceLabel) : [], sessions: n, passed: p, expected: row.steps.length > 0 && k === expectedKey }))
+    .sort((a, b) => b.sessions - a.sessions || a.steps.length - b.steps.length);
+  const rest = all.slice(limit);
+  return {
+    top: all.slice(0, limit),
+    more: { orders: rest.length, sessions: rest.reduce((a, r) => a + r.sessions, 0), passed: rest.reduce((a, r) => a + r.passed, 0) },
+  };
+}
+
 export interface RowDetail {
+  /** Expected order as service labels (the product's flow); empty when there is none. */
+  flow: string[];
+  orders: ReturnType<typeof ordersFor>;
   sessions: number;
   outcomes: OutcomePart[];
   /** Started sessions: followed the expected order exactly / retried a step. */
@@ -445,6 +479,8 @@ export function rowDetail(row: RowDef, w: RowWeek): RowDetail {
   }
 
   return {
+    flow: row.steps.map(serviceLabel),
+    orders: ordersFor(row, w),
     sessions: w.sessions,
     outcomes,
     started,
