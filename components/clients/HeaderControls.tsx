@@ -1,16 +1,12 @@
 "use client";
 
 import type { DateRange, Environment } from "@/lib/data/service-performance-types";
+import { ENV_OPTIONS } from "@/components/pulse/Filters";
 import type { RangePreset } from "@/lib/clients/range";
 import { ClientSearch } from "./ClientSearch";
 import { DateRangeControl } from "./DateRangeControl";
 import { useClientsNav } from "./useClientsNav";
 import c from "./clients.module.css";
-
-const ENVIRONMENTS: { id: Environment; label: string }[] = [
-  { id: "production", label: "Production" },
-  { id: "stage", label: "Stage" },
-];
 
 interface Props {
   env: Environment;
@@ -25,7 +21,7 @@ export function HeaderControls({ env, preset, range, today }: Props) {
   return (
     <div className={c.controls}>
       <div role="group" aria-label="Environment" className={c.seg}>
-        {ENVIRONMENTS.map((e) => (
+        {ENV_OPTIONS.map((e) => (
           <button
             key={e.id}
             type="button"

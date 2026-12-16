@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cached, runQuery } from "@/lib/bigquery";
 import { buildPortfolio, type ClientRow, type PortfolioClient, type PortfolioSummary } from "@/lib/clients/portfolio";
 import { CLIENTS_SQL, INTEGRATION_SQL } from "@/lib/clients/sql";
+import { daysInRange, isIsoDate } from "@/lib/dates";
 import { ENVIRONMENTS, TIMEZONE, type DateRange, type Environment } from "./service-performance-types";
 
 /**
@@ -20,12 +21,10 @@ export interface ClientsPortfolio {
   queriedAt: string;
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 function validate(env: Environment, ...ranges: DateRange[]) {
   if (!ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment: ${env}`);
   for (const r of ranges) {
-    if (!ISO_DATE.test(r.start) || !ISO_DATE.test(r.end) || r.start > r.end) throw new Error("Invalid date range");
+    if (!isIsoDate(r.start) || !isIsoDate(r.end) || r.start > r.end) throw new Error("Invalid date range");
   }
 }
 
@@ -56,14 +55,14 @@ const sdkQuery = cached(
   ["clients"],
 );
 
-const perRequest = cache(async (env: Environment, start: string, end: string, days: number, tierStart: string, tierEnd: string) => {
+const perRequest = cache(async (env: Environment, start: string, end: string, tierStart: string, tierEnd: string) => {
   const range = { start, end };
   const tier = { start: tierStart, end: tierEnd };
   const [{ rows, queriedAt }, sdk] = await Promise.all([rowsQuery(env, range, tier), sdkQuery(env, tier)]);
-  return { ...buildPortfolio(rows, sdk, { range, days }), queriedAt };
+  return { ...buildPortfolio(rows, sdk, { range, days: daysInRange(range) }), queriedAt };
 });
 
 /** Every client with calls in the selected or previous range, with the page summary. */
-export function getClientsPortfolio(env: Environment, range: DateRange, days: number, tier: DateRange): Promise<ClientsPortfolio> {
-  return perRequest(env, range.start, range.end, days, tier.start, tier.end);
+export function getClientsPortfolio(env: Environment, range: DateRange, tier: DateRange): Promise<ClientsPortfolio> {
+  return perRequest(env, range.start, range.end, tier.start, tier.end);
 }

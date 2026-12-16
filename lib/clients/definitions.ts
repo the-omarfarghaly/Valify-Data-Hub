@@ -48,7 +48,10 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
       },
       { term: "Active clients", text: "Clients with at least one call in the selected period." },
       { term: "Need attention", text: `Clients that are ${STATUS_LABEL.at_risk} or ${STATUS_LABEL.declining}.` },
-      { term: "Top 5 share", text: "Calls made by the 5 clients with the most calls, as a share of all calls in the selected period." },
+      {
+        term: `Top ${cfg.topShareCount} share`,
+        text: `Calls made by the ${cfg.topShareCount} clients with the most calls, as a share of all calls in the selected period.`,
+      },
       { term: "Volume", text: "The number of API calls in the selected period, all services together." },
       { term: "Success rate", text: "Calls that succeeded divided by all calls, the same rule as on Service health." },
       { term: "API or SDK", text: `${SOURCE_COPY.app.label}: used our mobile SDK in the last ${cfg.tierDays} days. ${SOURCE_COPY.server.label}: calls our API directly.` },

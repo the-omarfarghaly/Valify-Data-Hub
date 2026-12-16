@@ -4,6 +4,7 @@ import { ClientDetail } from "@/components/clients/ClientDetail";
 import { loadPortfolio } from "@/components/clients/ClientsSections";
 import { ClientsError } from "@/components/clients/ClientsStates";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
+import { findClient } from "@/lib/clients/portfolio";
 import { clientsToday, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
 import s from "@/components/pulse/pulse.module.css";
 import c from "@/components/clients/clients.module.css";
@@ -24,9 +25,8 @@ export default async function ClientPage({ params, searchParams }: Props) {
   const today = clientsToday();
   const [{ clientId }, query] = await Promise.all([params, searchParams]);
   const filters = parseClientsUrl(query, today);
-  const data = await loadPortfolio(filters.env, filters.range, filters.days, tierWindow(today));
-  const id = encodeURIComponent(decodeURIComponent(clientId));
-  const client = data?.clients.find((cl) => cl.id === id);
+  const data = await loadPortfolio(filters.env, filters.range, tierWindow(today));
+  const client = data ? findClient(data.clients, clientId) : undefined;
   const back = `/clients${rangeToQuery(filters) ? `?${rangeToQuery(filters)}` : ""}`;
 
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useTransition } from "react";
 import type { DateRange, Environment } from "@/lib/data/service-performance-types";
 import { rangeToQuery, type RangePreset } from "@/lib/clients/range";
 
@@ -12,7 +11,6 @@ const KEEP = ["q", "importance", "show", "sort", "dir"];
 export function useClientsNav() {
   const router = useRouter();
   const pathname = usePathname();
-  const [pending, startTransition] = useTransition();
   const go = (next: { env: Environment; preset: RangePreset; range?: DateRange }) => {
     const q = new URLSearchParams(rangeToQuery(next));
     const current = new URLSearchParams(window.location.search);
@@ -21,9 +19,9 @@ export function useClientsNav() {
       if (v) q.set(k, v);
     }
     const qs = q.toString();
-    startTransition(() => router.push(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false }));
+    router.push(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
   };
-  return { go, pending };
+  return { go };
 }
 
 /**

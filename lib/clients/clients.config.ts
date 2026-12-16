@@ -13,6 +13,8 @@ export const clientsConfig = {
   silentDays: 7,
   /** A client needs at least this many calls in the previous period to be judged. */
   minPrevVolume: 100,
+  /** The summary line names the volume share of this many largest clients ("Top 5 clients"). */
+  topShareCount: 5,
   /** Attention cards shown at most. */
   maxAttentionCards: 5,
   /** Services named in a table row before "+N more". */
@@ -24,5 +26,3 @@ export const clientsConfig = {
   /** Clients making up the top 80% of volume: High. The next 15%: Medium. The rest: Low. */
   tierCutoffs: { A: 0.8, B: 0.95 },
 } as const;
-
-export type ClientsConfig = typeof clientsConfig;

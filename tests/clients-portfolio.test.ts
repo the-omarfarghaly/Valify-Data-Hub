@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attentionClients, buildPortfolio, type ClientRow } from "@/lib/clients/portfolio";
+import { attentionClients, buildPortfolio, findClient, type ClientRow } from "@/lib/clients/portfolio";
 
 // Selected range: 16 Nov to 15 Dec 2026 (30 days). Importance window: 17 Sep to 15 Dec 2026.
 const RANGE = { range: { start: "2026-11-16", end: "2026-12-15" }, days: 30 };
@@ -114,5 +114,26 @@ describe("buildPortfolio", () => {
       RANGE,
     );
     expect(twins.clients.map((c) => c.id)).toEqual(["a-b", "a-b-2"]);
+  });
+});
+
+describe("review fixes", () => {
+  it("keeps a hand-over's name whatever row comes first", () => {
+    // "Lucky" as a stored account shares the key of the Lucky hand-over; it comes first here.
+    const p = buildPortfolio(
+      [row("Lucky", "ocr", { calls_current: 10, ok_current: 10 }), row("Lucky-CF", "ocr", { calls_current: 5_000, ok_current: 5_000 })],
+      [],
+      RANGE,
+    );
+    expect(p.clients.map((c) => c.name)).toEqual(["Lucky"]);
+    const q = buildPortfolio([row("lucky", "ocr", { calls_current: 10, ok_current: 10 }), row("Lucky-CF", "ocr", { calls_current: 5_000, ok_current: 5_000 })], [], RANGE);
+    expect(q.clients.map((c) => c.name)).toEqual(["Lucky"]);
+  });
+
+  it("finds a client by link ID, and returns nothing for a malformed ID instead of failing", () => {
+    const p = buildPortfolio(ROWS, [], RANGE);
+    expect(findClient(p.clients, "klivvr")?.name).toBe("Klivvr");
+    expect(findClient(p.clients, "fresh%2Dbank")?.name).toBe("Fresh Bank");
+    expect(findClient(p.clients, "%E0%A4%A")).toBeUndefined();
   });
 });

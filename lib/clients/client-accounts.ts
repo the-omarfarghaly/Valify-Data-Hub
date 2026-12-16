@@ -22,9 +22,12 @@ const BY_ACCOUNT = new Map(
   HANDOVERS.flatMap((h) => h.accounts.map((a) => [norm(a), { key: norm(h.name), name: h.name }] as const)),
 );
 
+const HANDOVER_NAME = new Map(HANDOVERS.map((h) => [norm(h.name), h.name]));
+
 /** The client an account name belongs to. `name` is the stored name, trimmed, unless a hand-over names it. */
 export function clientKey(account: string): { key: string; name: string } {
-  return BY_ACCOUNT.get(norm(account)) ?? { key: norm(account), name: account.trim() };
+  const key = norm(account);
+  return BY_ACCOUNT.get(key) ?? { key, name: HANDOVER_NAME.get(key) ?? account.trim() };
 }
 
 /** Link ID for a client key: "nawy partners" -> "nawy-partners". Never empty. */
@@ -36,7 +39,7 @@ export function slugify(key: string): string {
   return encodeURIComponent(slug || "client");
 }
 
-/** True when the account name is in a confirmed hand-over, so the client's name comes from HANDOVERS. */
-export function isHandover(account: string): boolean {
-  return BY_ACCOUNT.has(norm(account));
+/** True when the client key belongs to a confirmed hand-over, so its name comes from HANDOVERS. */
+export function isHandoverKey(key: string): boolean {
+  return HANDOVER_NAME.has(key);
 }

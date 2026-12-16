@@ -1,3 +1,4 @@
+import { logQueryFailure } from "@/lib/bigquery/errors";
 import { getServicePerformance } from "@/lib/data/service-performance";
 import type { DateRange, Environment } from "@/lib/data/service-performance-types";
 import { formatCairoDateTime } from "@/lib/dates";
@@ -23,12 +24,7 @@ export async function Results({ env, period, range, sort }: Props) {
   try {
     data = await getServicePerformance(env, range);
   } catch (err) {
-    const msg = String((err as Error)?.message ?? err);
-    // invalid_grant / invalid_rapt: a personal Google login expired or needs re-authentication.
-    const hint = /invalid_grant|invalid_rapt|reauth/i.test(msg)
-      ? " (Google login expired: run gcloud auth application-default login again and update GOOGLE_SERVICE_ACCOUNT_KEY in Vercel)"
-      : "";
-    console.error(`Service Performance query failed${hint}`, err);
+    logQueryFailure("Service Performance", err);
     return <ErrorState />;
   }
   const vm = buildViewModel(data.rows);

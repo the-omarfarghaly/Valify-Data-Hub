@@ -1,5 +1,6 @@
 import type { PortfolioSummary } from "@/lib/clients/portfolio";
 import { formatCount, formatPercent } from "@/lib/clients/format";
+import { clientsConfig } from "@/lib/clients/clients.config";
 import { RollingNumber } from "./RollingNumber";
 import c from "./clients.module.css";
 
@@ -19,7 +20,7 @@ export function SummaryLine({ summary }: { summary: PortfolioSummary }) {
       {top5 !== null && (
         <>
           {" "}
-          · Top 5 clients make up{" "}
+          · Top {clientsConfig.topShareCount} clients make up{" "}
           <strong>
             <RollingNumber slot="top5" text={formatPercent(top5)} />
           </strong>{" "}

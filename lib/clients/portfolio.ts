@@ -4,7 +4,8 @@
  */
 import type { DateRange } from "@/lib/data/service-performance-types";
 import { periodStats } from "@/lib/data/service-performance-types";
-import { clientKey, isHandover, slugify } from "./client-accounts";
+import { clientKey, isHandoverKey, slugify } from "./client-accounts";
+import { clientsConfig } from "./clients.config";
 import { evaluate, type ClientStatus, type Signal } from "./signals";
 import { assignTiers, TIER_ORDER, type Tier } from "./tier";
 
@@ -57,7 +58,7 @@ export interface PortfolioClient {
 export interface PortfolioSummary {
   activeClients: number;
   flaggedCount: number;
-  /** Share of the selected range's volume made by the 5 largest clients, 0 to 100. null with no volume. */
+  /** Share of the selected range's volume made by the largest clients (topShareCount), 0 to 100. null with no volume. */
   top5VolumeShare: number | null;
 }
 
@@ -90,7 +91,7 @@ export function buildPortfolio(
     let g = groups.get(key);
     if (!g) {
       g = {
-        key, name, fixedName: isHandover(r.account), accounts: new Map(), services: new Map(),
+        key, name, fixedName: isHandoverKey(key), accounts: new Map(), services: new Map(),
         cur: { calls: 0, successful: 0 }, prev: { calls: 0, successful: 0 }, tier: 0, lastDay: null, lastAt: null, sdk: sdk.has(key),
       };
       groups.set(key, g);
@@ -142,7 +143,7 @@ export function buildPortfolio(
   });
 
   const total = clients.reduce((a, c) => a + c.totalVolume, 0);
-  const top5 = clients.slice(0, 5).reduce((a, c) => a + c.totalVolume, 0);
+  const top5 = clients.slice(0, clientsConfig.topShareCount).reduce((a, c) => a + c.totalVolume, 0);
   return {
     clients,
     summary: {
@@ -162,6 +163,17 @@ export function attentionClients(clients: PortfolioClient[], limit: number): Por
     .filter(isFlagged)
     .sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || severity(a) - severity(b) || b.tierVolume - a.tierVolume || a.name.localeCompare(b.name))
     .slice(0, limit);
+}
+
+/** The client for a link ID. A malformed ID finds nothing instead of throwing. */
+export function findClient(clients: PortfolioClient[], rawId: string): PortfolioClient | undefined {
+  let id: string;
+  try {
+    id = encodeURIComponent(decodeURIComponent(rawId));
+  } catch {
+    return undefined;
+  }
+  return clients.find((c) => c.id === id);
 }
 
 function uniqueId(base: string, used: Set<string>): string {

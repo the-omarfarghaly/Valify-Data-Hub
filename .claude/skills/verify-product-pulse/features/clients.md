@@ -32,3 +32,4 @@ Stable handles: `data-testid` `client-search`, `range-30d`, `range-90d`, `range-
 - `launch.sh` clears `.next/cache/fetch-cache`; without that, results cached from another fixture folder are served.
 - Wait about one second after load: cards fade in and the summary digits roll.
 - Use `--mask` for any screenshot that will be committed.
+- Do not run `npm run build` while a verify server is up: the build rewrites `.next` and breaks the dev server. Run cleanup, build, then launch again.

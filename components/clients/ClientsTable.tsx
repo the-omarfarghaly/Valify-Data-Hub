@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InfoTip } from "@/components/journey/InfoTip";
+import { clientsConfig } from "@/lib/clients/clients.config";
 import { formatChange, formatCount } from "@/lib/clients/format";
 import type { PortfolioClient } from "@/lib/clients/portfolio";
 import { statusReason } from "@/lib/clients/signals";
@@ -48,7 +49,7 @@ export function ClientsTable({ rows, view, days, onSort, hrefFor }: Props) {
           <thead>
             <tr>
               {sortHead("client")}
-              {sortHead("importance", false, "Based on each client's share of total volume over the last 90 days.")}
+              {sortHead("importance", false, `Based on each client's share of total volume over the last ${clientsConfig.tierDays} days.`)}
               <th scope="col" className={c.th}>
                 Services
               </th>

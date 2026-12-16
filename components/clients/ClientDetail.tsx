@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SOURCE_COPY } from "@/lib/journey/copy";
+import { JOURNEY_DEFAULTS, journeyQuery } from "@/lib/journey/period";
 import { formatCount, formatShare } from "@/lib/clients/format";
 import type { PortfolioClient } from "@/lib/clients/portfolio";
 import { failuresHref, type ClientsFilters } from "@/lib/clients/range";
@@ -64,7 +65,7 @@ export function ClientDetail({ client, filters }: { client: PortfolioClient; fil
         <Link className={`pp-focus ${c.textLink}`} href={failuresHref(filters, client.mainAccount)} data-testid="link-failures">
           Failures for this client
         </Link>
-        <Link className={`pp-focus ${c.textLink}`} href={filters.env === "stage" ? "/journey?env=stage" : "/journey"} data-testid="link-journey">
+        <Link className={`pp-focus ${c.textLink}`} href={`/journey${journeyQuery({ ...JOURNEY_DEFAULTS, env: filters.env })}`} data-testid="link-journey">
           Journey page
         </Link>
       </nav>

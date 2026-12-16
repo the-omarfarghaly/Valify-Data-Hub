@@ -59,7 +59,7 @@ export function nextSort(v: ViewState, key: SortKey): Pick<ViewState, "sort" | "
 }
 
 /** Name, link ID or any account name contains the query, ignoring case and outer spaces. */
-export function matchesQuery(c: PortfolioClient, query: string): boolean {
+function matchesQuery(c: PortfolioClient, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return [c.name, c.id, ...c.accounts].some((s) => s.toLowerCase().includes(q));

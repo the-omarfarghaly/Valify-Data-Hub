@@ -4,6 +4,7 @@
  * Thresholds come from clients.config.ts. Sentences follow the page's wording rules (full phrases,
  * direction and comparison, no abbreviations).
  */
+import { daysInRange } from "@/lib/dates";
 import { clientsConfig as cfg } from "./clients.config";
 import { formatPercent } from "./format";
 import { comparisonPhrase } from "./range";
@@ -39,14 +40,12 @@ export interface ClientFacts {
 
 export type SignalFn = (f: ClientFacts) => Signal | null;
 
-const DAY_MS = 86_400_000;
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 const rate = (p: { calls: number; successful: number }) => (p.successful / p.calls) * 100;
 
 /** No traffic for `silentDays` days or more before the end of the range, after being active. */
 export const goneSilent: SignalFn = (f) => {
   if (!f.lastActiveDay) return null;
-  const days = daysBetween(f.lastActiveDay, f.rangeEnd);
+  const days = daysInRange({ start: f.lastActiveDay, end: f.rangeEnd }) - 1;
   if (days < cfg.silentDays) return null;
   return { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
 };
