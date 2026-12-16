@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { evaluate, goneSilent, qualityDrop, SIGNALS, volumeDrop, type ClientFacts, type Signal } from "@/lib/clients/signals";
+
+// Selected range: the last 30 days, 16 Nov to 15 Dec 2026.
+const base: ClientFacts = {
+  previous: { calls: 20_000, successful: 19_000 },
+  current: { calls: 19_400, successful: 18_430 },
+  lastActiveDay: "2026-12-15",
+  rangeEnd: "2026-12-15",
+  days: 30,
+};
+const facts = (over: Partial<ClientFacts>): ClientFacts => ({ ...base, ...over });
+
+describe("signals", () => {
+  it("a steady client has no signal and is Healthy", () => {
+    // 95.0% to 95.0%, volume down 3%.
+    expect(evaluate(base)).toEqual({ status: "healthy", signals: [] });
+  });
+
+  it("volume down 26% is Declining, with the change stated in full", () => {
+    const r = evaluate(facts({ current: { calls: 14_800, successful: 14_060 } }));
+    expect(r.status).toBe("declining");
+    expect(r.signals).toEqual([
+      { id: "volumeDrop", label: "Volume dropped", severity: "watch", sentence: "Volume dropped 26% compared with the previous 30 days" },
+    ]);
+  });
+
+  it("volume down exactly 25% is Declining, and exactly 50% is At risk", () => {
+    expect(evaluate(facts({ current: { calls: 15_000, successful: 14_250 } })).status).toBe("declining");
+    expect(evaluate(facts({ current: { calls: 10_000, successful: 9_500 } })).status).toBe("at_risk");
+    expect(evaluate(facts({ current: { calls: 15_001, successful: 14_251 } })).status).toBe("healthy");
+  });
+
+  it("success rate down 4 points is At risk, with both rates in the sentence", () => {
+    const r = evaluate(facts({ previous: { calls: 12_000, successful: 11_040 }, current: { calls: 11_500, successful: 10_120 } }));
+    expect(r.status).toBe("at_risk");
+    expect(qualityDrop(facts({ previous: { calls: 12_000, successful: 11_040 }, current: { calls: 11_500, successful: 10_120 } }))?.sentence).toBe(
+      "Success rate dropped from 92% to 88% compared with the previous 30 days",
+    );
+  });
+
+  it("success rate down 1.99 points is not a drop; 2.00 points is", () => {
+    // 95.00% to 93.01% and 95.00% to 93.00%
+    expect(qualityDrop(facts({ current: { calls: 10_000, successful: 9_301 } }))).toBeNull();
+    expect(qualityDrop(facts({ current: { calls: 10_000, successful: 9_300 } }))?.id).toBe("qualityDrop");
+  });
+
+  it("does not judge the success rate on fewer than 100 calls in the selected range", () => {
+    expect(qualityDrop(facts({ current: { calls: 40, successful: 20 } }))).toBeNull();
+  });
+
+  it("no traffic for 9 days after being active is At risk", () => {
+    const s = goneSilent(facts({ lastActiveDay: "2026-12-06" }));
+    expect(s).toEqual({ id: "goneSilent", label: "No traffic", severity: "risk", sentence: "No traffic for 9 days" });
+    expect(goneSilent(facts({ lastActiveDay: "2026-12-08" }))?.sentence).toBe("No traffic for 7 days");
+    expect(goneSilent(facts({ lastActiveDay: "2026-12-09" }))).toBeNull();
+  });
+
+  it("a client that stopped completely shows the silence first, then the volume drop", () => {
+    const r = evaluate(facts({ current: { calls: 0, successful: 0 }, lastActiveDay: "2026-11-15" }));
+    expect(r.status).toBe("at_risk");
+    expect(r.signals.map((s) => s.id)).toEqual(["goneSilent", "volumeDrop"]);
+    expect(r.signals[0].sentence).toBe("No traffic for 30 days");
+    expect(r.signals[1].sentence).toBe("Volume dropped 100% compared with the previous 30 days");
+  });
+
+  it("a client with no calls in the previous period is New, never flagged", () => {
+    const r = evaluate(facts({ previous: { calls: 0, successful: 0 }, current: { calls: 900, successful: 300 }, lastActiveDay: "2026-12-01" }));
+    expect(r).toEqual({ status: "new", signals: [] });
+  });
+
+  it("a client with fewer than 100 calls before is Not enough data, never flagged", () => {
+    const r = evaluate(facts({ previous: { calls: 99, successful: 99 }, current: { calls: 3, successful: 1 }, lastActiveDay: "2026-11-20" }));
+    expect(r).toEqual({ status: "not_enough_data", signals: [] });
+    expect(evaluate(facts({ previous: { calls: 100, successful: 100 }, current: { calls: 30, successful: 30 } })).status).toBe("at_risk");
+  });
+
+  it("names the period of a custom range, and of a one-day range", () => {
+    expect(volumeDrop(facts({ days: 12, current: { calls: 12_400, successful: 11_780 } }))?.sentence).toBe(
+      "Volume dropped 38% compared with the previous 12 days",
+    );
+    expect(volumeDrop(facts({ days: 1, current: { calls: 12_400, successful: 11_780 } }))?.sentence).toBe(
+      "Volume dropped 38% compared with the previous day",
+    );
+  });
+
+  it("takes new signals from the list, with no other change", () => {
+    const always: Signal = { id: "test", label: "Test", severity: "watch", sentence: "Test sentence" };
+    expect(evaluate(base, [...SIGNALS, () => always])).toEqual({ status: "declining", signals: [always] });
+  });
+});

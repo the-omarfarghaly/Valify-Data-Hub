@@ -1,0 +1,98 @@
+/**
+ * Client signals and status. Each signal is a small pure function that returns a Signal or null;
+ * the UI only shows `sentence` and `severity`, so a new signal is one more entry in SIGNALS.
+ * Thresholds come from clients.config.ts. Sentences follow the page's wording rules (full phrases,
+ * direction and comparison, no abbreviations).
+ */
+import { clientsConfig as cfg } from "./clients.config";
+import { formatPercent } from "./format";
+import { comparisonPhrase } from "./range";
+
+export type Severity = "risk" | "watch";
+
+export interface Signal {
+  id: string;
+  label: string;
+  severity: Severity;
+  sentence: string;
+}
+
+export type ClientStatus = "at_risk" | "declining" | "healthy" | "new" | "not_enough_data";
+
+export const STATUS_LABEL: Record<ClientStatus, string> = {
+  at_risk: "At risk",
+  declining: "Declining",
+  healthy: "Healthy",
+  new: "New",
+  not_enough_data: "Not enough data",
+};
+
+export interface ClientFacts {
+  previous: { calls: number; successful: number };
+  current: { calls: number; successful: number };
+  /** Last Cairo day with a call, up to the end of the selected range. */
+  lastActiveDay: string | null;
+  rangeEnd: string;
+  /** Days in the selected range (and in the previous period). */
+  days: number;
+}
+
+export type SignalFn = (f: ClientFacts) => Signal | null;
+
+const DAY_MS = 86_400_000;
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+const rate = (p: { calls: number; successful: number }) => (p.successful / p.calls) * 100;
+
+/** No traffic for `silentDays` days or more before the end of the range, after being active. */
+export const goneSilent: SignalFn = (f) => {
+  if (!f.lastActiveDay) return null;
+  const days = daysBetween(f.lastActiveDay, f.rangeEnd);
+  if (days < cfg.silentDays) return null;
+  return { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
+};
+
+/** Calls down `volumeDropWatch`% or more: watch; `volumeDropRisk`% or more: risk. */
+export const volumeDrop: SignalFn = (f) => {
+  const drop = ((f.previous.calls - f.current.calls) / f.previous.calls) * 100;
+  if (drop < cfg.volumeDropWatch) return null;
+  return {
+    id: "volumeDrop",
+    label: "Volume dropped",
+    severity: drop >= cfg.volumeDropRisk ? "risk" : "watch",
+    sentence: `Volume dropped ${formatPercent(drop)} compared with ${comparisonPhrase(f.days)}`,
+  };
+};
+
+/**
+ * Success rate down `qualityDropPts` points or more. Judged as shown (2 decimals), and only with at
+ * least `minPrevVolume` calls in the selected range too, as on Service Performance.
+ */
+export const qualityDrop: SignalFn = (f) => {
+  if (f.current.calls < cfg.minPrevVolume) return null;
+  const before = rate(f.previous);
+  const now = rate(f.current);
+  if (Math.round((now - before) * 100) / 100 > -cfg.qualityDropPts) return null;
+  return {
+    id: "qualityDrop",
+    label: "Success rate dropped",
+    severity: "risk",
+    sentence: `Success rate dropped from ${formatPercent(before)} to ${formatPercent(now)} compared with ${comparisonPhrase(f.days)}`,
+  };
+};
+
+/** In display order: when two signals have the same severity, the earlier one is shown first. */
+export const SIGNALS: SignalFn[] = [goneSilent, volumeDrop, qualityDrop];
+
+const RANK: Record<Severity, number> = { risk: 0, watch: 1 };
+
+/** Status and signals (strongest first). New and Not enough data are never flagged. */
+export function evaluate(f: ClientFacts, signals: SignalFn[] = SIGNALS): { status: ClientStatus; signals: Signal[] } {
+  if (f.previous.calls === 0) return { status: "new", signals: [] };
+  if (f.previous.calls < cfg.minPrevVolume) return { status: "not_enough_data", signals: [] };
+  const found = signals
+    .map((fn) => fn(f))
+    .filter((s): s is Signal => s !== null)
+    .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+  const status = found.length === 0 ? "healthy" : found[0].severity === "risk" ? "at_risk" : "declining";
+  return { status, signals: found };
+}
