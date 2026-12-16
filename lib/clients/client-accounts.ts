@@ -12,6 +12,8 @@ const HANDOVERS: { name: string; accounts: string[] }[] = [
   { name: "Raya", accounts: ["Raya", "RayaCorp-CF"] }, // 2026-11-18
   { name: "Menthum", accounts: ["Menthum", "menthum"] }, // 2026-09-08
   { name: "Wilzy", accounts: ["Wilzy_live_bundle", "wilzy"] }, // 2026-10-24 to 25
+  { name: "Lucky", accounts: ["Lucky_live_bundle", "Lucky-CF"] }, // 2026-12-01
+  { name: "premiumcard", accounts: ["premium_card_live_bundle", "premiumcard"] }, // 2026-10-19 to 21
 ];
 
 const norm = (s: string) => s.trim().toLowerCase();

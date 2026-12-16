@@ -9,6 +9,8 @@ describe("account names to clients", () => {
     expect(clientKey("Klivvr")).toEqual({ key: "klivvr", name: "Klivvr" });
     expect(clientKey("RayaCorp-CF")).toEqual({ key: "raya", name: "Raya" });
     expect(clientKey("Wilzy_live_bundle")).toEqual({ key: "wilzy", name: "Wilzy" });
+    expect(clientKey("Lucky-CF")).toEqual(clientKey("Lucky_live_bundle"));
+    expect(clientKey("premium_card_live_bundle")).toEqual({ key: "premiumcard", name: "premiumcard" });
   });
 
   it("joins names that differ only in case or spaces, and keeps other names as stored", () => {
