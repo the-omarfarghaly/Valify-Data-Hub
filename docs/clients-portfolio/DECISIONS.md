@@ -67,3 +67,6 @@ Choices made while building without the owner present. Each says what was chosen
 
 ## C-18 Shared navigation keeps its teal active tab
 - **Choice:** the Clients page uses color only for status. The shared header's active nav tab (teal) and the focus ring are site-wide, so they were left unchanged.
+
+## C-19 Client names in screenshots (owner, 2026-12-16)
+- **Choice:** screenshots show client names as stored, like the page itself. The masking option was removed from the verify skill. Raw fixtures stay git-ignored.

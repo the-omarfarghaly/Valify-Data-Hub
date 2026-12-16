@@ -22,7 +22,7 @@ Nav "Clients". Press "/" and type a name to find a client; click a card or a row
 | `clients-dark` | dark theme screenshot and axe |
 | `clients-no-flags-synthetic` | the no-flags line; needs the synthetic server (below); skipped by `all` |
 
-Stable handles: `data-testid` `client-search`, `range-30d`, `range-90d`, `range-custom`, `range-apply`, `env-production`, `env-stage`, `summary-line`, `attention-card`, `see-all-flagged`, `no-flags`, `importance-all|high|medium|low`, `sort-client|importance|volume`, `client-row`, `services-toggle`, `status-pill`, `no-match`, `page-next`, `client-facts`, `link-failures`, `link-journey`, `back-to-clients`. Client names carry `data-client-name` (used by `--mask`).
+Stable handles: `data-testid` `client-search`, `range-30d`, `range-90d`, `range-custom`, `range-apply`, `env-production`, `env-stage`, `summary-line`, `attention-card`, `see-all-flagged`, `no-flags`, `importance-all|high|medium|low`, `sort-client|importance|volume`, `client-row`, `services-toggle`, `status-pill`, `no-match`, `page-next`, `client-facts`, `link-failures`, `link-journey`, `back-to-clients`. Client names carry `data-client-name`.
 
 ## Gotchas
 - Fixtures needed with `PP_TODAY=2026-12-16`: production `clients` for 16 Nov to 15 Dec, 17 Sep to 15 Dec and 25 Nov to 6 Dec 2026 (importance window 17 Sep to 15 Dec), and `clients-integration` for 17 Sep to 15 Dec. Without them the page shows "The client data could not be loaded." and the log names the missing key.
@@ -31,5 +31,4 @@ Stable handles: `data-testid` `client-search`, `range-30d`, `range-90d`, `range-
   then `PP_FIXTURE_DIR=$PWD/.verify/synthetic PP_TODAY=2026-12-16 launch.sh 3101` and drive `clients-no-flags-synthetic`.
 - `launch.sh` clears `.next/cache/fetch-cache`; without that, results cached from another fixture folder are served.
 - Wait about one second after load: cards fade in and the summary digits roll.
-- Use `--mask` for any screenshot that will be committed.
 - Do not run `npm run build` while a verify server is up: the build rewrites `.next` and breaks the dev server. Run cleanup, build, then launch again.

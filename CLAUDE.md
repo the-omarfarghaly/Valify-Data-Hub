@@ -9,7 +9,7 @@ Read `CONTEXT.md` and `docs/bigquery-kb.md` first. `HANDOVER.md` is the full gui
 ## Checking pages without a BigQuery credential
 - Use the verify skill: `.claude/skills/verify-product-pulse/SKILL.md` (launch, doctor, drive, cleanup).
 - `PP_FIXTURE_DIR` makes `runQuery` read saved results; `PP_TODAY` pins today for the Clients pages. Both are ignored in production builds.
-- `fixtures/` holds real client names and is git-ignored. Never commit it. Commit screenshots only with `--mask`.
+- `fixtures/` holds raw query results and is git-ignored. Client names are shown as stored, also in screenshots (owner decision).
 
 ## Landmines
 - `window.history.replaceState` must get `null` as its state, or Next.js does not update `useSearchParams`.

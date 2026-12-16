@@ -39,11 +39,9 @@ whenever anything looks off.
 
 ## Drive
 
-`npx tsx .claude/skills/verify-product-pulse/scripts/drive.ts <journey|all> --port 3100 [--out dir] [--mask]`
+`npx tsx .claude/skills/verify-product-pulse/scripts/drive.ts <journey|all> --port 3100 [--out dir]`
 
 Journeys are listed in `features/README.md`. They use roles, labels, `data-testid` and routes only.
-`--mask` swaps client names (elements with `data-client-name`) for `Client 01`... before each screenshot:
-use it for any screenshot that will be committed.
 
 ## Evidence
 

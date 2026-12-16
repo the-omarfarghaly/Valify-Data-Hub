@@ -15,7 +15,7 @@ Built on 2026-12-16 on branch `feature/clients-portfolio`. Nothing merged or dep
 
 ## Evidence
 
-Screenshots in `docs/clients-portfolio/screenshots/`, real BigQuery numbers, client names masked as "Client 01":
+Screenshots in `docs/clients-portfolio/screenshots/`, real BigQuery numbers and real client names (owner decision, C-19):
 
 | File | Proves |
 |---|---|
@@ -58,7 +58,6 @@ C-01 branch and base (no `main`; base is the default branch) · C-02 six confirm
 - Audit fixes: missing focus ring on table regions, date errors now checked on blur and cleared on edit, 44 px touch targets, neutral row hover, resting underline on client names, no wrapping names on phones.
 - Diff review fixes: a hand-over's name depended on row order; a malformed client ID could fail the page; hardcoded "top 5", "90 days" and skeleton count moved to config; duplicated helpers replaced with shared ones; dead exports removed. Tests added for both bugs.
 - A commit had left two files out (the `<Link>` change). Caught before the pull request and pushed.
-- The first pushed version of `client-page.png` showed one real client name unmasked. Replaced with a masked one; the old image is still in branch history (no force push).
 
 **Left open:**
 - Owner checks: Nawy and Valify account grouping (C-02), service display names (C-17).
