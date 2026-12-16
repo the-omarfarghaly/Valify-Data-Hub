@@ -52,3 +52,6 @@ fixtures/
 
 # Journey: real client and bundle names (decision D-05)
 data/journey/*.local.json
+
+# verify skill runs (logs, pid files, evidence not chosen for docs)
+/.verify/

@@ -1,5 +1,6 @@
 import "server-only";
 import { BigQuery, type Query } from "@google-cloud/bigquery";
+import { fixtureDir, readFixture } from "./fixtures";
 
 /**
  * The single read-only BigQuery client for Product Pulse.
@@ -57,6 +58,9 @@ export type QueryParams = NonNullable<Query["params"]>;
 
 export async function runQuery<T>(sql: string, params: QueryParams): Promise<T[]> {
   assertReadOnly(sql);
+  // Local checks without a credential (never in a production build): see ./fixtures.ts.
+  const dir = fixtureDir();
+  if (dir) return readFixture<T>(dir, sql, params as Record<string, unknown>);
   const [rows] = await getClient().query({
     query: sql,
     params,
