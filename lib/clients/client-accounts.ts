@@ -1,0 +1,35 @@
+/**
+ * Account names (public_transaction.organization_name) to clients. There is no organization ID in
+ * the data, so a client is its account name, compared in lower case without outer spaces.
+ *
+ * HANDOVERS lists account names confirmed in BigQuery (2026-12-16) as one client that moved to a
+ * new account name: the old name stopped the day the new one started, with the same or
+ * overlapping services. Decision C-02 in docs/clients-portfolio/DECISIONS.md. Add a line here
+ * when another client changes its account name.
+ */
+const HANDOVERS: { name: string; accounts: string[] }[] = [
+  { name: "Klivvr", accounts: ["Klivvr", "klivvr-CF"] }, // 2026-11-10
+  { name: "Raya", accounts: ["Raya", "RayaCorp-CF"] }, // 2026-11-18
+  { name: "Menthum", accounts: ["Menthum", "menthum"] }, // 2026-09-08
+  { name: "Wilzy", accounts: ["Wilzy_live_bundle", "wilzy"] }, // 2026-10-24 to 25
+];
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+const BY_ACCOUNT = new Map(
+  HANDOVERS.flatMap((h) => h.accounts.map((a) => [norm(a), { key: norm(h.name), name: h.name }] as const)),
+);
+
+/** The client an account name belongs to. `name` is the stored name, trimmed, unless a hand-over names it. */
+export function clientKey(account: string): { key: string; name: string } {
+  return BY_ACCOUNT.get(norm(account)) ?? { key: norm(account), name: account.trim() };
+}
+
+/** Link ID for a client key: "nawy partners" -> "nawy-partners". Never empty. */
+export function slugify(key: string): string {
+  const slug = key
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+  return encodeURIComponent(slug || "client");
+}
