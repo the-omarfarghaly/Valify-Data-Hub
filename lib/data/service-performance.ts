@@ -3,11 +3,12 @@ import { cache } from "react";
 import { cached, runQuery, TABLES } from "@/lib/bigquery";
 import { previousRange } from "@/lib/dates";
 import {
+  CAIRO_DAY_SQL,
   ENVIRONMENTS,
+  periodStats,
   TIMEZONE,
   type DateRange,
   type Environment,
-  type PeriodStats,
   type ServicePerformanceResult,
 } from "./service-performance-types";
 
@@ -42,7 +43,7 @@ tx AS (
   SELECT
     t.service_name,
     t.status,
-    DATE(SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(t.time, 1, 19), 'UTC'), @tz) AS d
+    ${CAIRO_DAY_SQL} AS d
   FROM ${TABLES.transaction} t, bounds b
   WHERE t.environment = @environment
     -- Cheap string pre-filter with one day of margin, then the exact Cairo-date filter below.
@@ -81,10 +82,6 @@ function validate(environment: Environment, range: DateRange): void {
   if (range.start > range.end) throw new Error("Start date must not be after end date");
 }
 
-function stats(calls: number, successful: number): PeriodStats {
-  return { calls, successful, successRate: calls > 0 ? successful / calls : null };
-}
-
 async function queryServicePerformance(
   environment: Environment,
   range: DateRange,
@@ -103,8 +100,8 @@ async function queryServicePerformance(
     previous: previousRange(range),
     rows: raw.map((r) => ({
       service: r.service,
-      current: stats(Number(r.calls_current), Number(r.ok_current)),
-      previous: stats(Number(r.calls_previous), Number(r.ok_previous)),
+      current: periodStats(Number(r.calls_current), Number(r.ok_current)),
+      previous: periodStats(Number(r.calls_previous), Number(r.ok_previous)),
     })),
     queriedAt: new Date().toISOString(),
   };

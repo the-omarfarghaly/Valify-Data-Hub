@@ -21,11 +21,22 @@ export interface DateRange {
   end: string;
 }
 
+/**
+ * The Cairo calendar day of a public_transaction row aliased `t`. `time` is UTC text in three
+ * formats; SUBSTR(time, 1, 19) parses all of them (HANDOVER 3.4). Shared by every page query.
+ */
+export const CAIRO_DAY_SQL = "DATE(SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(t.time, 1, 19), 'UTC'), @tz)";
+
 export interface PeriodStats {
   calls: number;
   successful: number;
   /** successful / calls, 0 to 1. null when there were no calls. */
   successRate: number | null;
+}
+
+/** Calls and successful calls (status = true) to the success rate definition used on every page. */
+export function periodStats(calls: number, successful: number): PeriodStats {
+  return { calls, successful, successRate: calls > 0 ? successful / calls : null };
 }
 
 export interface ServicePerformanceRow {

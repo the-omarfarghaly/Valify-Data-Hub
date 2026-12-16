@@ -8,23 +8,27 @@ const PAGES = [
   { id: "service-performance", label: "Service health", ready: true },
   { id: "failures", label: "Failures", ready: true },
   { id: "journey", label: "Journey", ready: true },
-  { id: "definitions", label: "Definitions", ready: false },
+  { id: "clients", label: "Clients", ready: true },
+  { id: "definitions", label: "Definitions", ready: true },
 ] as const;
 
 interface Props {
   current: (typeof PAGES)[number]["id"];
   title: string;
-  lead: string;
+  /** One line under the title. Leave out for pages without a lead. */
+  lead?: string;
   /** Line under the lead, such as when the data was updated. */
   meta?: ReactNode;
   /** Shown on the right of the title block (wraps under it on narrow screens). */
   aside?: ReactNode;
+  /** The decorative header artwork. Default true. */
+  art?: boolean;
 }
 
-export function PulseHeader({ current, title, lead, meta, aside }: Props) {
+export function PulseHeader({ current, title, lead, meta, aside, art = true }: Props) {
   return (
     <header className={s.header}>
-      <HeaderArt />
+      {art && <HeaderArt />}
       <div className={s.headerInner}>
         <div className={s.topRow}>
           <nav aria-label="Product Pulse pages" className={s.nav}>
@@ -55,7 +59,7 @@ export function PulseHeader({ current, title, lead, meta, aside }: Props) {
         <div className={s.titleRow}>
           <div className={s.titleBlock}>
             <h1 className={s.title}>{title}</h1>
-            <p className={s.lead}>{lead}</p>
+            {lead && <p className={s.lead}>{lead}</p>}
             {meta}
           </div>
           {aside && <div className={s.titleAside}>{aside}</div>}

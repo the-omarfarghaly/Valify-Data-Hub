@@ -1,0 +1,180 @@
+/* Clients Portfolio. Three text sizes: 30px H1 (shared .title), 14px body, 12px small. Color only for status. */
+
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  font-size: 14px;
+}
+
+/* Header controls */
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--pp-seg-bg); border: 1px solid var(--pp-border); }
+.segBtn {
+  min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--pp-seg-off); cursor: pointer; white-space: nowrap;
+}
+.segBtn[aria-pressed="true"] { background: var(--pp-seg-on); color: var(--pp-seg-on-text); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08); }
+.search { position: relative; display: inline-flex; align-items: center; }
+.searchIcon { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--pp-muted); pointer-events: none; }
+.searchInput {
+  width: 240px; min-height: 40px; padding: 0 12px 0 36px; border-radius: 10px; border: 1px solid var(--pp-border-strong);
+  background: var(--pp-card); color: var(--pp-text); font: inherit; font-size: 14px;
+}
+.searchInput::placeholder { color: var(--pp-muted); }
+.customForm { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px 12px; width: 100%; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--pp-muted); }
+.dateInput { min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--pp-border-strong); background: var(--pp-card); color: var(--pp-text); font: inherit; font-size: 14px; }
+.button {
+  min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--pp-border-strong); background: var(--pp-card);
+  color: var(--pp-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.button:disabled { opacity: 0.55; cursor: default; }
+.formError { flex-basis: 100%; text-align: right; font-size: 12px; color: var(--pp-err-fg); }
+
+/* Summary line */
+.summary { margin: 0; color: var(--pp-muted); font-variant-numeric: tabular-nums; }
+.summary strong { color: var(--pp-text); font-weight: 600; }
+
+/* Attention cards */
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cardItem { display: flex; }
+.card {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 16px; border-radius: 14px;
+  background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card);
+  color: var(--pp-text); text-decoration: none;
+  animation: pp-in-a 200ms ease-out both;
+}
+.card:hover { border-color: var(--pp-border-strong); }
+.cardName { display: flex; align-items: center; gap: 8px; font-weight: 600; overflow-wrap: anywhere; }
+.cardSentence { margin: 0; color: var(--pp-text); }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.dotRisk { background: var(--st-red-fg); }
+.dotWatch { border: 2px solid var(--st-warn-fg); }
+.cardsMore { margin: -16px 0 0; }
+.quiet { margin: 0; color: var(--pp-muted); }
+.textLink {
+  padding: 0; border: 0; background: none; font: inherit; color: var(--pp-text); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+/* Table */
+.listBlock { display: flex; flex-direction: column; gap: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.toolbarNote { color: var(--pp-muted); display: inline-flex; gap: 8px; align-items: center; }
+.toolbarEnd { margin-left: auto; }
+.tableCard { border-radius: 14px; background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card); overflow: hidden; }
+/* position: relative keeps absolutely positioned screen-reader text inside the scroll box, so it
+   cannot widen the page on phones. */
+.scroll { position: relative; overflow-x: auto; }
+.table { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.th {
+  padding: 8px 16px; text-align: left; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--pp-muted);
+  background: var(--pp-thead); border-bottom: 1px solid var(--pp-border);
+}
+.thInner { display: inline-flex; align-items: center; gap: 4px; }
+.sortBtn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.sortBtn:hover, .sortActive { color: var(--pp-text); }
+.td { padding: 8px 16px; border-bottom: 1px solid var(--pp-border); vertical-align: middle; }
+.row { cursor: pointer; }
+/* Neutral hover: on this page color is kept for status only. */
+.row:hover .td { background-color: rgba(156, 163, 175, 0.12); }
+.row:last-child .td { border-bottom: 0; }
+.right { text-align: right; }
+.clientLink {
+  color: var(--pp-text); font-weight: 600; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--pp-border-strong); text-underline-offset: 3px;
+}
+.clientLink:hover { text-decoration-color: currentColor; }
+.services { min-width: 260px; }
+.more { animation: pp-in-a 150ms ease-out both; }
+.toggle {
+  margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; color: var(--pp-muted); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap;
+}
+.volume { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
+.small { font-size: 12px; color: var(--pp-muted); }
+.muted { color: var(--pp-muted); }
+.noMatch { padding: 24px 16px; color: var(--pp-muted); text-align: center; }
+
+/* Status pill */
+.pillWrap { position: relative; display: inline-flex; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 8px; border-radius: 999px;
+  border: 1px solid; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: default;
+}
+.pillIcon { width: 14px; height: 14px; }
+.risk { color: var(--st-red-fg); background: var(--st-red-bg); border-color: var(--st-red-bd); }
+.watch { color: var(--st-warn-fg); background: var(--st-amber-bg); border-color: var(--st-amber-bd); }
+.healthy { color: var(--st-green-fg); background: var(--st-green-bg); border-color: var(--st-green-bd); }
+.tip {
+  position: absolute; z-index: 5; right: 0; bottom: calc(100% + 8px); width: max-content; max-width: 280px; padding: 8px 12px;
+  border-radius: 10px; border: 1px solid var(--pp-border-strong); background: var(--pp-card); color: var(--pp-text);
+  box-shadow: var(--shadow-card); font-size: 12px; font-weight: 500; white-space: normal; text-align: left;
+  animation: pp-in-a 150ms ease-out both;
+}
+
+/* Pages and footer */
+.pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; color: var(--pp-muted); }
+.updated { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--pp-muted); }
+
+/* States */
+.empty { margin: 0; padding: 48px 24px; border-radius: 14px; border: 1px dashed var(--pp-border-strong); background: var(--pp-card); text-align: center; color: var(--pp-muted); }
+.error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px; border-radius: 14px; border: 1px solid var(--pp-err-bd); background: var(--pp-card); }
+.error p { margin: 0; flex: 1; }
+.skelCards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.skelCard { height: 96px; border-radius: 14px; }
+.skelRow { display: grid; grid-template-columns: 2fr 1fr 3fr 1fr 1fr; gap: 24px; padding: 16px; border-bottom: 1px solid var(--pp-border); }
+
+/* Rolling digits */
+.roll { white-space: nowrap; }
+/* The real digit sets the width and stays as text (transparent). The 0 to 9 column is the digit's
+   ::before, so it is never part of the text: copying or reading the line gives the plain number. */
+.digit { position: relative; display: inline-block; height: 1.45em; line-height: 1.45em; overflow: hidden; vertical-align: bottom; color: transparent; }
+.digit::before {
+  content: "0\00000A1\00000A2\00000A3\00000A4\00000A5\00000A6\00000A7\00000A8\00000A9";
+  position: absolute; left: 0; top: 0; width: 100%; text-align: center; color: var(--pp-text); white-space: pre;
+  transform: translateY(calc(var(--at, 0) * -10%));
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+/* Client page */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }
+.facts dt { color: var(--pp-muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+/* Touch screens: text buttons and links get a 44 px target. */
+@media (pointer: coarse) {
+  .toggle, .textLink { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (max-width: 1100px) {
+  .cards, .skelCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .controls { justify-content: flex-start; }
+  .customForm { justify-content: flex-start; }
+  .formError { text-align: left; }
+}
+@media (max-width: 640px) {
+  .main { padding: 16px 16px 40px; gap: 24px; }
+  .cards, .skelCards { grid-template-columns: 1fr; }
+  .searchInput { width: 100%; }
+  .search { flex: 1 1 100%; }
+}
+
+/* Definitions page */
+.h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.h3 { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--pp-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.definitions { display: grid; gap: 12px; margin: 0; max-width: 760px; }
+.definitions div { display: grid; grid-template-columns: 180px 1fr; gap: 16px; }
+.definitions dt { font-weight: 600; }
+.definitions dd { margin: 0; color: var(--pp-text); }
+@media (max-width: 640px) {
+  .definitions div { grid-template-columns: 1fr; gap: 4px; }
+}

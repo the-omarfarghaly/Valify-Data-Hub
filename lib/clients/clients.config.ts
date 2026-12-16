@@ -1,0 +1,28 @@
+/**
+ * Clients Portfolio thresholds: the only place these numbers live. Values from the page prompt
+ * (2026-12-16). The Definitions page and every sentence on the page read them from here.
+ */
+export const clientsConfig = {
+  /** Volume down this many percent or more (and less than volumeDropRisk): "Declining". */
+  volumeDropWatch: 25,
+  /** Volume down this many percent or more: "At risk". */
+  volumeDropRisk: 50,
+  /** Success rate down this many percentage points or more: "At risk". */
+  qualityDropPts: 2,
+  /** No traffic for this many days or more, after being active: "At risk". */
+  silentDays: 7,
+  /** A client needs at least this many calls in the previous period to be judged. */
+  minPrevVolume: 100,
+  /** The summary line names the volume share of this many largest clients ("Top 5 clients"). */
+  topShareCount: 5,
+  /** Attention cards shown at most. */
+  maxAttentionCards: 5,
+  /** Services named in a table row before "+N more". */
+  visibleServices: 3,
+  /** Rows per table page. */
+  pageSize: 25,
+  /** Importance: share of total volume over the last `tierDays` complete days. */
+  tierDays: 90,
+  /** Clients making up the top 80% of volume: High. The next 15%: Medium. The rest: Low. */
+  tierCutoffs: { A: 0.8, B: 0.95 },
+} as const;

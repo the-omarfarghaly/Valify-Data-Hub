@@ -18,7 +18,7 @@ interface Props {
   children?: ReactNode;
 }
 
-const ENV_OPTIONS: { id: Environment; label: string }[] = [
+export const ENV_OPTIONS: { id: Environment; label: string }[] = [
   { id: "production", label: "Production" },
   { id: "stage", label: "Stage" },
 ];
