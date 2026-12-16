@@ -4,3 +4,4 @@
 |---|---|---|
 | Service Performance | [service-performance.md](service-performance.md) | `service-performance` |
 | Clients Portfolio | [clients.md](clients.md) | `clients-*` (12 journeys) |
+| Client Profile | [client-profile.md](client-profile.md) | `profile-*` (13 journeys) |

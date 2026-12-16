@@ -46,6 +46,11 @@
 }
 @keyframes flash-out { from { opacity: 1; } to { opacity: 0; } }
 
+/* Touch screens: small text links get a 44 px target. */
+@media (pointer: coarse) {
+  .rowLink, .backLink { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
 @media (max-width: 1100px) {
   .cards.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

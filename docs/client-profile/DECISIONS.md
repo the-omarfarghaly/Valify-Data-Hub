@@ -35,3 +35,9 @@ Level 1's decisions (`docs/clients-portfolio/DECISIONS.md`) still apply unless c
 
 ## P-09 Chart color
 - **Choice:** the line uses the neutral muted text color, as the prompt asks for a neutral color that is not a status color. One series, so no legend (dataviz rule).
+
+## P-10 Level 1 verify journey updated for the new client page
+- `clients-row` checked Level 1's minimal client page (its facts list), which Level 2 replaces. It now checks the Client Profile: name, labels and a View failures link filtered to client and service. The check is as strict as before, on the new page.
+
+## P-11 Weekly chart proven by tests, not by a screenshot
+- The weekly switch (over 90 days) is covered by unit tests. A real weekly screenshot would need two more large fixtures (a range over 90 days for both queries); the 90-day screenshot shows the daily chart at the limit.

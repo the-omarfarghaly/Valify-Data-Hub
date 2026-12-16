@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ClientsError } from "@/components/clients/ClientsStates";
 import { logQueryFailure } from "@/lib/bigquery/errors";
 import { formatAgo, formatCount, formatPercent } from "@/lib/clients/format";
@@ -45,7 +46,10 @@ export async function ProfileSections({ rawId, filters, tier, today, backQuery }
         <ClientHeader filters={filters} today={today} backQuery={backQuery} title="Client not found" />
         <main className={c.main}>
           <p className={c.empty} data-testid="client-not-found">
-            No client has this ID. Go back to Clients Portfolio to pick a client.
+            No client has this ID.{" "}
+            <Link className={`pp-focus ${c.textLink}`} href={`/clients${backQuery ? `?${backQuery}` : ""}`}>
+              Go back to Clients Portfolio
+            </Link>
           </p>
         </main>
       </>

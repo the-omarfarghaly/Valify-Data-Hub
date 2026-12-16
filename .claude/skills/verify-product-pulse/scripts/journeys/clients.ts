@@ -118,11 +118,11 @@ export const clientsJourneys: Record<string, Journey> = {
     await open(page, `${base}/clients?q=klivvr`);
     await page.locator("[data-testid=client-row] td:nth-child(2)").first().click();
     await page.waitForURL(/\/clients\/klivvr/);
-    await page.getByTestId("client-facts").waitFor();
-    const facts = await page.getByTestId("client-facts").innerText();
-    check(/Importance\s+High/.test(facts) && /SDK \+ API/.test(facts) && /Account names\s+Klivvr, klivvr-CF/.test(facts), "row click opens the client page with its facts");
-    const href = await page.getByTestId("link-failures").getAttribute("href");
-    check(href === "/failures?tab=clients&client=klivvr-CF", `Failures link is filtered to the client (${href})`);
+    await page.getByTestId("client-labels").waitFor();
+    check((await page.getByRole("heading", { level: 1 }).innerText()) === "Klivvr", "row click opens the Client Profile of Klivvr");
+    check((await page.getByTestId("client-labels").innerText()).replace(/\s+/g, " ") === "High importance SDK", "labels: High importance, SDK");
+    const href = await page.getByTestId("view-failures").first().getAttribute("href");
+    check(href === "/failures?service=ocr&tab=clients&client=klivvr-CF", `View failures is filtered to the client and service (${href})`);
     await shot("client-page");
     await axe(ctx, "client page");
   },

@@ -1,7 +1,7 @@
 /**
  * Drive Product Pulse like a user and save evidence. Needs a server from launch.sh.
  *
- *   npx tsx .claude/skills/verify-product-pulse/scripts/drive.ts <journey|all> [--port 3100] [--out dir]
+ *   npx tsx .claude/skills/verify-product-pulse/scripts/drive.ts <journey|prefix*|all> [--port 3100] [--out dir]
  *
  * Each journey prints PASS or FAIL lines and saves screenshots to --out (default .verify/evidence).
  * Exit code 1 if any check failed. Journeys live in ./journeys/*.ts. "all" skips journeys whose
@@ -30,7 +30,9 @@ const port = arg("--port") ?? "3100";
 const out = path.resolve(arg("--out") ?? ".verify/evidence");
 
 async function main() {
-  const names = which === "all" ? Object.keys(JOURNEYS).filter((n) => !n.endsWith("-synthetic")) : [which];
+  // "all", a prefix group such as "profile-*", or one journey name.
+  const group = which?.endsWith("*") ? which.slice(0, -1) : which === "all" ? "" : null;
+  const names = group !== null ? Object.keys(JOURNEYS).filter((n) => n.startsWith(group) && !n.endsWith("-synthetic")) : [which];
   if (!which || names.some((n) => !JOURNEYS[n])) {
     console.error(`Usage: drive.ts <${["all", ...Object.keys(JOURNEYS)].join("|")}> [--port n] [--out dir]`);
     process.exit(2);
