@@ -41,6 +41,8 @@ export interface JourneyFilters {
   prev: WeekSpan | null;
   source: SourceFilter;
   open: string | null;
+  /** ?client=: show only this client's rows (matched as one client across its account names). */
+  client: string | null;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -69,6 +71,8 @@ export function parseJourneyFilters(params: Params, weeks: readonly string[]): J
   const source: SourceFilter = sourceP === "app" || sourceP === "server" ? sourceP : "all";
   const openP = one(params.open);
   const open = openP && ROW_ID.test(openP) ? openP : null;
+  const clientP = one(params.client)?.trim();
+  const client = clientP && clientP.length <= 100 ? clientP : null;
   const last = weeks.length - 1;
 
   const periodP = one(params.period);
@@ -77,17 +81,17 @@ export function parseJourneyFilters(params: Params, weeks: readonly string[]): J
     const to = one(params.to);
     if (from && to && DATE.test(from) && DATE.test(to)) {
       const cur = snapToWeeks(weeks, from, to);
-      if (cur) return { env, period: "custom", cur, prev: previousSpan(cur), source, open };
+      if (cur) return { env, period: "custom", cur, prev: previousSpan(cur), source, open, client };
     }
   }
   const preset = JOURNEY_PRESETS.find((p) => p.id === periodP) ?? JOURNEY_PRESETS.find((p) => p.id === JOURNEY_DEFAULTS.period)!;
   const cur = { from: Math.max(0, last - preset.weeks + 1), to: last };
-  return { env, period: preset.id, cur, prev: previousSpan(cur), source, open };
+  return { env, period: preset.id, cur, prev: previousSpan(cur), source, open, client };
 }
 
 /** URL query for a set of filters. Defaults are left out so links stay short. */
 export function journeyQuery(
-  f: { env: Env; period: JourneyPeriodId; source: SourceFilter; open?: string | null; from?: string; to?: string },
+  f: { env: Env; period: JourneyPeriodId; source: SourceFilter; open?: string | null; from?: string; to?: string; client?: string | null },
 ): string {
   const q = new URLSearchParams();
   if (f.env !== JOURNEY_DEFAULTS.env) q.set("env", f.env);
@@ -98,6 +102,7 @@ export function journeyQuery(
   }
   if (f.source !== JOURNEY_DEFAULTS.source) q.set("source", f.source);
   if (f.open) q.set("open", f.open);
+  if (f.client) q.set("client", f.client);
   const s = q.toString();
   return s ? `?${s}` : "";
 }

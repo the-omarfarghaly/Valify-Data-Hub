@@ -3,6 +3,7 @@
  * Pure: no I/O. The page components only format what is here.
  */
 import { SDK_EXIT_LABELS } from "@/config/journey";
+import { clientKey } from "@/lib/clients/client-accounts";
 import type { SdkExitClass } from "./classify";
 import { journeyQuery, spanDates, type JourneyFilters } from "./period";
 import type { JourneyNames, JourneySnapshot, RowDef } from "./types";
@@ -54,7 +55,9 @@ export function buildPageModel(snap: JourneySnapshot, f: JourneyFilters, names: 
   const cur = spanDates(snap.weeks, f.cur);
   const prev = f.prev ? spanDates(snap.weeks, f.prev) : null;
   const weeks = f.cur.to - f.cur.from + 1;
-  const rows = buildTable(env, f.cur, f.prev, f.source, names);
+  const allRows = buildTable(env, f.cur, f.prev, f.source, names);
+  const onlyKey = f.client ? clientKey(f.client).key : null;
+  const rows = onlyKey ? allRows.filter((r) => clientKey(r.clientLabel).key === onlyKey) : allRows;
   const custom = f.period === "custom" ? { from: cur.start, to: cur.end } : undefined;
 
   const panels: Record<string, PanelData> = {};
@@ -100,11 +103,11 @@ export function buildPageModel(snap: JourneySnapshot, f: JourneyFilters, names: 
     cur,
     prev,
     weeks,
-    sentence: summarySentence(rows, env, f.cur, weeks, f.period === "custom"),
+    sentence: summarySentence(allRows, env, f.cur, weeks, f.period === "custom"),
     rows,
     panels,
     footnotes,
-    empty: rows.length === 0,
+    empty: allRows.length === 0,
   };
 }
 

@@ -37,7 +37,9 @@ export function JourneyFilters({ env, period, source, cur, prev, min, max }: Pro
   const ids = useId();
 
   const go = (next: { env: Env; period: JourneyPeriodId; source: SourceFilter; from?: string; to?: string }) => {
-    startTransition(() => router.push(`${pathname}${journeyQuery(next)}`, { scroll: false }));
+    // Keep a client filter (?client=, set by links from the Client Profile) across filter changes.
+    const client = new URLSearchParams(window.location.search).get("client");
+    startTransition(() => router.push(`${pathname}${journeyQuery({ ...next, client })}`, { scroll: false }));
   };
 
   const custom = period === "custom" ? { from: cur.start, to: cur.end } : {};

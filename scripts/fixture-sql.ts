@@ -9,12 +9,15 @@
  * `--conditions=react-server` lets the script import the server-only data modules.
  */
 import { fixtureKey, inlineParams } from "../lib/bigquery/fixtures";
-import { CLIENTS_SQL, INTEGRATION_SQL } from "../lib/clients/sql";
+import { CLIENTS_SQL, INTEGRATION_SQL, LIFETIME_SQL } from "../lib/clients/sql";
+import { FAILURES_SQL } from "../lib/data/failures";
 import { SERVICE_PERFORMANCE_SQL } from "../lib/data/service-performance";
 
 const QUERIES: Record<string, string> = {
   clients: CLIENTS_SQL,
   "clients-integration": INTEGRATION_SQL,
+  "clients-lifetime": LIFETIME_SQL,
+  failures: FAILURES_SQL,
   "service-performance": SERVICE_PERFORMANCE_SQL,
 };
 
