@@ -9,7 +9,7 @@ const PAGES = [
   { id: "failures", label: "Failures", ready: true },
   { id: "journey", label: "Journey", ready: true },
   { id: "clients", label: "Clients", ready: true },
-  { id: "definitions", label: "Definitions", ready: false },
+  { id: "definitions", label: "Definitions", ready: true },
 ] as const;
 
 interface Props {

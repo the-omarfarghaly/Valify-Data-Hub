@@ -1,0 +1,58 @@
+/** Plain definitions for the Definitions page, built from clients.config.ts so they never drift. */
+import { SOURCE_COPY } from "@/lib/journey/copy";
+import { clientsConfig as cfg } from "./clients.config";
+import { STATUS_LABEL } from "./signals";
+
+export interface DefinitionGroup {
+  title: string;
+  items: { term: string; text: string }[];
+}
+
+const pct = (share: number) => `${Math.round(share * 100)}%`;
+
+export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
+  {
+    title: "Status",
+    items: [
+      {
+        term: STATUS_LABEL.at_risk,
+        text: `The success rate dropped by ${cfg.qualityDropPts} percentage points or more, the client had no traffic for ${cfg.silentDays} days or more, or volume dropped ${cfg.volumeDropRisk}% or more.`,
+      },
+      { term: STATUS_LABEL.declining, text: `Volume dropped ${cfg.volumeDropWatch}% or more, but less than ${cfg.volumeDropRisk}%.` },
+      { term: STATUS_LABEL.healthy, text: "None of the signals below." },
+      { term: STATUS_LABEL.new, text: "No calls in the previous period, so there is nothing to compare. No signal is shown." },
+      { term: STATUS_LABEL.not_enough_data, text: `Fewer than ${cfg.minPrevVolume} calls in the previous period, too few to compare. No signal is shown.` },
+    ],
+  },
+  {
+    title: "Signals",
+    items: [
+      { term: "Volume dropped", text: `The client made ${cfg.volumeDropWatch}% or more fewer calls than in the previous period.` },
+      {
+        term: "Success rate dropped",
+        text: `The share of successful calls fell by ${cfg.qualityDropPts} percentage points or more. Only judged when the client made at least ${cfg.minPrevVolume} calls in both periods.`,
+      },
+      { term: "No traffic", text: `No calls for ${cfg.silentDays} days or more before the end of the selected period, after calls earlier.` },
+    ],
+  },
+  {
+    title: "Numbers and rules",
+    items: [
+      {
+        term: "Date comparison",
+        text: "Every change compares the selected period with the period of the same length just before it. Last 30 days and Last 90 days end yesterday. Days follow Cairo time.",
+      },
+      {
+        term: "Importance",
+        text: `Based on each client's share of all calls over the last ${cfg.tierDays} days. High: the largest clients that together make ${pct(cfg.tierCutoffs.A)} of calls. Medium: the next ${pct(cfg.tierCutoffs.B - cfg.tierCutoffs.A)}. Low: the rest.`,
+      },
+      { term: "Active clients", text: "Clients with at least one call in the selected period." },
+      { term: "Need attention", text: `Clients that are ${STATUS_LABEL.at_risk} or ${STATUS_LABEL.declining}.` },
+      { term: "Top 5 share", text: "Calls made by the 5 clients with the most calls, as a share of all calls in the selected period." },
+      { term: "Volume", text: "The number of API calls in the selected period, all services together." },
+      { term: "Success rate", text: "Calls that succeeded divided by all calls, the same rule as on Service health." },
+      { term: "API or SDK", text: `${SOURCE_COPY.app.label}: used our mobile SDK in the last ${cfg.tierDays} days. ${SOURCE_COPY.server.label}: calls our API directly.` },
+      { term: "Account names", text: "A few clients moved to a new account name. Their old and new account names are shown as one client." },
+    ],
+  },
+];
