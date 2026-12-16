@@ -185,3 +185,6 @@ function chartPoints(range: DateRange, days: number, daily: Map<string, number>)
 export function pointLabel(p: ChartPoint): string {
   return `${formatRange({ start: p.start, end: p.end })}: ${p.value.toLocaleString("en-US")} transactions`;
 }
+
+/** The services table row ID for a service: attention cards jump to it. */
+export const rowId = (service: string) => `service-${service}`;

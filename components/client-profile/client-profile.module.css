@@ -1,0 +1,54 @@
+/* Client Profile: only what Level 1's clients.module.css does not have. Neutral except status. */
+
+/* Header */
+.backLink { font-size: 14px; color: var(--pp-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.labels { display: inline-flex; gap: 8px; }
+.label {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid var(--pp-border-strong); color: var(--pp-muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.summary { margin: 0; font-size: 14px; color: var(--pp-muted); font-variant-numeric: tabular-nums; }
+
+/* Cards are buttons here (they jump to a row) */
+.cardButton { font: inherit; text-align: left; cursor: pointer; }
+.peer { margin: 0; color: var(--pp-muted); }
+.cards.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cardLine { display: flex; align-items: flex-start; gap: 8px; }
+.cardLine > span:first-child { margin-top: 5px; }
+
+/* Chart */
+.chart { position: relative; padding: 16px; border-radius: 14px; background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card); }
+.chartTitle { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--pp-muted); }
+.plot { display: block; width: 100%; height: 220px; overflow: visible; }
+.plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.grid { stroke: var(--pp-border); stroke-width: 1; }
+.axisText { fill: var(--pp-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.line { fill: none; stroke: var(--pp-muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cross { stroke: var(--pp-border-strong); stroke-width: 1; }
+.marker { fill: var(--pp-card); stroke: var(--pp-text); stroke-width: 2; }
+.tooltip {
+  position: absolute; top: 8px; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; pointer-events: none;
+  border: 1px solid var(--pp-border-strong); background: var(--pp-card); color: var(--pp-text); font-size: 12px; white-space: nowrap;
+  box-shadow: var(--shadow-card);
+}
+
+/* Services table */
+.serviceCell { display: flex; flex-direction: column; gap: 2px; }
+.rowLinks { display: flex; gap: 12px; font-size: 12px; }
+.rowLink { color: var(--pp-muted); text-decoration: underline; text-underline-offset: 3px; }
+.rowLink:hover { color: var(--pp-text); }
+.reason { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: normal; max-width: 320px; }
+/* Card click: the row gets a neutral tint that fades out (opacity only, 1 s, decision P-08). */
+.row td { position: relative; }
+.flash td::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(156, 163, 175, 0.28);
+  animation: flash-out 1000ms ease-in forwards;
+}
+@keyframes flash-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 1100px) {
+  .cards.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cards.cards { grid-template-columns: 1fr; }
+}

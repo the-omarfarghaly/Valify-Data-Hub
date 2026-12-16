@@ -9,7 +9,7 @@ import { ClientsView } from "./ClientsView";
 import c from "./clients.module.css";
 
 /** Load the portfolio; log the cause on failure (the page shows a plain message). */
-export async function loadPortfolio(env: Environment, range: DateRange, tier: DateRange): Promise<ClientsPortfolio | null> {
+async function loadPortfolio(env: Environment, range: DateRange, tier: DateRange): Promise<ClientsPortfolio | null> {
   try {
     return await getClientsPortfolio(env, range, tier);
   } catch (err) {

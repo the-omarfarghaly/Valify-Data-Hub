@@ -14,7 +14,7 @@ const PAGES = [
 
 interface Props {
   current: (typeof PAGES)[number]["id"];
-  title: string;
+  title: ReactNode;
   /** One line under the title. Leave out for pages without a lead. */
   lead?: string;
   /** Line under the lead, such as when the data was updated. */
