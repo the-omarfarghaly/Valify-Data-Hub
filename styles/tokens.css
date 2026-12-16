@@ -106,6 +106,9 @@
 
   /* Volume flag (not in the design; see docs/design-gaps.md). AA on white: 5.0:1 */
   --st-warn-fg: #B45309;
+  /* Amber status (Clients Portfolio "Declining"), with --st-warn-fg as text. */
+  --st-amber-bg: #FFFBEB;
+  --st-amber-bd: #FCD34D;
 }
 
 [data-theme="dark"] {
@@ -145,4 +148,6 @@
   --st-none-bd: #4B5563;
 
   --st-warn-fg: #FCD34D;
+  --st-amber-bg: rgba(245, 158, 11, 0.14);
+  --st-amber-bd: rgba(245, 158, 11, 0.45);
 }

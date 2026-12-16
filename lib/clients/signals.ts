@@ -96,3 +96,17 @@ export function evaluate(f: ClientFacts, signals: SignalFn[] = SIGNALS): { statu
   const status = found.length === 0 ? "healthy" : found[0].severity === "risk" ? "at_risk" : "declining";
   return { status, signals: found };
 }
+
+/** The one sentence explaining a status: on cards, in the status tooltip and on the client page. */
+export function statusReason(status: ClientStatus, signals: Signal[], days: number): string {
+  if (signals.length > 0) return signals[0].sentence;
+  const period = comparisonPhrase(days);
+  switch (status) {
+    case "new":
+      return `No calls in ${period}, so there is nothing to compare.`;
+    case "not_enough_data":
+      return `Fewer than ${cfg.minPrevVolume} calls in ${period}, too few to compare.`;
+    default:
+      return `No drop in volume or success rate, and traffic in the last ${cfg.silentDays} days.`;
+  }
+}

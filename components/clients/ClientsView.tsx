@@ -1,0 +1,99 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { clientsConfig } from "@/lib/clients/clients.config";
+import { attentionClients, type PortfolioClient, type PortfolioSummary } from "@/lib/clients/portfolio";
+import { applyView, IMPORTANCE_FILTERS, nextSort, paginate, parseView, viewToSearch, type ViewState } from "@/lib/clients/view";
+import { AttentionCards } from "./AttentionCards";
+import { OPEN_SINGLE_EVENT } from "./ClientSearch";
+import { ClientsTable } from "./ClientsTable";
+import { SummaryLine } from "./SummaryLine";
+import { replaceSearch } from "./useClientsNav";
+import c from "./clients.module.css";
+
+interface Props {
+  clients: PortfolioClient[];
+  summary: PortfolioSummary;
+  days: number;
+  /** Server filters for links to a client page ("env=stage&range=90d"), without "?". */
+  linkQuery: string;
+}
+
+/** Summary line, attention cards and the client list, with the browser-side view kept in the URL. */
+export function ClientsView({ clients, summary, days, linkQuery }: Props) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const view = parseView(new URLSearchParams(params.toString()));
+  const viewKey = viewToSearch(view, new URLSearchParams());
+  const [page, setPage] = useState({ key: viewKey, n: 1 });
+  const pageN = page.key === viewKey ? page.n : 1;
+
+  const hrefFor = (cl: PortfolioClient) => `/clients/${cl.id}${linkQuery ? `?${linkQuery}` : ""}`;
+  const listed = applyView(clients, view);
+  const shown = paginate(listed, pageN, clientsConfig.pageSize);
+  const cards = attentionClients(clients, clientsConfig.maxAttentionCards);
+
+  const setView = (next: Partial<ViewState>) => replaceSearch(viewToSearch({ ...view, ...next }, new URLSearchParams(window.location.search)));
+
+  useEffect(() => {
+    const open = () => listed.length === 1 && router.push(hrefFor(listed[0]));
+    window.addEventListener(OPEN_SINGLE_EVENT, open);
+    return () => window.removeEventListener(OPEN_SINGLE_EVENT, open);
+  });
+
+  return (
+    <>
+      <SummaryLine summary={summary} />
+      <AttentionCards
+        clients={cards}
+        flaggedCount={summary.flaggedCount}
+        hrefFor={hrefFor}
+        onSeeAll={() => {
+          setView({ flagged: true, importance: "all", q: "" });
+          document.getElementById("clients-list")?.scrollIntoView({ block: "start" });
+        }}
+      />
+      <section className={c.listBlock} id="clients-list" aria-label="All clients">
+        <div className={c.toolbar}>
+          {view.flagged && (
+            <span className={c.toolbarNote} data-testid="flagged-note">
+              Showing flagged clients only.
+              <button type="button" className={`pp-btn pp-focus ${c.textLink}`} onClick={() => setView({ flagged: false })}>
+                Show all clients
+              </button>
+            </span>
+          )}
+          <div role="group" aria-label="Importance" className={`${c.seg} ${c.toolbarEnd}`}>
+            {IMPORTANCE_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`pp-btn ${c.segBtn}`}
+                aria-pressed={view.importance === f.id}
+                data-testid={`importance-${f.id}`}
+                onClick={() => setView({ importance: f.id })}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ClientsTable rows={shown.rows} view={view} days={days} onSort={(k) => setView(nextSort(view, k))} hrefFor={hrefFor} />
+        {shown.pages > 1 && (
+          <nav className={c.pager} aria-label="Pages">
+            <button type="button" className={`pp-btn pp-focus ${c.button}`} disabled={shown.page === 1} onClick={() => setPage({ key: viewKey, n: shown.page - 1 })}>
+              Previous
+            </button>
+            <span aria-live="polite">
+              Page {shown.page} of {shown.pages}
+            </span>
+            <button type="button" className={`pp-btn pp-focus ${c.button}`} disabled={shown.page === shown.pages} onClick={() => setPage({ key: viewKey, n: shown.page + 1 })} data-testid="page-next">
+              Next
+            </button>
+          </nav>
+        )}
+      </section>
+    </>
+  );
+}

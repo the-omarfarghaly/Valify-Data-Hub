@@ -56,3 +56,7 @@ Choices made while building without the owner present. Each says what was chosen
 
 ## C-15 Data freshness line
 - **Choice:** "Updated ... (Cairo time)" and "Refresh now" sit in one small muted line under the table, after the four blocks. The project's caching rule needs the refresh; placing it last keeps it out of the way.
+
+## C-16 No volume change for "Not enough data"
+- **Evidence:** in the default view, one client had 3 calls before and 14,408 now, shown as "+480167%".
+- **Choice:** the change under Volume is hidden for New (as the prompt says) and also for Not enough data, whose earlier volume is too small to compare. Both show the volume only.

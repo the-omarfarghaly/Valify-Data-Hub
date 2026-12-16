@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, goneSilent, qualityDrop, SIGNALS, volumeDrop, type ClientFacts, type Signal } from "@/lib/clients/signals";
+import { evaluate, goneSilent, qualityDrop, SIGNALS, statusReason, volumeDrop, type ClientFacts, type Signal } from "@/lib/clients/signals";
 
 // Selected range: the last 30 days, 16 Nov to 15 Dec 2026.
 const base: ClientFacts = {
@@ -87,5 +87,15 @@ describe("signals", () => {
   it("takes new signals from the list, with no other change", () => {
     const always: Signal = { id: "test", label: "Test", severity: "watch", sentence: "Test sentence" };
     expect(evaluate(base, [...SIGNALS, () => always])).toEqual({ status: "declining", signals: [always] });
+  });
+});
+
+describe("status reason", () => {
+  it("uses the strongest signal's sentence, and plain sentences for the other statuses", () => {
+    const silent = evaluate(facts({ current: { calls: 0, successful: 0 }, lastActiveDay: "2026-11-15" }));
+    expect(statusReason(silent.status, silent.signals, 30)).toBe("No traffic for 30 days");
+    expect(statusReason("healthy", [], 30)).toBe("No drop in volume or success rate, and traffic in the last 7 days.");
+    expect(statusReason("new", [], 12)).toBe("No calls in the previous 12 days, so there is nothing to compare.");
+    expect(statusReason("not_enough_data", [], 1)).toBe("Fewer than 100 calls in the previous day, too few to compare.");
   });
 });
