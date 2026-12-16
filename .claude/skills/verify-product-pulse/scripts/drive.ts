@@ -71,7 +71,10 @@ async function main() {
   process.exit(failures.length ? 1 : 0);
 }
 
-/** Swap every client name (elements marked data-client-name) for a stable placeholder, page-wide. */
+/**
+ * Swap every client name (elements marked data-client-name, including account names) for a stable
+ * placeholder, page-wide, and blank a search box holding part of a name.
+ */
 async function maskNames(page: { evaluate(fn: () => void): Promise<void> }) {
   await page.evaluate(() => {
     const names = [...new Set([...document.querySelectorAll("[data-client-name]")].map((e) => e.getAttribute("data-client-name") ?? ""))]
@@ -84,8 +87,10 @@ async function maskNames(page: { evaluate(fn: () => void): Promise<void> }) {
       for (const [name, alias] of map) t = t.split(name).join(alias);
       n.textContent = t;
     }
+    // The search box may hold part of a name in any case ("nawy"): replace it whole.
     document.querySelectorAll<HTMLInputElement>("input[type=search]").forEach((i) => {
-      for (const [name, alias] of map) i.value = i.value.split(name).join(alias);
+      const typed = i.value.trim().toLowerCase();
+      if (typed && [...map.keys()].some((n) => n.toLowerCase().includes(typed))) i.value = "Client";
     });
   });
 }

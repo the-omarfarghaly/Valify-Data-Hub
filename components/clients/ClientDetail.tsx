@@ -14,7 +14,7 @@ const INTEGRATION = { sdk: SOURCE_COPY.app.label, api: SOURCE_COPY.server.label 
 export function ClientDetail({ client, filters }: { client: PortfolioClient; filters: ClientsFilters }) {
   return (
     <>
-      <dl className={c.facts} data-testid="client-facts">
+      <dl className={c.facts} data-testid="client-facts" data-client-name={client.name}>
         <dt>Importance</dt>
         <dd>{IMPORTANCE_LABEL[client.tier]}</dd>
         <dt>API or SDK</dt>
@@ -28,7 +28,14 @@ export function ClientDetail({ client, filters }: { client: PortfolioClient; fil
         {client.accounts.length > 1 && (
           <>
             <dt>Account names</dt>
-            <dd>{client.accounts.join(", ")}</dd>
+            <dd>
+              {client.accounts.map((a, i) => (
+                <span key={a} data-client-name={a}>
+                  {i > 0 && ", "}
+                  {a}
+                </span>
+              ))}
+            </dd>
           </>
         )}
       </dl>
