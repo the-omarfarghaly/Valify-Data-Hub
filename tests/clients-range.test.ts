@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientsToday, comparisonPhrase, failuresHref, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
+import { comparisonPhrase, failuresHref, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
 
 const TODAY = "2026-12-16";
 
@@ -63,15 +63,6 @@ describe("Clients date range", () => {
   });
 });
 
-describe("clientsToday", () => {
-  const now = new Date("2026-12-16T23:30:00Z"); // 01:30 on 17 Dec in Cairo
-  it("is the Cairo date, unless PP_TODAY pins it outside production builds", () => {
-    expect(clientsToday({}, now)).toBe("2026-12-17");
-    expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "development" }, now)).toBe("2026-12-16");
-    expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "production" }, now)).toBe("2026-12-17");
-    expect(clientsToday({ PP_TODAY: "yesterday", NODE_ENV: "development" }, now)).toBe("2026-12-17");
-  });
-});
 
 describe("link to the Failures page", () => {
   it("opens the By client tab for the account, with the same environment and dates", () => {

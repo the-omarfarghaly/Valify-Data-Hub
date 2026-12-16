@@ -7,7 +7,12 @@ const TZ = "Africa/Cairo";
 const toMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-export function todayCairo(now: Date = new Date()): string {
+/**
+ * Today in Cairo. Outside production builds PP_TODAY (YYYY-MM-DD) pins it, so the verify skill's
+ * saved fixtures keep matching the default ranges after midnight.
+ */
+export function todayCairo(now: Date = new Date(), env: Record<string, string | undefined> = process.env): string {
+  if (env.NODE_ENV !== "production" && isIsoDate(env.PP_TODAY)) return env.PP_TODAY;
   // en-CA formats as YYYY-MM-DD
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }

@@ -4,8 +4,9 @@ import { ClientDetail } from "@/components/clients/ClientDetail";
 import { loadPortfolio } from "@/components/clients/ClientsSections";
 import { ClientsError } from "@/components/clients/ClientsStates";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
+import { todayCairo } from "@/lib/dates";
 import { findClient } from "@/lib/clients/portfolio";
-import { clientsToday, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
+import { parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
 import s from "@/components/pulse/pulse.module.css";
 import c from "@/components/clients/clients.module.css";
 
@@ -22,7 +23,7 @@ type Props = {
 
 /** Level 2 stub. Reads the same cached portfolio as /clients, so the numbers agree. */
 export default async function ClientPage({ params, searchParams }: Props) {
-  const today = clientsToday();
+  const today = todayCairo();
   const [{ clientId }, query] = await Promise.all([params, searchParams]);
   const filters = parseClientsUrl(query, today);
   const data = await loadPortfolio(filters.env, filters.range, tierWindow(today));
