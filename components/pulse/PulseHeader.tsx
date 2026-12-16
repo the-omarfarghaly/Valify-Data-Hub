@@ -23,9 +23,13 @@ interface Props {
   aside?: ReactNode;
   /** The decorative header artwork. Default true. */
   art?: boolean;
+  /** A line above the title, such as a back link. */
+  above?: ReactNode;
+  /** Shown beside the title, such as small labels. */
+  titleAddon?: ReactNode;
 }
 
-export function PulseHeader({ current, title, lead, meta, aside, art = true }: Props) {
+export function PulseHeader({ current, title, lead, meta, aside, art = true, above, titleAddon }: Props) {
   return (
     <header className={s.header}>
       {art && <HeaderArt />}
@@ -58,7 +62,15 @@ export function PulseHeader({ current, title, lead, meta, aside, art = true }: P
         </div>
         <div className={s.titleRow}>
           <div className={s.titleBlock}>
-            <h1 className={s.title}>{title}</h1>
+            {above}
+            {titleAddon ? (
+              <div className={s.titleLine}>
+                <h1 className={s.title}>{title}</h1>
+                {titleAddon}
+              </div>
+            ) : (
+              <h1 className={s.title}>{title}</h1>
+            )}
             {lead && <p className={s.lead}>{lead}</p>}
             {meta}
           </div>

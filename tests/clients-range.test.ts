@@ -61,6 +61,10 @@ describe("Clients date range", () => {
     expect(comparisonPhrase(30)).toBe("the previous 30 days");
     expect(comparisonPhrase(90)).toBe("the previous 90 days");
   });
+
+  it("can also filter Failures to one service (Client Profile)", () => {
+    expect(failuresHref(parseClientsUrl({}, TODAY), "klivvr-CF", "ocr")).toBe("/failures?service=ocr&tab=clients&client=klivvr-CF");
+  });
 });
 
 
@@ -73,5 +77,9 @@ describe("link to the Failures page", () => {
     expect(failuresHref(parseClientsUrl({ from: "2026-11-25", to: "2026-12-06" }, TODAY), "thndr")).toBe(
       "/failures?period=custom&from=2026-11-25&to=2026-12-06&tab=clients&client=thndr",
     );
+  });
+
+  it("can also filter Failures to one service (Client Profile)", () => {
+    expect(failuresHref(parseClientsUrl({}, TODAY), "klivvr-CF", "ocr")).toBe("/failures?service=ocr&tab=clients&client=klivvr-CF");
   });
 });

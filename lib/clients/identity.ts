@@ -17,6 +17,8 @@ export interface ClientIdentity {
   id: string;
   name: string;
   accounts: string[];
+  /** The account name with the latest call: the one other pages filter by. */
+  mainAccount: string;
   firstAt: string | null;
   lastAt: string | null;
 }
@@ -37,6 +39,7 @@ export function resolveClient(rawId: string, listed: PortfolioClient[], lifetime
     id: known?.id ?? id,
     name: known?.name ?? clientKey(latest?.account ?? accounts[0]).name,
     accounts: [...accounts].sort((a, b) => a.localeCompare(b)),
+    mainAccount: latest?.account ?? accounts[0],
     firstAt: rows.length ? rows.map((r) => r.first_at).sort()[0] : null,
     lastAt: latest?.last_at ?? null,
   };

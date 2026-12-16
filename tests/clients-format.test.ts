@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatChange, formatCount, formatPercent, formatShare } from "@/lib/clients/format";
+import { formatAgo, formatChange, formatCount, formatPercent, formatShare } from "@/lib/clients/format";
 
 describe("Clients number formats", () => {
   it("writes counts with thousands separators", () => {
@@ -32,5 +32,16 @@ describe("share format", () => {
     expect(formatShare(41.2)).toBe("41%");
     expect(formatShare(0.0004)).toBe("Under 0.1%");
     expect(formatShare(0)).toBe("0%");
+  });
+});
+
+describe("time ago", () => {
+  const now = new Date("2026-12-16T22:00:00Z");
+  it("says how long ago, in plain words", () => {
+    expect(formatAgo("2026-12-16T21:59:30Z", now)).toBe("less than a minute ago");
+    expect(formatAgo("2026-12-16T21:59:00Z", now)).toBe("1 minute ago");
+    expect(formatAgo("2026-12-16T20:00:00Z", now)).toBe("2 hours ago");
+    expect(formatAgo("2026-12-15T21:00:00Z", now)).toBe("1 day ago");
+    expect(formatAgo("2026-10-14T09:00:00Z", now)).toBe("63 days ago");
   });
 });

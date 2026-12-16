@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InfoTip } from "@/components/journey/InfoTip";
 import { clientsConfig } from "@/lib/clients/clients.config";
-import { formatChange, formatCount } from "@/lib/clients/format";
+import { formatCount } from "@/lib/clients/format";
 import type { PortfolioClient } from "@/lib/clients/portfolio";
 import { statusReason } from "@/lib/clients/signals";
 import { IMPORTANCE_LABEL } from "@/lib/clients/tier";
 import type { SortKey, ViewState } from "@/lib/clients/view";
 import { ServicesCell } from "./ServicesCell";
 import { StatusPill } from "./StatusPill";
+import { VolumeChange } from "./VolumeChange";
 import c from "./clients.module.css";
 
 interface Props {
@@ -103,16 +104,5 @@ export function ClientsTable({ rows, view, days, onSort, hrefFor }: Props) {
         </table>
       </div>
     </div>
-  );
-}
-
-function VolumeChange({ pct }: { pct: number }) {
-  const text = formatChange(pct);
-  const words = text === "0%" ? "No change" : `${pct > 0 ? "Up" : "Down"} ${text.replace(/^[+-]/, "")}`;
-  return (
-    <span className={c.small}>
-      <span aria-hidden="true">{text}</span>
-      <span className="pp-sr-only">{words} compared with the previous period</span>
-    </span>
   );
 }

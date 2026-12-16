@@ -16,12 +16,10 @@ interface Props {
   clients: PortfolioClient[];
   summary: PortfolioSummary;
   days: number;
-  /** Server filters for links to a client page ("env=stage&range=90d"), without "?". */
-  linkQuery: string;
 }
 
 /** Summary line, attention cards and the client list, with the browser-side view kept in the URL. */
-export function ClientsView({ clients, summary, days, linkQuery }: Props) {
+export function ClientsView({ clients, summary, days }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const view = parseView(new URLSearchParams(params.toString()));
@@ -29,7 +27,9 @@ export function ClientsView({ clients, summary, days, linkQuery }: Props) {
   const [page, setPage] = useState({ key: viewKey, n: 1 });
   const pageN = page.key === viewKey ? page.n : 1;
 
-  const hrefFor = (cl: PortfolioClient) => `/clients/${cl.id}${linkQuery ? `?${linkQuery}` : ""}`;
+  // The whole Level 1 URL travels to the client page, so its back link restores this view exactly.
+  const query = params.toString();
+  const hrefFor = (cl: PortfolioClient) => `/clients/${cl.id}${query ? `?${query}` : ""}`;
   const listed = applyView(clients, view);
   const shown = paginate(listed, pageN, clientsConfig.pageSize);
   const cards = attentionClients(clients, clientsConfig.maxAttentionCards);

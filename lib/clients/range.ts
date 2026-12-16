@@ -73,11 +73,12 @@ export function comparisonPhrase(days: number): string {
 }
 
 
-/** The Failures page, By client tab, for one account name, with the same environment and dates. */
-export function failuresHref(f: Pick<ClientsFilters, "env" | "preset" | "range">, account: string): string {
+/** The Failures page, By client tab, for one account name (and service), with the same environment and dates. */
+export function failuresHref(f: Pick<ClientsFilters, "env" | "preset" | "range">, account: string, service?: string): string {
   const q = new URLSearchParams(
     filtersToQuery({ env: f.env, period: f.preset === "custom" ? "custom" : f.preset === "90d" ? "90" : "30", range: f.range }).replace(/^\?/, ""),
   );
+  if (service) q.set("service", service);
   q.set("tab", "clients");
   q.set("client", account);
   return `/failures?${q.toString()}`;

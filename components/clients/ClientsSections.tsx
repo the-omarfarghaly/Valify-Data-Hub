@@ -3,7 +3,7 @@ import { logQueryFailure } from "@/lib/bigquery/errors";
 import { getClientsPortfolio, type ClientsPortfolio } from "@/lib/data/clients";
 import type { DateRange, Environment } from "@/lib/data/service-performance-types";
 import { formatCairoDateTime } from "@/lib/dates";
-import { rangeToQuery, type ClientsFilters } from "@/lib/clients/range";
+import type { ClientsFilters } from "@/lib/clients/range";
 import { ClientsError } from "./ClientsStates";
 import { ClientsView } from "./ClientsView";
 import c from "./clients.module.css";
@@ -31,7 +31,7 @@ export async function ClientsResults({ filters, tier }: { filters: ClientsFilter
   }
   return (
     <>
-      <ClientsView clients={data.clients} summary={data.summary} days={filters.days} linkQuery={rangeToQuery(filters)} />
+      <ClientsView clients={data.clients} summary={data.summary} days={filters.days} />
       <UpdatedLine queriedAt={data.queriedAt} />
     </>
   );

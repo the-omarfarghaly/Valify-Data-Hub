@@ -14,7 +14,8 @@ const LIFETIME = [
 describe("resolveClient", () => {
   it("finds a listed client with its accounts and lifetime first and last call", () => {
     expect(resolveClient("klivvr", listed, LIFETIME)).toEqual({
-      id: "klivvr", name: "Klivvr", accounts: ["Klivvr", "klivvr-CF"], firstAt: "2023-03-01T00:31:13Z", lastAt: "2026-12-16T21:27:18Z",
+      id: "klivvr", name: "Klivvr", accounts: ["Klivvr", "klivvr-CF"], mainAccount: "klivvr-CF",
+      firstAt: "2023-03-01T00:31:13Z", lastAt: "2026-12-16T21:27:18Z",
     });
   });
 
