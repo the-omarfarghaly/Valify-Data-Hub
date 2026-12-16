@@ -38,3 +38,21 @@ Choices made while building without the owner present. Each says what was chosen
 
 ## C-10 Local fixture source and "today" pin
 - **Choice:** `PP_FIXTURE_DIR` makes `runQuery` read saved results, and `PP_TODAY` pins today for the Clients pages. Both are ignored in production builds (tested). This replaces the temporary patch described in HANDOVER 8.3. Fixtures hold real client names and are git-ignored.
+
+## C-11 Card status dot and the "never color alone" rule
+- **Conflict:** the prompt allows only name, dot and sentence on a card; the project rule says status is never color alone.
+- **Choice:** the dot's shape differs (At risk: filled dot; Declining: ring) and it carries hidden text with the status word for screen readers. The sentence states the change in words.
+
+## C-12 "+N more" expands without a height animation
+- **Conflict:** the prompt asks for a 150 ms height and opacity transition; the motion skill's hard rule bans animating height.
+- **Choice:** the row grows at once and the revealed names fade in with a 4 px rise over 150 ms (transform and opacity only).
+
+## C-13 Client links to Failures and Journey
+- **Failures** supports a client: `/failures?tab=clients&client=<account name>` with the same environment and dates. A client with several account names links with the account that has the most calls in the range.
+- **Journey** has no client filter (its URL takes env, source, open, period, from, to), so the client page links to `/journey` plainly.
+
+## C-14 Header frame
+- **Choice:** the shared header gets two optional props: no lead line and no decorative artwork. The Clients pages use both, to meet "no subtitle" and "nothing decorative". The nav stays. Other pages are unchanged.
+
+## C-15 Data freshness line
+- **Choice:** "Updated ... (Cairo time)" and "Refresh now" sit in one small muted line under the table, after the four blocks. The project's caching rule needs the refresh; placing it last keeps it out of the way.
