@@ -36,6 +36,8 @@ export interface ClientFacts {
   rangeEnd: string;
   /** Days in the selected range (and in the previous period). */
   days: number;
+  /** A service name when the facts are for one service of a client (Client Profile). */
+  subject?: string;
 }
 
 export type SignalFn = (f: ClientFacts) => Signal | null;
@@ -47,7 +49,9 @@ export const goneSilent: SignalFn = (f) => {
   if (!f.lastActiveDay) return null;
   const days = daysInRange({ start: f.lastActiveDay, end: f.rangeEnd }) - 1;
   if (days < cfg.silentDays) return null;
-  return { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
+  return f.subject
+    ? { id: "goneSilent", label: "Service stopped", severity: "risk", sentence: `No traffic for ${f.subject} in the last ${days} days` }
+    : { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
 };
 
 /** Calls down `volumeDropWatch`% or more: watch; `volumeDropRisk`% or more: risk. */
@@ -58,7 +62,7 @@ export const volumeDrop: SignalFn = (f) => {
     id: "volumeDrop",
     label: "Volume dropped",
     severity: drop >= cfg.volumeDropRisk ? "risk" : "watch",
-    sentence: `Volume dropped ${formatPercent(drop)} compared with ${comparisonPhrase(f.days)}`,
+    sentence: `Volume${f.subject ? ` for ${f.subject}` : ""} dropped ${formatPercent(drop)} compared with ${comparisonPhrase(f.days)}`,
   };
 };
 
@@ -75,7 +79,7 @@ export const qualityDrop: SignalFn = (f) => {
     id: "qualityDrop",
     label: "Success rate dropped",
     severity: "risk",
-    sentence: `Success rate dropped from ${formatPercent(before)} to ${formatPercent(now)} compared with ${comparisonPhrase(f.days)}`,
+    sentence: `Success rate${f.subject ? ` for ${f.subject}` : ""} dropped from ${formatPercent(before)} to ${formatPercent(now)} compared with ${comparisonPhrase(f.days)}`,
   };
 };
 

@@ -99,3 +99,20 @@ describe("status reason", () => {
     expect(statusReason("not_enough_data", [], 1)).toBe("Fewer than 100 calls in the previous day, too few to compare.");
   });
 });
+
+describe("signals for one service (Client Profile)", () => {
+  const svc = (over: Partial<ClientFacts>) => facts({ subject: "ocr", ...over });
+  it("names the service in every sentence, with the same thresholds", () => {
+    expect(volumeDrop(svc({ current: { calls: 11_800, successful: 11_210 } }))?.sentence).toBe(
+      "Volume for ocr dropped 41% compared with the previous 30 days",
+    );
+    expect(qualityDrop(svc({ previous: { calls: 9_000, successful: 8_460 }, current: { calls: 9_200, successful: 8_004 } }))?.sentence).toBe(
+      "Success rate for ocr dropped from 94% to 87% compared with the previous 30 days",
+    );
+  });
+
+  it('calls a service with no traffic "Service stopped"', () => {
+    const s = goneSilent(svc({ lastActiveDay: "2026-12-06" }));
+    expect(s).toEqual({ id: "goneSilent", label: "Service stopped", severity: "risk", sentence: "No traffic for ocr in the last 9 days" });
+  });
+});

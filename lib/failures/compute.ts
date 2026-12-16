@@ -71,10 +71,14 @@ export interface Aggregate {
 }
 
 /** One pass over the rows. The service filter applies to everything, denominators included. */
-export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggregate {
-  // Service matters for document_verification and iScore rules, so classify per (signature, service).
+/**
+ * Classifier for the base's failure signatures: null for a successful row. Service matters for the
+ * document_verification and iScore rules, so results are cached per (signature, service).
+ * Shared with the Client Profile (lib/clients/profile.ts).
+ */
+export function signatureClassifier(base: FailureBase): (sig: number, service: string) => Classification | null {
   const perService = new Map<string, Classification>();
-  const classify = (sig: number, service: string): Classification | null => {
+  return (sig, service) => {
     const s = base.signatures[sig];
     if (!s.failed) return null;
     const key = `${sig}|${service}`;
@@ -92,6 +96,10 @@ export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggr
     }
     return c;
   };
+}
+
+export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggregate {
+  const classify = signatureClassifier(base);
 
   const a: Aggregate = {
     base,
