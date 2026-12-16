@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
 import { CLIENTS_DEFINITIONS } from "@/lib/clients/definitions";
@@ -34,9 +35,9 @@ export default function DefinitionsPage() {
         </section>
         <p className={c.quiet}>
           Journey definitions are on{" "}
-          <a className={`pp-focus ${c.textLink}`} href="/journey/how-we-count">
+          <Link className={`pp-focus ${c.textLink}`} href="/journey/how-we-count">
             How we count
-          </a>
+          </Link>
           .
         </p>
       </main>

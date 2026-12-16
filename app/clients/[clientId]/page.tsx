@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ClientDetail } from "@/components/clients/ClientDetail";
 import { loadPortfolio } from "@/components/clients/ClientsSections";
@@ -32,9 +33,9 @@ export default async function ClientPage({ params, searchParams }: Props) {
     <div className={s.page}>
       <PulseHeader current="clients" title={client?.name ?? "Client"} art={false} />
       <main className={c.main} style={{ gap: 24 }}>
-        <a className={`pp-focus ${c.textLink}`} href={back} data-testid="back-to-clients">
+        <Link className={`pp-focus ${c.textLink}`} href={back} data-testid="back-to-clients">
           Back to all clients
-        </a>
+        </Link>
         {!data && <ClientsError />}
         {data && !client && (
           <p className={c.empty} data-testid="client-not-found">
