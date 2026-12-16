@@ -33,3 +33,8 @@ export function slugify(key: string): string {
     .replace(/^-+|-+$/g, "");
   return encodeURIComponent(slug || "client");
 }
+
+/** True when the account name is in a confirmed hand-over, so the client's name comes from HANDOVERS. */
+export function isHandover(account: string): boolean {
+  return BY_ACCOUNT.has(norm(account));
+}
