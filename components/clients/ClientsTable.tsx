@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InfoTip } from "@/components/journey/InfoTip";
 import { formatChange, formatCount } from "@/lib/clients/format";
@@ -42,7 +43,7 @@ export function ClientsTable({ rows, view, days, onSort, hrefFor }: Props) {
 
   return (
     <div className={c.tableCard}>
-      <div className={c.scroll} role="region" aria-label="Clients" tabIndex={0}>
+      <div className={`pp-focus ${c.scroll}`} role="region" aria-label="Clients" tabIndex={0}>
         <table className={c.table} data-testid="clients-table">
           <thead>
             <tr>
@@ -76,9 +77,9 @@ export function ClientsTable({ rows, view, days, onSort, hrefFor }: Props) {
                 }}
               >
                 <td className={c.td}>
-                  <a href={hrefFor(cl)} className={`pp-focus ${c.clientLink}`} data-client-name={cl.name}>
+                  <Link href={hrefFor(cl)} className={`pp-focus ${c.clientLink}`} data-client-name={cl.name}>
                     {cl.name}
-                  </a>
+                  </Link>
                 </td>
                 <td className={c.td}>{IMPORTANCE_LABEL[cl.tier]}</td>
                 <td className={`${c.td} ${c.services}`}>

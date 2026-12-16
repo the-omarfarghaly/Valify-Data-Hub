@@ -60,3 +60,10 @@ Choices made while building without the owner present. Each says what was chosen
 ## C-16 No volume change for "Not enough data"
 - **Evidence:** in the default view, one client had 3 calls before and 14,408 now, shown as "+480167%".
 - **Choice:** the change under Volume is hidden for New (as the prompt says) and also for Not enough data, whose earlier volume is too small to compare. Both show the volume only.
+
+## C-17 Service names stay as stored
+- **Audit finding:** names such as `egy_nid_transliteration` are internal identifiers that someone outside the Product team may not understand.
+- **Choice:** kept as stored, as on Service health. No confirmed plain-English name list exists in BigQuery or the repository, and inventing labels would be guessing. **Owner check:** provide display names per service if wanted; they would live in one config file.
+
+## C-18 Shared navigation keeps its teal active tab
+- **Choice:** the Clients page uses color only for status. The shared header's active nav tab (teal) and the focus ring are site-wide, so they were left unchanged.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SOURCE_COPY } from "@/lib/journey/copy";
 import { formatCount, formatShare } from "@/lib/clients/format";
 import type { PortfolioClient } from "@/lib/clients/portfolio";
@@ -32,7 +33,7 @@ export function ClientDetail({ client, filters }: { client: PortfolioClient; fil
       </dl>
 
       <div className={c.tableCard}>
-        <div className={c.scroll} role="region" aria-label="Services" tabIndex={0}>
+        <div className={`pp-focus ${c.scroll}`} role="region" aria-label="Services" tabIndex={0}>
           <table className={c.table} style={{ minWidth: 480 }} data-testid="client-services">
             <thead>
               <tr>
@@ -60,12 +61,12 @@ export function ClientDetail({ client, filters }: { client: PortfolioClient; fil
       </div>
 
       <nav className={c.links} aria-label="More about this client">
-        <a className={`pp-focus ${c.textLink}`} href={failuresHref(filters, client.mainAccount)} data-testid="link-failures">
+        <Link className={`pp-focus ${c.textLink}`} href={failuresHref(filters, client.mainAccount)} data-testid="link-failures">
           Failures for this client
-        </a>
-        <a className={`pp-focus ${c.textLink}`} href={filters.env === "stage" ? "/journey?env=stage" : "/journey"} data-testid="link-journey">
+        </Link>
+        <Link className={`pp-focus ${c.textLink}`} href={filters.env === "stage" ? "/journey?env=stage" : "/journey"} data-testid="link-journey">
           Journey page
-        </a>
+        </Link>
       </nav>
     </>
   );

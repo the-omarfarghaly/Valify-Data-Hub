@@ -45,7 +45,7 @@
 .card {
   display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 16px; border-radius: 14px;
   background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card);
-  color: var(--pp-text); text-decoration: none; transition: border-color 150ms ease-out;
+  color: var(--pp-text); text-decoration: none;
   animation: pp-in-a 200ms ease-out both;
 }
 .card:hover { border-color: var(--pp-border-strong); }
@@ -80,10 +80,15 @@
 .sortBtn:hover, .sortActive { color: var(--pp-text); }
 .td { padding: 8px 16px; border-bottom: 1px solid var(--pp-border); vertical-align: middle; }
 .row { cursor: pointer; }
+/* Neutral hover: on this page color is kept for status only. */
+.row:hover .td { background-color: rgba(156, 163, 175, 0.12); }
 .row:last-child .td { border-bottom: 0; }
 .right { text-align: right; }
-.clientLink { color: var(--pp-text); font-weight: 600; text-decoration: none; }
-.clientLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.clientLink {
+  color: var(--pp-text); font-weight: 600; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--pp-border-strong); text-underline-offset: 3px;
+}
+.clientLink:hover { text-decoration-color: currentColor; }
 .services { min-width: 260px; }
 .more { animation: pp-in-a 150ms ease-out both; }
 .toggle {
@@ -142,6 +147,11 @@
 .facts dt { color: var(--pp-muted); }
 .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+/* Touch screens: text buttons and links get a 44 px target. */
+@media (pointer: coarse) {
+  .toggle, .textLink { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 @media (max-width: 1100px) {
   .cards, .skelCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

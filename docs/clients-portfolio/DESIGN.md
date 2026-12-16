@@ -4,6 +4,12 @@ Written before the UI code. It reuses the Product Pulse frame (`PulseHeader`, `p
 
 **Principle:** the eye must know where to look. Exceptions first, totals second. Nothing decorative.
 
+## Page patterns
+
+- `/clients`: **list** pattern (filters and search in the header, a short summary, exceptions, then the paged table).
+- `/clients/[clientId]`: **detail** pattern (title, facts, one table, links out).
+- `/definitions`: **detail** pattern for reference text.
+
 ## Page frame
 
 - Shared header with the Product Pulse nav. New nav item "Clients" (ready). The header's decorative artwork and the lead line are turned off for this page through two new optional props (`art={false}`, no `lead`). Other pages are unchanged.
@@ -13,7 +19,7 @@ Written before the UI code. It reuses the Product Pulse frame (`PulseHeader`, `p
 
 1. **Header row.** Left: H1 "Clients Portfolio" (the shared `.title`). Right, in the header's aside slot, one row that wraps on narrow screens:
    - Environment: segmented control, Production | Stage.
-   - Date range: segmented control, Last 30 days | Last 90 days | Custom. Custom opens a From / To date form with Apply under the row. The previous period is not repeated as text (each change sentence names it).
+   - Date range: segmented control, Last 30 days | Last 90 days | Custom. Custom opens a Start date / End date form with "Apply dates" under the row. Errors show when a field is left or on Apply, and clear as soon as a date is edited. The previous period is not repeated as text (each change sentence names it).
    - Search: `input type="search"`, placeholder "Search clients (press /)", visible label hidden for sighted users (`pp-sr-only`, the placeholder is a format hint only). One magnifier icon (functional, allowed by anti-slop).
 2. **Summary line:** one `<p>` of muted body text: "44 active clients · 13 need attention · Top 5 clients make up 78% of volume". The three numbers use the rolling digits (see Motion).
 3. **Attention cards:** no heading. A grid of up to 5 equal columns (`repeat(5, minmax(0, 1fr))`, stacking to 1 column under 640 px, 2 to 3 columns in between), equal height. Each card is one link: client name (body, semibold), one status dot, one sentence (body). Card surface, border, radius and shadow are the shared `.card` values. Final text link "See all 13 flagged clients" under the row when more than 5 are flagged. With none flagged, one muted line replaces the row: "No client needs attention in this period."
@@ -47,7 +53,7 @@ Three sizes on the page content: H1 30 px (shared `.title`), body 14 px, small 1
 
 - Cards fade in on load: 200 ms ease-out, opacity plus a 4 px rise, 40 ms between cards.
 - "+N more": the extra names fade in with a 4 px rise over 150 ms. The motion skill bans animating height, so the row grows at once and only the new names animate (decision C-12).
-- Row hover: background color only, 150 ms (existing `pp-row`).
+- Row hover: neutral gray background only, 150 ms (existing `pp-row` transition).
 - Reduced motion: every animation off (existing global rule plus a check in the rolling digits).
 
 **The one aesthetic touch: rolling digits.** The three numbers in the summary line roll into place like a mechanical counter. Each digit is a column 0 to 9 that slides vertically (`transform: translateY`) to its digit in 300 ms ease-out, left to right with 40 ms between digits. It plays once when the page loads and again when the date range or environment changes, rolling from the old number to the new one, so the change itself is visible. Why it does not compete for attention: it lasts under half a second, sits in muted text, moves only along the text line, and the summary is read after the H1 anyway. Screen readers get the plain number; the rolling columns are `aria-hidden`.
