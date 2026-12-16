@@ -4,6 +4,7 @@
  * Statuses and signals reuse Level 1's rules (signals.ts) per service. Pure.
  */
 import type { CategoryId } from "@/config/error-categories";
+import { serviceLabel } from "@/config/services";
 import type { DateRange } from "@/lib/data/service-performance-types";
 import { periodStats } from "@/lib/data/service-performance-types";
 import type { FailureBase } from "@/lib/data/failures-types";
@@ -118,7 +119,7 @@ export function buildServiceProfile(base: FailureBase, accounts: Set<string>, { 
       lastActiveDay: t.lastDay,
       rangeEnd: range.end,
       days,
-      subject: name,
+      subject: serviceLabel(name),
     };
     const { status, signals: found } = evaluate(facts);
     // Excluded legacy rows are not failure reasons, so they are not in the share's total either.
@@ -139,7 +140,7 @@ export function buildServiceProfile(base: FailureBase, accounts: Set<string>, { 
       reason: statusReason(status, found, days),
     });
     if (found[0]) {
-      signals.push([{ ...found[0], service: name, peerSentence: found[0].id === "qualityDrop" ? peerSentence(name, t) : null }, t.calls[1]]);
+      signals.push([{ ...found[0], service: name, peerSentence: found[0].id === "qualityDrop" ? peerSentence(serviceLabel(name), t) : null }, t.calls[1]]);
     }
   }
 

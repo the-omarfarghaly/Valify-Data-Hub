@@ -1,7 +1,8 @@
 /**
  * Level 2 (full report) numbers for one row. Pure functions over the snapshot.
  */
-import { NO_CALL_LABELS, PLATFORM_LABELS, SDK_EXIT_LABELS, SDK_SERVICE_LABELS, serviceLabel } from "@/config/journey";
+import { NO_CALL_LABELS, PLATFORM_LABELS, SDK_EXIT_LABELS, SDK_SERVICE_LABELS } from "@/config/journey";
+import { serviceLabel } from "@/config/services";
 import type { NoCallClass, SdkExitClass } from "./classify";
 import type { WeekSpan } from "./period";
 import type { AppWeek, EnvSnapshot, GapBucket, RowDef, RowWeek } from "./types";

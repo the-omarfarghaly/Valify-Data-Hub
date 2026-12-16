@@ -49,3 +49,10 @@ Level 1's decisions (`docs/clients-portfolio/DECISIONS.md`) still apply unless c
 - **Own counting loop in `profile.ts`:** the Failures `aggregate` has no success counts per client and day, nor other-client counts per service; the shared parts (signature classification, success definition, signals, thresholds) are imported.
 - **Verify journeys wait briefly for motion** (cards and digits) before screenshots; checks wait for locators and URLs.
 - `lib/failures/compute.ts` was already over 300 lines before this work; the shared classifier moved out to `signature-classifier.ts`.
+
+## P-13 Service display names (owner: yes, 2026-12-16)
+- **Source:** no display names exist in BigQuery (`contracts_v3.service_name` holds the same identifiers) or in the docs. The Journey page already had a reviewed list (`SERVICE_LABELS`, "names say what the service does, not more"). It moved to `config/services.ts` and every page uses it: Journey as before, the Clients Portfolio Services column, and the Client Profile table, cards and peer sentences ("Success rate for Face match dropped ...").
+- **Not listed:** a service missing from the list shows its stored name with spaces (the existing rule), for example "egy car license ocr". Add names to `config/services.ts` to change that.
+- **Kept as stored:** links, URL filters (`/failures?service=`) and row IDs use `service_name`, so the Failures filter still matches.
+- **Not changed yet:** Service health and Failures still show the stored names; they can use the same list in a follow-up.
+- **Owner answer on Nawy and Valify:** keep them separate (Level 1 C-02 unchanged).

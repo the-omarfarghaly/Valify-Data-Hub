@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { serviceLabel } from "@/config/services";
 import { useRouter } from "next/navigation";
 import { InfoTip } from "@/components/journey/InfoTip";
 import { clientsConfig } from "@/lib/clients/clients.config";
@@ -85,7 +86,7 @@ export function ClientsTable({ rows, view, days, onSort, hrefFor }: Props) {
                 </td>
                 <td className={c.td}>{IMPORTANCE_LABEL[cl.tier]}</td>
                 <td className={`${c.td} ${c.services}`}>
-                  <ServicesCell names={cl.services.map((s) => s.name)} />
+                  <ServicesCell names={cl.services.map((s) => serviceLabel(s.name))} />
                 </td>
                 <td className={`${c.td} ${c.right}`}>
                   <span className={c.volume}>

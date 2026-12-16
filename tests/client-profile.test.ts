@@ -91,17 +91,17 @@ describe("buildServiceProfile", () => {
       ["liveness_detection", "goneSilent"],
       ["otp", "volumeDrop"],
     ]);
-    expect(p.signals[1].sentence).toBe("No traffic for liveness_detection in the last 9 days");
+    expect(p.signals[1].sentence).toBe("No traffic for Liveness in the last 9 days");
   });
 
   it("adds what other clients saw: stayed", () => {
-    expect(p.signals[0].peerSentence).toBe("Other clients using ocr stayed at 93%.");
+    expect(p.signals[0].peerSentence).toBe("Other clients using OCR stayed at 93%.");
     expect(p.signals[1].peerSentence).toBeNull();
   });
 
   it("adds what other clients saw: also dropped", () => {
     const q = buildServiceProfile(base(klivvr(peers(850))), KLIVVR, RANGE);
-    expect(q.signals[0].peerSentence).toBe("Other clients using ocr also dropped, to 85%.");
+    expect(q.signals[0].peerSentence).toBe("Other clients using OCR also dropped, to 85%.");
   });
 
   it("counts other clients as clients, not account names", () => {

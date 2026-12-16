@@ -30,7 +30,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
     await page.waitForTimeout(600);
     const cards = await page.getByTestId("service-card").allInnerTexts();
     check(cards.length >= 1 && cards.length <= 3, `1 to 3 service cards (${cards.length})`);
-    check(cards.some((t: string) => /Other clients using \S+ (stayed at|also dropped, to|rose to) \d+%\./.test(t)), "a card states what other clients saw");
+    check(cards.some((t: string) => /Other clients using .+? (stayed at|also dropped, to|rose to) \d+%\./.test(t)), "a card states what other clients saw");
     check((await page.getByTestId("client-labels").innerText()).replace(/\s+/g, " ") === "Medium importance SDK", "labels: Medium importance, SDK");
     await shot("profile-flagged");
     await axe(ctx, "flagged client, light");

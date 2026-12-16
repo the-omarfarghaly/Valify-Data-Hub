@@ -8,7 +8,7 @@ Built on 2026-12-16 on branch `feature/client-profile`, from `feature/clients-po
 2. **Weekly chart not shown in a screenshot.** The switch over 90 days is covered by unit tests; a real weekly view needs two more large fixtures (P-11). The 90-day screenshot shows the daily chart at the limit.
 3. **A third peer sentence.** Real data has other clients rising while this client dropped, so "Other clients using {service} rose to {X}%." was added next to "stayed at" and "also dropped, to" (P-04).
 4. **Row highlight lasts 1 second**, longer than the motion skill's 300 ms tokens; opacity only, off with reduced motion (P-08).
-5. **Service names as stored** (for example `liveness_detection`), as on Level 1 (Level 1 C-17). The prompt's "OCR" and "Facematch" examples would need a display-name list that does not exist.
+5. **Service display names** come from the list the Journey page already used, now shared in `config/services.ts` (owner answer, P-13). Services not on the list show their stored name with spaces.
 6. **`/ui-polish` not run as a command.** Its server failed to connect (network rule). Audit fixes were applied directly in the existing style.
 7. **First transaction** is in the client facts but not shown, to keep one summary line (P-07).
 
@@ -41,7 +41,7 @@ P-01 branch from Level 1, pull request against it · P-02 one today pin for ever
 - Found while building: a server component called a helper from a client file (moved to `profile.ts`); card sentences were bold (own line style); the 3-column card grid could lose to Level 1's 5-column rule.
 - Independent diff review: a failure reason's share counted excluded legacy rows; other clients were counted by account name; listed clients linked with a different account than Level 1; the last transaction used the UTC date; ticks could be fractional. Tests added for each. Copies replaced with shared helpers; dead CSS and an unused value removed (the cache time is now shown as Level 1's Updated line).
 
-**Left open:** the owner checks from Level 1 (Nawy and Valify grouping, service display names); thresholds and `peerMinClients` to review after real use.
+**Left open:** thresholds and `peerMinClients` to review after real use; display names for the services not on the list; Service health and Failures could use the same names. Owner answers recorded: Nawy and Valify stay separate; service display names yes (P-13).
 
 ## Evidence
 
