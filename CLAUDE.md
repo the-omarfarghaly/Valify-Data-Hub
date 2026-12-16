@@ -14,3 +14,4 @@ Read `CONTEXT.md` and `docs/bigquery-kb.md` first. `HANDOVER.md` is the full gui
 ## Landmines
 - `window.history.replaceState` must get `null` as its state, or Next.js does not update `useSearchParams`.
 - BigQuery tables are not partitioned: every query scans whole columns (about 2 GB for the transaction table). Read-only SELECT only, 5 GiB cap.
+- Stop the verify server before `npm run build`: the build rewrites `.next` and breaks a running dev server.
