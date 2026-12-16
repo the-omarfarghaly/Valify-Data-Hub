@@ -104,6 +104,21 @@ describe("buildServiceProfile", () => {
     expect(q.signals[0].peerSentence).toBe("Other clients using ocr also dropped, to 85%.");
   });
 
+  it("counts other clients as clients, not account names", () => {
+    // Two other clients, one of them with two account names: still fewer than 3.
+    const rows = ["thndr", "Raya", "RayaCorp-CF"].flatMap((a) => [...calls(PREV_DAY, "ocr", a, 930, 70), ...calls("2026-12-01", "ocr", a, 930, 70)]);
+    expect(buildServiceProfile(base(klivvr(rows)), KLIVVR, RANGE).signals[0].peerSentence).toBeNull();
+  });
+
+  it("leaves legacy rows out of a failure reason's share", () => {
+    const legacy = SIGNATURES.length;
+    const b = base(calls("2026-12-01", "ocr", "Aws", 900, 60));
+    b.signatures = [...SIGNATURES, sig({ code: null, hasText: true })]; // text but no code: excluded
+    b.rows.push([b.rows[0][0], b.rows[0][1], b.rows[0][2], legacy, 40]);
+    const s = buildServiceProfile(b, new Set(["Aws"]), RANGE).services[0];
+    expect(s.topFailureShare).toBe(100);
+  });
+
   it("says nothing about other clients when fewer than 3 use the service", () => {
     const twoPeers = peers(930).filter((r) => r[2] !== "ADIB");
     expect(buildServiceProfile(base(klivvr(twoPeers)), KLIVVR, RANGE).signals[0].peerSentence).toBeNull();

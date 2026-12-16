@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { todayCairo } from "@/lib/dates";
+import { cairoDate, todayCairo } from "@/lib/dates";
+
+describe("cairoDate", () => {
+  it("is the calendar day in Cairo for a UTC time", () => {
+    expect(cairoDate("2026-10-14T23:30:00Z")).toBe("2026-10-15");
+    expect(cairoDate("2026-10-14T09:27:11Z")).toBe("2026-10-14");
+  });
+});
 
 describe("todayCairo", () => {
   const now = new Date("2026-12-16T23:30:00Z"); // 01:30 on 17 Dec in Cairo

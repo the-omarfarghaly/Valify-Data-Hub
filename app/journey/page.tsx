@@ -49,6 +49,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Sear
         prev={m.prev}
         min={snapshot.weeks[0]}
         max={snapshot.dataThrough}
+        client={f.client}
       />
       <main className={s.main}>
         <LiveFallbackNotice data={data} />

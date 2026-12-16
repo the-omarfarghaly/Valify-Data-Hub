@@ -8,22 +8,22 @@ import p from "./client-profile.module.css";
 interface Props {
   filters: ClientsFilters;
   today: string;
-  /** Every Level 1 URL parameter, so the back link restores Clients Portfolio exactly. */
-  backQuery: string;
+  /** Clients Portfolio with every Level 1 URL parameter, so it opens exactly as it was left. */
+  backHref: string;
   title: ReactNode;
   labels?: ReactNode;
   summary?: ReactNode;
 }
 
 /** Back link, H1 with labels, environment and date range, one summary line. */
-export function ClientHeader({ filters, today, backQuery, title, labels, summary }: Props) {
+export function ClientHeader({ filters, today, backHref, title, labels, summary }: Props) {
   return (
     <PulseHeader
       current="clients"
       title={title}
       art={false}
       above={
-        <Link href={`/clients${backQuery ? `?${backQuery}` : ""}`} className={`pp-focus ${p.backLink}`} data-testid="back-to-clients">
+        <Link href={backHref} className={`pp-focus ${p.backLink}`} data-testid="back-to-clients">
           Clients Portfolio
         </Link>
       }

@@ -4,13 +4,13 @@ import c from "@/components/clients/clients.module.css";
 import p from "./client-profile.module.css";
 
 /** Skeletons for every block while the client loads. */
-export function ProfileLoading({ filters, today, backQuery }: { filters: ClientsFilters; today: string; backQuery: string }) {
+export function ProfileLoading({ filters, today, backHref }: { filters: ClientsFilters; today: string; backHref: string }) {
   return (
     <>
       <ClientHeader
         filters={filters}
         today={today}
-        backQuery={backQuery}
+        backHref={backHref}
         title={<span className="pp-skel" style={{ width: 260, height: 32 }} aria-label="Loading client" />}
         summary={<span className="pp-skel" style={{ width: 360, maxWidth: "100%", height: 14 }} aria-hidden="true" />}
       />

@@ -4,7 +4,7 @@
  * so a client with no recent calls still gets a page ("No transactions for this client").
  */
 import { clientKey, slugify } from "./client-accounts";
-import { findClient, type PortfolioClient } from "./portfolio";
+import { findClient, normalizeClientId, type PortfolioClient } from "./portfolio";
 
 /** One row of LIFETIME_SQL. */
 export interface LifetimeRow {
@@ -24,13 +24,9 @@ export interface ClientIdentity {
 }
 
 export function resolveClient(rawId: string, listed: PortfolioClient[], lifetime: LifetimeRow[]): ClientIdentity | null {
+  const id = normalizeClientId(rawId);
+  if (id === null) return null;
   const known = findClient(listed, rawId);
-  let id: string;
-  try {
-    id = encodeURIComponent(decodeURIComponent(rawId));
-  } catch {
-    return null;
-  }
   const accounts = known ? known.accounts : lifetime.filter((r) => slugify(clientKey(r.account).key) === id).map((r) => r.account);
   if (accounts.length === 0) return null;
   const rows = lifetime.filter((r) => accounts.includes(r.account));
@@ -39,7 +35,8 @@ export function resolveClient(rawId: string, listed: PortfolioClient[], lifetime
     id: known?.id ?? id,
     name: known?.name ?? clientKey(latest?.account ?? accounts[0]).name,
     accounts: [...accounts].sort((a, b) => a.localeCompare(b)),
-    mainAccount: latest?.account ?? accounts[0],
+    // Listed: Level 1's main account (most calls in the range); otherwise the latest account.
+    mainAccount: known?.mainAccount ?? latest?.account ?? accounts[0],
     firstAt: rows.length ? rows.map((r) => r.first_at).sort()[0] : null,
     lastAt: latest?.last_at ?? null,
   };

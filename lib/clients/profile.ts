@@ -8,10 +8,12 @@ import type { DateRange } from "@/lib/data/service-performance-types";
 import { periodStats } from "@/lib/data/service-performance-types";
 import type { FailureBase } from "@/lib/data/failures-types";
 import { addDays, formatRange } from "@/lib/dates";
-import { signatureClassifier } from "@/lib/failures/compute";
+import { signatureClassifier } from "@/lib/failures/signature-classifier";
 import { clientsConfig as cfg } from "./clients.config";
+import { clientKey } from "./client-accounts";
 import { formatPercent } from "./format";
-import { evaluate, statusReason, type ClientStatus, type Signal } from "./signals";
+import { changePct } from "./portfolio";
+import { evaluate, pointsChange, SEVERITY_RANK, statusReason, type ClientStatus, type Signal } from "./signals";
 
 /** "Our side" and "User side" only where the Failures categories say so; other categories get no label. */
 const SIDE: Partial<Record<CategoryId, "our" | "user">> = { valify_platform: "our", user_input: "user" };
@@ -88,7 +90,8 @@ export function buildServiceProfile(base: FailureBase, accounts: Set<string>, { 
     if (!accounts.has(base.clients[c])) {
       t.peers.calls[period] += n;
       t.peers.ok[period] += ok;
-      if (period === 0) t.peers.clients.add(base.clients[c]);
+      // Count clients, not account names (a client can have several, Level 1 decision C-02).
+      if (period === 0) t.peers.clients.add(clientKey(base.clients[c]).key);
       continue;
     }
     t.calls[period] += n;
@@ -118,14 +121,15 @@ export function buildServiceProfile(base: FailureBase, accounts: Set<string>, { 
       subject: name,
     };
     const { status, signals: found } = evaluate(facts);
-    const failed = t.calls[0] - t.ok[0];
+    // Excluded legacy rows are not failure reasons, so they are not in the share's total either.
+    const failed = [...t.failures.values()].reduce((a, f) => a + f.n, 0);
     const top = [...t.failures.values()].sort((a, b) => b.n - a.n)[0];
     const topCounted = top && failed > 0;
     services.push({
       name,
       volume: t.calls[0],
       previousVolume: t.calls[1],
-      volumeChangePct: t.calls[1] > 0 ? ((t.calls[0] - t.calls[1]) / t.calls[1]) * 100 : null,
+      volumeChangePct: changePct(t.calls[0], t.calls[1]),
       successRate: pct(t.ok[0], t.calls[0]),
       previousSuccessRate: pct(t.ok[1], t.calls[1]),
       topFailureReason: topCounted ? top.reason : null,
@@ -140,9 +144,8 @@ export function buildServiceProfile(base: FailureBase, accounts: Set<string>, { 
   }
 
   services.sort((a, b) => b.volume - a.volume || b.previousVolume - a.previousVolume || a.name.localeCompare(b.name));
-  const rank = (s: Signal) => (s.severity === "risk" ? 0 : 1);
   const ordered = signals
-    .sort(([a, wa], [b, wb]) => rank(a) - rank(b) || wb - wa || a.service.localeCompare(b.service))
+    .sort(([a, wa], [b, wb]) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || wb - wa || a.service.localeCompare(b.service))
     .map(([s]) => s);
   const transactions = services.reduce((a, s) => a + s.volume, 0);
   const successful = [...tallies.values()].reduce((a, t) => a + t.ok[0], 0);
@@ -161,15 +164,15 @@ function peerSentence(service: string, t: Tally): string | null {
   const now = pct(t.peers.ok[0], t.peers.calls[0]);
   const before = pct(t.peers.ok[1], t.peers.calls[1]);
   if (now === null || before === null) return null;
-  const change = Math.round((now - before) * 100) / 100;
+  const change = pointsChange(now, before);
   if (change <= -cfg.qualityDropPts) return `Other clients using ${service} also dropped, to ${formatPercent(now)}.`;
   if (change >= cfg.qualityDropPts) return `Other clients using ${service} rose to ${formatPercent(now)}.`;
   return `Other clients using ${service} stayed at ${formatPercent(now)}.`;
 }
 
-/** One point per day, or per 7 days from the start of the range when it is longer than dailyChartMaxDays. */
+/** One point per day, or per weeklyStepDays from the start of the range when it is longer than dailyChartMaxDays. */
 function chartPoints(range: DateRange, days: number, daily: Map<string, number>): ServiceProfileResult["chart"] {
-  const step = days > cfg.dailyChartMaxDays ? 7 : 1;
+  const step = days > cfg.dailyChartMaxDays ? cfg.weeklyStepDays : 1;
   const points: ChartPoint[] = [];
   for (let i = 0; i < days; i += step) {
     const start = addDays(range.start, i);

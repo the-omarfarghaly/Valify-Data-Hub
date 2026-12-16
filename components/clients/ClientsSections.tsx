@@ -37,7 +37,7 @@ export async function ClientsResults({ filters, tier }: { filters: ClientsFilter
   );
 }
 
-function UpdatedLine({ queriedAt }: { queriedAt: string }) {
+export function UpdatedLine({ queriedAt }: { queriedAt: string }) {
   return (
     <p className={c.updated}>
       <span>Updated {formatCairoDateTime(queriedAt)} (Cairo time)</span>

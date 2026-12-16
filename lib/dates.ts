@@ -13,8 +13,13 @@ const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
  */
 export function todayCairo(now: Date = new Date(), env: Record<string, string | undefined> = process.env): string {
   if (env.NODE_ENV !== "production" && isIsoDate(env.PP_TODAY)) return env.PP_TODAY;
+  return cairoDate(now.toISOString());
+}
+
+/** The Cairo calendar day (YYYY-MM-DD) of a UTC timestamp. */
+export function cairoDate(isoTimestamp: string): string {
   // en-CA formats as YYYY-MM-DD
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(isoTimestamp));
 }
 
 export function addDays(iso: string, days: number): string {

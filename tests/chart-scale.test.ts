@@ -7,5 +7,7 @@ describe("niceTicks", () => {
     expect(niceTicks(25_396)).toEqual([0, 10_000, 20_000, 30_000]);
     expect(niceTicks(87)).toEqual([0, 20, 40, 60, 80, 100].slice(0, 6));
     expect(niceTicks(0)).toEqual([0, 1]);
+    // Never half a transaction.
+    expect(niceTicks(2)).toEqual([0, 1, 2]);
   });
 });

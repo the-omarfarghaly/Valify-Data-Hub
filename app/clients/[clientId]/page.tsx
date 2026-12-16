@@ -24,12 +24,13 @@ export default async function ClientPage({ params, searchParams }: Props) {
   const filters = parseClientsUrl(query, today);
   // Every parameter Level 1 passed (range, environment, search, filters, sort) goes back on the back link.
   const backQuery = new URLSearchParams(Object.entries(query).flatMap(([k, v]) => (v === undefined ? [] : [v].flat().map((x) => [k, x])))).toString();
+  const backHref = `/clients${backQuery ? `?${backQuery}` : ""}`;
   const key = `${clientId}:${filters.env}:${filters.range.start}:${filters.range.end}`;
 
   return (
     <div className={s.page}>
-      <Suspense key={key} fallback={<ProfileLoading filters={filters} today={today} backQuery={backQuery} />}>
-        <ProfileSections rawId={clientId} filters={filters} today={today} tier={tierWindow(today)} backQuery={backQuery} />
+      <Suspense key={key} fallback={<ProfileLoading filters={filters} today={today} backHref={backHref} />}>
+        <ProfileSections rawId={clientId} filters={filters} today={today} tier={tierWindow(today)} backHref={backHref} />
       </Suspense>
     </div>
   );

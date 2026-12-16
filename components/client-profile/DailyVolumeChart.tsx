@@ -59,6 +59,7 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
       <div ref={box} style={{ position: "relative" }}>
         <svg
           className={p.plot}
+          style={{ height: HEIGHT }}
           viewBox={`0 0 ${width} ${HEIGHT}`}
           role="img"
           tabIndex={0}

@@ -19,7 +19,7 @@
 /* Chart */
 .chart { position: relative; padding: 16px; border-radius: 14px; background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card); }
 .chartTitle { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--pp-muted); }
-.plot { display: block; width: 100%; height: 220px; overflow: visible; }
+.plot { display: block; width: 100%; overflow: visible; }
 .plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
 .grid { stroke: var(--pp-border); stroke-width: 1; }
 .axisText { fill: var(--pp-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -27,7 +27,7 @@
 .cross { stroke: var(--pp-border-strong); stroke-width: 1; }
 .marker { fill: var(--pp-card); stroke: var(--pp-text); stroke-width: 2; }
 .tooltip {
-  position: absolute; top: 8px; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; pointer-events: none;
+  position: absolute; top: 8px; padding: 4px 8px; border-radius: 8px; pointer-events: none;
   border: 1px solid var(--pp-border-strong); background: var(--pp-card); color: var(--pp-text); font-size: 12px; white-space: nowrap;
   box-shadow: var(--shadow-card);
 }

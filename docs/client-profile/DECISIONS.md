@@ -41,3 +41,11 @@ Level 1's decisions (`docs/clients-portfolio/DECISIONS.md`) still apply unless c
 
 ## P-11 Weekly chart proven by tests, not by a screenshot
 - The weekly switch (over 90 days) is covered by unit tests. A real weekly screenshot would need two more large fixtures (a range over 90 days for both queries); the 90-day screenshot shows the daily chart at the limit.
+
+## P-12 Review findings kept as they are
+- **"SDK" / "API" labels:** the prompt names these two words for the header labels, so they replace Level 1's "SDK + API" / "API only" on this page.
+- **"Our side" / "User side":** the prompt asks for these labels; they come from the Failures categories, which define who can fix a failure (P-05).
+- **First transaction:** returned in the client facts as the prompt's output lists, not shown (P-07).
+- **Own counting loop in `profile.ts`:** the Failures `aggregate` has no success counts per client and day, nor other-client counts per service; the shared parts (signature classification, success definition, signals, thresholds) are imported.
+- **Verify journeys wait briefly for motion** (cards and digits) before screenshots; checks wait for locators and URLs.
+- `lib/failures/compute.ts` was already over 300 lines before this work; the shared classifier moved out to `signature-classifier.ts`.
