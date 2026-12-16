@@ -3,7 +3,7 @@ import type { PortfolioClient } from "@/lib/clients/portfolio";
 import { applyView, nextSort, paginate, parseView, viewToSearch } from "@/lib/clients/view";
 
 const client = (id: string, name: string, tier: "A" | "B" | "C", volume: number, status: PortfolioClient["status"] = "healthy", accounts = [name]): PortfolioClient => ({
-  id, name, accounts, tier, tierVolume: volume * 3, totalVolume: volume, previousVolume: volume, volumeChangePct: 0, successRate: 95,
+  id, name, accounts, mainAccount: accounts[0], tier, tierVolume: volume * 3, totalVolume: volume, previousVolume: volume, volumeChangePct: 0, successRate: 95,
   status, signals: [], services: [], lastActiveAt: null, integrationType: "api",
 });
 

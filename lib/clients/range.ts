@@ -10,6 +10,7 @@
  */
 import { ENVIRONMENTS, type DateRange, type Environment } from "@/lib/data/service-performance-types";
 import { daysInRange, isIsoDate, lastCompleteDays, previousRange, todayCairo } from "@/lib/dates";
+import { filtersToQuery } from "@/lib/service-performance/filters";
 import { clientsConfig } from "./clients.config";
 
 export const RANGE_PRESETS = [
@@ -79,4 +80,14 @@ export function clientsToday(env: Record<string, string | undefined> = process.e
   const pinned = env.PP_TODAY;
   if (env.NODE_ENV !== "production" && isIsoDate(pinned)) return pinned;
   return todayCairo(now);
+}
+
+/** The Failures page, By client tab, for one account name, with the same environment and dates. */
+export function failuresHref(f: Pick<ClientsFilters, "env" | "preset" | "range">, account: string): string {
+  const q = new URLSearchParams(
+    filtersToQuery({ env: f.env, period: f.preset === "custom" ? "custom" : f.preset === "90d" ? "90" : "30", range: f.range }).replace(/^\?/, ""),
+  );
+  q.set("tab", "clients");
+  q.set("client", account);
+  return `/failures?${q.toString()}`;
 }

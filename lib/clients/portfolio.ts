@@ -35,6 +35,8 @@ export interface PortfolioClient {
   name: string;
   /** Account names in the data that make up this client. */
   accounts: string[];
+  /** The account name with the most calls in the selected range (links to pages that filter by account). */
+  mainAccount: string;
   tier: Tier;
   /** Calls in the importance window (last 90 complete days). */
   tierVolume: number;
@@ -63,7 +65,8 @@ interface Acc {
   key: string;
   name: string;
   fixedName: boolean;
-  accounts: Map<string, number>;
+  /** Account name to [calls in the selected range, calls in all three windows]. */
+  accounts: Map<string, [number, number]>;
   cur: { calls: number; successful: number };
   prev: { calls: number; successful: number };
   tier: number;
@@ -94,7 +97,8 @@ export function buildPortfolio(
     }
     const cur = Number(r.calls_current);
     const all = cur + Number(r.calls_previous) + Number(r.calls_tier);
-    g.accounts.set(r.account.trim(), (g.accounts.get(r.account.trim()) ?? 0) + all);
+    const [accCur, accAll] = g.accounts.get(r.account.trim()) ?? [0, 0];
+    g.accounts.set(r.account.trim(), [accCur + cur, accAll + all]);
     g.cur.calls += cur;
     g.cur.successful += Number(r.ok_current);
     g.prev.calls += Number(r.calls_previous);
@@ -114,12 +118,13 @@ export function buildPortfolio(
   const clients = listed.map((g): PortfolioClient => {
     const { status, signals } = evaluate({ previous: g.prev, current: g.cur, lastActiveDay: g.lastDay, rangeEnd: range.end, days });
     const rate = periodStats(g.cur.calls, g.cur.successful).successRate;
-    const accounts = [...g.accounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const byCalls = [...g.accounts.entries()].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]);
     return {
       id: uniqueId(slugify(g.key), usedIds),
       // Case-only variants show the account name with the most calls.
-      name: g.fixedName ? g.name : [...g.accounts.entries()].sort((a, b) => b[1] - a[1])[0][0],
-      accounts: accounts.map(([a]) => a),
+      name: g.fixedName ? g.name : byCalls[0][0],
+      accounts: [...g.accounts.keys()].sort((a, b) => a.localeCompare(b)),
+      mainAccount: byCalls[0][0],
       tier: tiers.get(g.key) ?? "C",
       tierVolume: g.tier,
       totalVolume: g.cur.calls,

@@ -46,6 +46,7 @@ describe("buildPortfolio", () => {
     const k = byId.klivvr;
     expect(k.name).toBe("Klivvr");
     expect(k.accounts).toEqual(["Klivvr", "klivvr-CF"]);
+    expect(k.mainAccount).toBe("klivvr-CF");
     expect(k.totalVolume).toBe(97_000);
     expect(k.previousVolume).toBe(89_000);
     expect(k.volumeChangePct).toBeCloseTo(8.99, 2);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientsToday, comparisonPhrase, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
+import { clientsToday, comparisonPhrase, failuresHref, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
 
 const TODAY = "2026-12-16";
 
@@ -70,5 +70,17 @@ describe("clientsToday", () => {
     expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "development" }, now)).toBe("2026-12-16");
     expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "production" }, now)).toBe("2026-12-17");
     expect(clientsToday({ PP_TODAY: "yesterday", NODE_ENV: "development" }, now)).toBe("2026-12-17");
+  });
+});
+
+describe("link to the Failures page", () => {
+  it("opens the By client tab for the account, with the same environment and dates", () => {
+    expect(failuresHref(parseClientsUrl({}, TODAY), "klivvr-CF")).toBe("/failures?tab=clients&client=klivvr-CF");
+    expect(failuresHref(parseClientsUrl({ env: "stage", range: "90d" }, TODAY), "Nawy Partners")).toBe(
+      "/failures?env=stage&period=90&tab=clients&client=Nawy+Partners",
+    );
+    expect(failuresHref(parseClientsUrl({ from: "2026-11-25", to: "2026-12-06" }, TODAY), "thndr")).toBe(
+      "/failures?period=custom&from=2026-11-25&to=2026-12-06&tab=clients&client=thndr",
+    );
   });
 });

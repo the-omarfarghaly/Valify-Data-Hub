@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatChange, formatCount, formatPercent } from "@/lib/clients/format";
+import { formatChange, formatCount, formatPercent, formatShare } from "@/lib/clients/format";
 
 describe("Clients number formats", () => {
   it("writes counts with thousands separators", () => {
@@ -24,5 +24,13 @@ describe("Clients number formats", () => {
     expect(formatChange(4.1)).toBe("+4.1%");
     expect(formatChange(-0.04)).toBe("0%");
     expect(formatChange(0)).toBe("0%");
+  });
+});
+
+describe("share format", () => {
+  it("never shows a share above zero as 0%", () => {
+    expect(formatShare(41.2)).toBe("41%");
+    expect(formatShare(0.0004)).toBe("Under 0.1%");
+    expect(formatShare(0)).toBe("0%");
   });
 });

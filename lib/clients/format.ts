@@ -19,3 +19,8 @@ export function formatChange(value: number): string {
   const text = formatPercent(value);
   return text === "0%" || text.startsWith("-") ? text : `+${text}`;
 }
+
+/** A share of a total: like formatPercent, but a share above zero never reads "0%". */
+export function formatShare(value: number): string {
+  return value > 0 && value < 0.05 ? "Under 0.1%" : formatPercent(value);
+}
