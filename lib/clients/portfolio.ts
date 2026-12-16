@@ -83,7 +83,7 @@ export function buildPortfolio(
   rows: ClientRow[],
   sdkAccounts: string[],
   { range, days }: { range: DateRange; days: number },
-): { clients: PortfolioClient[]; summary: PortfolioSummary } {
+): { clients: PortfolioClient[]; summary: PortfolioSummary; tiers: Record<string, Tier>; sdkKeys: string[] } {
   const sdk = new Set(sdkAccounts.map((a) => clientKey(a).key));
   const groups = new Map<string, Acc>();
   for (const r of rows) {
@@ -146,6 +146,9 @@ export function buildPortfolio(
   const top5 = clients.slice(0, clientsConfig.topShareCount).reduce((a, c) => a + c.totalVolume, 0);
   return {
     clients,
+    // For clients that are not listed (Client Profile): importance and SDK use by client key.
+    tiers: Object.fromEntries(tiers),
+    sdkKeys: [...sdk].sort(),
     summary: {
       activeClients: clients.filter((c) => c.totalVolume > 0).length,
       flaggedCount: clients.filter(isFlagged).length,

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cached, runQuery } from "@/lib/bigquery";
 import { buildPortfolio, type ClientRow, type PortfolioClient, type PortfolioSummary } from "@/lib/clients/portfolio";
 import { CLIENTS_SQL, INTEGRATION_SQL } from "@/lib/clients/sql";
+import type { Tier } from "@/lib/clients/tier";
 import { daysInRange, isIsoDate } from "@/lib/dates";
 import { ENVIRONMENTS, TIMEZONE, type DateRange, type Environment } from "./service-performance-types";
 
@@ -17,6 +18,10 @@ import { ENVIRONMENTS, TIMEZONE, type DateRange, type Environment } from "./serv
 export interface ClientsPortfolio {
   clients: PortfolioClient[];
   summary: PortfolioSummary;
+  /** Importance by client key, also for clients that are not listed. */
+  tiers: Record<string, Tier>;
+  /** Client keys with an SDK run in the importance window. */
+  sdkKeys: string[];
   /** ISO time BigQuery was queried (cache time, not data time). */
   queriedAt: string;
 }

@@ -82,6 +82,11 @@ describe("buildPortfolio", () => {
     expect(byId["fresh-bank"].integrationType).toBe("api");
   });
 
+  it("keeps importance and SDK use for every client key, listed or not (Client Profile)", () => {
+    expect(p.tiers).toMatchObject({ klivvr: "A", "old client": "C" });
+    expect(p.sdkKeys).toEqual(["klivvr"]);
+  });
+
   it("sums up the page: active clients, clients needing attention, top 5 share", () => {
     expect(p.summary).toEqual({ activeClients: 4, flaggedCount: 2, top5VolumeShare: 100 });
   });
