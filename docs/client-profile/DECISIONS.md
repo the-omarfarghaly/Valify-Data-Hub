@@ -14,3 +14,24 @@ Level 1's decisions (`docs/clients-portfolio/DECISIONS.md`) still apply unless c
 - **Choice:** a minimal read-only `?client=` on `/journey`: only that client's rows are shown, with "Showing {client} only." and a "Show all clients" link; the filter survives Journey's own filter changes. It matches the client across its account names (Level 1 grouping), so `klivvr-CF` also finds Journey's older "Klivvr" rows. The summary sentence and the empty-period state still describe all clients.
 - **No service filter on Journey:** Journey rows are client products (bundles), each a flow of several services, not single services. "View journey" therefore filters by client only.
 - **Reverse:** `lib/journey/period.ts`, `lib/journey/page-model.ts`, `app/journey/page.tsx`, `components/journey/JourneyFilters.tsx`.
+
+## P-04 Peer sentence when other clients rose
+- **Evidence:** real data has the case the prompt does not cover: Safe live bundle's liveness_detection dropped from 78% to 70% while other clients rose to 73%.
+- **Choice:** a third fact sentence, "Other clients using {service} rose to {X}%.", when other clients rose by 2 points or more. Below 2 points either way: "stayed at". Down 2 or more: "also dropped, to". Peer sentences need at least 3 other clients with calls in the range (`peerMinClients`) and earlier calls to compare.
+
+## P-05 "Our side" and "User side"
+- **Evidence:** BigQuery has no side field. The Failures page's categories (`config/error-categories.ts`) define who can fix a failure.
+- **Choice:** "Our side" for Valify platform, "User side" for user capture or input. No label for third-party provider, client integration, legitimate decline, no error code or owner not confirmed (the categories are still marked proposed on the Failures page).
+
+## P-06 Card sentences name the service
+- **Choice:** Level 1's sentences with the service named, from the same functions (`signals.ts`, `subject`): "Success rate for ocr dropped from 94% to 87% compared with the previous 30 days", "Volume for ocr dropped 41% compared with the previous 30 days", "No traffic for ocr in the last 9 days". Service names stay as stored (Level 1 C-17). The comparison phrase stays in the success rate sentence for consistency with Level 1 (C-09 of Level 1 kept full phrases).
+- No traffic for a service is labelled "Service stopped" (signal label and Definitions page).
+
+## P-07 First transaction
+- **Choice:** the lifetime query returns the first and last call. The page shows the last one (summary line and the no-traffic state). The first is kept in the client facts for Level 2 work to come but not shown, so the page keeps one summary line as specified.
+
+## P-08 Row highlight lasts 1 second
+- **Choice:** the prompt asks for about 1 second; the motion skill's tokens stop at 300 ms. Kept at 1,000 ms as a documented optical exception: opacity only, ease-in, off with reduced motion.
+
+## P-09 Chart color
+- **Choice:** the line uses the neutral muted text color, as the prompt asks for a neutral color that is not a status color. One series, so no legend (dataviz rule).
