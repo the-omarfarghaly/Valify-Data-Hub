@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceText } from "@/config/services";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadCodeDetail } from "@/app/failures/actions";
 import { CATEGORY_BY_ID, ML_DETAIL_NOTES } from "@/config/error-categories";
@@ -234,7 +235,7 @@ export function DetailPanel({ codeKey, row, env, range, service, initialDetail, 
                 <tbody>
                   {detail.services.map((sv) => (
                     <tr key={sv.service}>
-                      <td>{sv.service}</td>
+                      <td>{serviceText(sv.service)}</td>
                       <td className={f.num}>{fmtInt(sv.count)}</td>
                       <td className={f.num}>{fmtPct(sv.share)}</td>
                     </tr>
@@ -271,7 +272,7 @@ function MlNotes({ detail }: { detail: CodeDetail }) {
           const note = ML_DETAIL_NOTES[code];
           return (
             <li key={k}>
-              <strong>{note.label}</strong> in {g.service}: {fmtInt(g.total)} rows.{" "}
+              <strong>{note.label}</strong> in {serviceText(g.service)}: {fmtInt(g.total)} rows.{" "}
               <span className={f.small}>
                 {note.valueLabel}:{" "}
                 {g.values

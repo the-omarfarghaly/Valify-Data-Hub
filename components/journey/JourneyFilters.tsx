@@ -18,6 +18,8 @@ interface Props {
   /** First Monday and last Sunday of the snapshot: the custom period must fall inside them. */
   min: string;
   max: string;
+  /** Client filter (?client=, from Client Profile links), kept across filter changes. */
+  client?: string | null;
 }
 
 const ENV_OPTIONS: { id: Env; label: string }[] = [
@@ -26,7 +28,7 @@ const ENV_OPTIONS: { id: Env; label: string }[] = [
 ];
 
 /** Journey filters. Every change updates the URL; a change of filters closes the opened row. */
-export function JourneyFilters({ env, period, source, cur, prev, min, max }: Props) {
+export function JourneyFilters({ env, period, source, cur, prev, min, max, client = null }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -37,7 +39,7 @@ export function JourneyFilters({ env, period, source, cur, prev, min, max }: Pro
   const ids = useId();
 
   const go = (next: { env: Env; period: JourneyPeriodId; source: SourceFilter; from?: string; to?: string }) => {
-    startTransition(() => router.push(`${pathname}${journeyQuery(next)}`, { scroll: false }));
+    startTransition(() => router.push(`${pathname}${journeyQuery({ ...next, client })}`, { scroll: false }));
   };
 
   const custom = period === "custom" ? { from: cur.start, to: cur.end } : {};

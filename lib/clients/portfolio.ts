@@ -83,7 +83,7 @@ export function buildPortfolio(
   rows: ClientRow[],
   sdkAccounts: string[],
   { range, days }: { range: DateRange; days: number },
-): { clients: PortfolioClient[]; summary: PortfolioSummary } {
+): { clients: PortfolioClient[]; summary: PortfolioSummary; tiers: Record<string, Tier>; sdkKeys: string[] } {
   const sdk = new Set(sdkAccounts.map((a) => clientKey(a).key));
   const groups = new Map<string, Acc>();
   for (const r of rows) {
@@ -130,7 +130,7 @@ export function buildPortfolio(
       tierVolume: g.tier,
       totalVolume: g.cur.calls,
       previousVolume: g.prev.calls,
-      volumeChangePct: g.prev.calls > 0 ? ((g.cur.calls - g.prev.calls) / g.prev.calls) * 100 : null,
+      volumeChangePct: changePct(g.cur.calls, g.prev.calls),
       successRate: rate === null ? null : rate * 100,
       status,
       signals,
@@ -146,6 +146,9 @@ export function buildPortfolio(
   const top5 = clients.slice(0, clientsConfig.topShareCount).reduce((a, c) => a + c.totalVolume, 0);
   return {
     clients,
+    // For clients that are not listed (Client Profile): importance and SDK use by client key.
+    tiers: Object.fromEntries(tiers),
+    sdkKeys: [...sdk].sort(),
     summary: {
       activeClients: clients.filter((c) => c.totalVolume > 0).length,
       flaggedCount: clients.filter(isFlagged).length,
@@ -165,16 +168,23 @@ export function attentionClients(clients: PortfolioClient[], limit: number): Por
     .slice(0, limit);
 }
 
+/** A link ID from the URL in the form client IDs use, or null when it is malformed. */
+export function normalizeClientId(rawId: string): string | null {
+  try {
+    return encodeURIComponent(decodeURIComponent(rawId));
+  } catch {
+    return null;
+  }
+}
+
 /** The client for a link ID. A malformed ID finds nothing instead of throwing. */
 export function findClient(clients: PortfolioClient[], rawId: string): PortfolioClient | undefined {
-  let id: string;
-  try {
-    id = encodeURIComponent(decodeURIComponent(rawId));
-  } catch {
-    return undefined;
-  }
-  return clients.find((c) => c.id === id);
+  const id = normalizeClientId(rawId);
+  return id === null ? undefined : clients.find((c) => c.id === id);
 }
+
+/** Change in percent from the previous period, or null with no earlier calls. */
+export const changePct = (current: number, previous: number) => (previous > 0 ? ((current - previous) / previous) * 100 : null);
 
 function uniqueId(base: string, used: Set<string>): string {
   let id = base;

@@ -12,6 +12,13 @@ describe("Clients definitions", () => {
     expect(terms).toEqual(expect.arrayContaining(["Volume dropped", "Success rate dropped", "No traffic", "Importance", "Date comparison"]));
   });
 
+  it("defines the Client Profile rules: other clients, service stopped, weekly points, sides", () => {
+    const terms = CLIENTS_DEFINITIONS.flatMap((g) => g.items.map((i) => i.term));
+    expect(terms).toEqual(expect.arrayContaining(["Other clients", "Service stopped", "Weekly points", "Our side and User side"]));
+    expect(text).toContain(`at least ${clientsConfig.peerMinClients} other clients`);
+    expect(text).toContain(`longer than ${clientsConfig.dailyChartMaxDays} days`);
+  });
+
   it("takes every threshold from the config", () => {
     expect(text).toContain(`${clientsConfig.volumeDropWatch}%`);
     expect(text).toContain(`${clientsConfig.volumeDropRisk}%`);

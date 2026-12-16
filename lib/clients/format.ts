@@ -24,3 +24,13 @@ export function formatChange(value: number): string {
 export function formatShare(value: number): string {
   return value > 0 && value < 0.05 ? "Under 0.1%" : formatPercent(value);
 }
+
+/** "2 hours ago", "63 days ago". */
+export function formatAgo(iso: string, now: Date = new Date()): string {
+  const minutes = Math.floor((now.getTime() - Date.parse(iso)) / 60_000);
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"} ago`;
+  if (minutes < 1) return "less than a minute ago";
+  if (minutes < 60) return unit(minutes, "minute");
+  if (minutes < 24 * 60) return unit(Math.floor(minutes / 60), "hour");
+  return unit(Math.floor(minutes / (24 * 60)), "day");
+}

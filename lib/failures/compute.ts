@@ -14,11 +14,11 @@
 import {
   CATEGORIES,
   ML_DETAIL_NOTES,
-  classifyFailure,
   type CategoryId,
   type Classification,
 } from "@/config/error-categories";
 import { failureThresholds, type FailureThresholds } from "@/config/thresholds";
+import { signatureClassifier } from "./signature-classifier";
 import type {
   ChangeStatus,
   ClientErrorLog,
@@ -72,26 +72,7 @@ export interface Aggregate {
 
 /** One pass over the rows. The service filter applies to everything, denominators included. */
 export function aggregate(base: FailureBase, filters: FailureFilters = {}): Aggregate {
-  // Service matters for document_verification and iScore rules, so classify per (signature, service).
-  const perService = new Map<string, Classification>();
-  const classify = (sig: number, service: string): Classification | null => {
-    const s = base.signatures[sig];
-    if (!s.failed) return null;
-    const key = `${sig}|${service}`;
-    let c = perService.get(key);
-    if (!c) {
-      c = classifyFailure({
-        service,
-        code: s.code,
-        hasErrorText: Boolean(s.hasText),
-        failureCode: s.failureCode,
-        providerMarker: s.iscoreError ? "iscore" : null,
-        mlCode: s.mlCode,
-      });
-      perService.set(key, c);
-    }
-    return c;
-  };
+  const classify = signatureClassifier(base);
 
   const a: Aggregate = {
     base,

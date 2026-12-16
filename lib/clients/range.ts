@@ -9,7 +9,7 @@
  * Invalid values fall back to the defaults.
  */
 import { ENVIRONMENTS, type DateRange, type Environment } from "@/lib/data/service-performance-types";
-import { daysInRange, isIsoDate, lastCompleteDays, previousRange, todayCairo } from "@/lib/dates";
+import { daysInRange, isIsoDate, lastCompleteDays, previousRange } from "@/lib/dates";
 import { filtersToQuery } from "@/lib/service-performance/filters";
 import { clientsConfig } from "./clients.config";
 
@@ -72,21 +72,13 @@ export function comparisonPhrase(days: number): string {
   return days === 1 ? "the previous day" : `the previous ${days} days`;
 }
 
-/**
- * Today in Cairo. Outside production builds PP_TODAY (YYYY-MM-DD) pins it, so the verify skill's
- * saved fixtures keep matching the default ranges after midnight.
- */
-export function clientsToday(env: Record<string, string | undefined> = process.env, now = new Date()): string {
-  const pinned = env.PP_TODAY;
-  if (env.NODE_ENV !== "production" && isIsoDate(pinned)) return pinned;
-  return todayCairo(now);
-}
 
-/** The Failures page, By client tab, for one account name, with the same environment and dates. */
-export function failuresHref(f: Pick<ClientsFilters, "env" | "preset" | "range">, account: string): string {
+/** The Failures page, By client tab, for one account name (and service), with the same environment and dates. */
+export function failuresHref(f: Pick<ClientsFilters, "env" | "preset" | "range">, account: string, service?: string): string {
   const q = new URLSearchParams(
     filtersToQuery({ env: f.env, period: f.preset === "custom" ? "custom" : f.preset === "90d" ? "90" : "30", range: f.range }).replace(/^\?/, ""),
   );
+  if (service) q.set("service", service);
   q.set("tab", "clients");
   q.set("client", account);
   return `/failures?${q.toString()}`;

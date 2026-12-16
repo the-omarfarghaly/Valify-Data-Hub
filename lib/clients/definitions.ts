@@ -58,4 +58,22 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
       { term: "Account names", text: "A few clients moved to a new account name. Their old and new account names are shown as one client." },
     ],
   },
+  {
+    title: "Client page",
+    items: [
+      {
+        term: "Other clients",
+        text: `When a service's success rate dropped for a client, the card says what the other clients using that service saw over the same two periods: stayed (changed by less than ${cfg.qualityDropPts} percentage points), also dropped, or rose. Shown only when at least ${cfg.peerMinClients} other clients used the service in the selected period. It states a fact, not a cause.`,
+      },
+      { term: "Service stopped", text: `A service the client used had no calls for ${cfg.silentDays} days or more before the end of the selected period.` },
+      {
+        term: "Weekly points",
+        text: `For a period longer than ${cfg.dailyChartMaxDays} days the chart shows one point per 7 days, counted from the first day of the period. The last point can cover fewer days.`,
+      },
+      {
+        term: "Our side and User side",
+        text: "From the failure categories on the Failures page: Our side means a Valify platform failure, User side means the end user's image or input could not be used. Other categories have no label.",
+      },
+    ],
+  },
 ];

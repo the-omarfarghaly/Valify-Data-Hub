@@ -70,3 +70,7 @@ Choices made while building without the owner present. Each says what was chosen
 
 ## C-19 Client names in screenshots (owner, 2026-12-16)
 - **Choice:** screenshots show client names as stored, like the page itself. The masking option was removed from the verify skill. Raw fixtures stay git-ignored.
+
+## Owner answers (2026-12-16)
+- **C-02, Nawy and Valify accounts:** keep them as separate clients. No change needed.
+- **C-17, service display names:** yes. The Clients pages now show the display names the Journey page already used, moved to one shared list in `config/services.ts` (Client Profile decision P-13).

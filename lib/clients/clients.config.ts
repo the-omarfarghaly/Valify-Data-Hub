@@ -15,6 +15,14 @@ export const clientsConfig = {
   minPrevVolume: 100,
   /** The summary line names the volume share of this many largest clients ("Top 5 clients"). */
   topShareCount: 5,
+  /** Client Profile: a peer sentence needs at least this many other clients using the service. */
+  peerMinClients: 3,
+  /** Client Profile: attention cards shown at most (one per service signal). */
+  maxServiceCards: 3,
+  /** Client Profile chart: ranges longer than this many days show weekly points. */
+  dailyChartMaxDays: 90,
+  /** Client Profile chart: days per point when points are weekly. */
+  weeklyStepDays: 7,
   /** Attention cards shown at most. */
   maxAttentionCards: 5,
   /** Services named in a table row before "+N more". */

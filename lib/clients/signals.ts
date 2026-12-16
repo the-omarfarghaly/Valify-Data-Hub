@@ -36,18 +36,25 @@ export interface ClientFacts {
   rangeEnd: string;
   /** Days in the selected range (and in the previous period). */
   days: number;
+  /** A service name when the facts are for one service of a client (Client Profile). */
+  subject?: string;
 }
 
 export type SignalFn = (f: ClientFacts) => Signal | null;
 
 const rate = (p: { calls: number; successful: number }) => (p.successful / p.calls) * 100;
 
+/** Change in percentage points, rounded as shown (2 decimals), so the wording and the rule agree. */
+export const pointsChange = (now: number, before: number) => Math.round((now - before) * 100) / 100;
+
 /** No traffic for `silentDays` days or more before the end of the range, after being active. */
 export const goneSilent: SignalFn = (f) => {
   if (!f.lastActiveDay) return null;
   const days = daysInRange({ start: f.lastActiveDay, end: f.rangeEnd }) - 1;
   if (days < cfg.silentDays) return null;
-  return { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
+  return f.subject
+    ? { id: "goneSilent", label: "Service stopped", severity: "risk", sentence: `No traffic for ${f.subject} in the last ${days} days` }
+    : { id: "goneSilent", label: "No traffic", severity: "risk", sentence: `No traffic for ${days} days` };
 };
 
 /** Calls down `volumeDropWatch`% or more: watch; `volumeDropRisk`% or more: risk. */
@@ -58,7 +65,7 @@ export const volumeDrop: SignalFn = (f) => {
     id: "volumeDrop",
     label: "Volume dropped",
     severity: drop >= cfg.volumeDropRisk ? "risk" : "watch",
-    sentence: `Volume dropped ${formatPercent(drop)} compared with ${comparisonPhrase(f.days)}`,
+    sentence: `Volume${f.subject ? ` for ${f.subject}` : ""} dropped ${formatPercent(drop)} compared with ${comparisonPhrase(f.days)}`,
   };
 };
 
@@ -70,19 +77,20 @@ export const qualityDrop: SignalFn = (f) => {
   if (f.current.calls < cfg.minPrevVolume) return null;
   const before = rate(f.previous);
   const now = rate(f.current);
-  if (Math.round((now - before) * 100) / 100 > -cfg.qualityDropPts) return null;
+  if (pointsChange(now, before) > -cfg.qualityDropPts) return null;
   return {
     id: "qualityDrop",
     label: "Success rate dropped",
     severity: "risk",
-    sentence: `Success rate dropped from ${formatPercent(before)} to ${formatPercent(now)} compared with ${comparisonPhrase(f.days)}`,
+    sentence: `Success rate${f.subject ? ` for ${f.subject}` : ""} dropped from ${formatPercent(before)} to ${formatPercent(now)} compared with ${comparisonPhrase(f.days)}`,
   };
 };
 
 /** In display order: when two signals have the same severity, the earlier one is shown first. */
 export const SIGNALS: SignalFn[] = [goneSilent, volumeDrop, qualityDrop];
 
-const RANK: Record<Severity, number> = { risk: 0, watch: 1 };
+/** Severity order: risk first. */
+export const SEVERITY_RANK: Record<Severity, number> = { risk: 0, watch: 1 };
 
 /** Status and signals (strongest first). New and Not enough data are never flagged. */
 export function evaluate(f: ClientFacts, signals: SignalFn[] = SIGNALS): { status: ClientStatus; signals: Signal[] } {
@@ -91,7 +99,7 @@ export function evaluate(f: ClientFacts, signals: SignalFn[] = SIGNALS): { statu
   const found = signals
     .map((fn) => fn(f))
     .filter((s): s is Signal => s !== null)
-    .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+    .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
   const status = found.length === 0 ? "healthy" : found[0].severity === "risk" ? "at_risk" : "declining";
   return { status, signals: found };
 }

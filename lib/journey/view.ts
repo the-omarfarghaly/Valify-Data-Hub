@@ -2,7 +2,8 @@
  * Journey view model. Pure functions: snapshot + filters in, numbers and labels for the page out.
  * Every number shown on the page comes from here, and every one is a sum of snapshot counts.
  */
-import { CHECK_LABELS, serviceLabel } from "@/config/journey";
+import { CHECK_LABELS } from "@/config/journey";
+import { serviceLabel } from "@/config/services";
 import { ERROR_CODES } from "@/config/error-categories";
 import { journeyThresholds } from "@/config/thresholds";
 import type { DecisionCheck, NoCallClass, SdkExitClass } from "./classify";

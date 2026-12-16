@@ -73,3 +73,18 @@ WHERE sel.environment = @environment
   AND SUBSTR(sel.created_at, 1, 10) BETWEEN @tier_start AND @tier_end
 ORDER BY account
 `;
+
+/**
+ * First and last call per account name, all time, for one environment (Client Profile: last
+ * transaction, and whether an ID is a known client). Params: @environment. Scans about 1.7 GB.
+ */
+export const LIFETIME_SQL = `
+SELECT
+  t.organization_name AS account,
+  FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', MIN(SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(t.time, 1, 19), 'UTC'))) AS first_at,
+  FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', MAX(SAFE.PARSE_TIMESTAMP('%Y-%m-%d %H:%M:%S', SUBSTR(t.time, 1, 19), 'UTC'))) AS last_at
+FROM ${TX} t
+WHERE t.environment = @environment
+GROUP BY account
+ORDER BY account
+`;

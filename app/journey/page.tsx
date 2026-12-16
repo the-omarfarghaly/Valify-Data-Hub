@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Footnotes, JourneyEmpty, JourneyNotice } from "@/components/journey/JourneyStates";
 import { JourneyFilters } from "@/components/journey/JourneyFilters";
 import { JourneyTable } from "@/components/journey/JourneyTable";
@@ -48,6 +49,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Sear
         prev={m.prev}
         min={snapshot.weeks[0]}
         max={snapshot.dataThrough}
+        client={f.client}
       />
       <main className={s.main}>
         <LiveFallbackNotice data={data} />
@@ -70,8 +72,16 @@ export default async function JourneyPage({ searchParams }: { searchParams: Sear
                 body="The snapshot has no earlier weeks of the same length, so no status can be set. Pick a shorter or later period."
               />
             )}
+            {f.client && (
+              <p className={j.summarySentence} data-testid="journey-client-filter">
+                {m.rows.length ? `Showing ${f.client} only.` : `Journey has no sessions for ${f.client} in this period.`}{" "}
+                <Link className="pp-focus" href={`/journey${journeyQuery({ ...f, open: null, client: null, ...(f.period === "custom" ? { from: m.cur.start, to: m.cur.end } : {}) })}`}>
+                  Show all clients
+                </Link>
+              </p>
+            )}
             <JourneyTable
-              key={`${f.env}:${f.period}:${f.cur.from}:${f.cur.to}:${f.source}`}
+              key={`${f.env}:${f.period}:${f.cur.from}:${f.cur.to}:${f.source}:${f.client ?? ""}`}
               rows={m.rows}
               panels={m.panels}
               initialOpen={f.open}

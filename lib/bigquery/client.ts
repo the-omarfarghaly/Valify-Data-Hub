@@ -1,6 +1,6 @@
 import "server-only";
 import { BigQuery, type Query } from "@google-cloud/bigquery";
-import { fixtureDir, readFixture } from "./fixtures";
+import { fixtureDir, fixtureKey, readFixture } from "./fixtures";
 
 /**
  * The single read-only BigQuery client for Product Pulse.
@@ -58,9 +58,15 @@ export type QueryParams = NonNullable<Query["params"]>;
 
 export async function runQuery<T>(sql: string, params: QueryParams): Promise<T[]> {
   assertReadOnly(sql);
+  const started = Date.now();
+  const id = fixtureKey(sql, params as Record<string, unknown>);
   // Local checks without a credential (never in a production build): see ./fixtures.ts.
   const dir = fixtureDir();
-  if (dir) return readFixture<T>(dir, sql, params as Record<string, unknown>);
+  if (dir) {
+    const saved = readFixture<T>(dir, sql, params as Record<string, unknown>);
+    console.info(`BigQuery query ${id}: ${saved.length} rows from a local fixture`);
+    return saved;
+  }
   const [rows] = await getClient().query({
     query: sql,
     params,
@@ -69,6 +75,8 @@ export async function runQuery<T>(sql: string, params: QueryParams): Promise<T[]
     useLegacySql: false,
     labels: { app: "product-pulse" },
   });
+  // One line per real BigQuery call (cache hits never reach here): proves Refresh queries again.
+  console.info(`BigQuery query ${id}: ${rows.length} rows in ${Date.now() - started} ms`);
   return rows as T[];
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceText } from "@/config/services";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { thresholds } from "@/config/thresholds";
 import { DATA_START, type Environment } from "@/lib/data/service-performance-types";
@@ -210,7 +211,7 @@ function Row({ r, i, p, pop }: { r: ViewRow; i: number; p: number; pop: boolean 
   return (
     <tr className={`pp-row ${s.row}`} style={{ animationName: "pp-in-a", animationDelay: `${delay}ms` }}>
       <th scope="row" className={`${s.td} ${s.tdEdge} ${s.service}`} style={{ textAlign: "left" }}>
-        {r.service}
+        {serviceText(r.service)}
       </th>
       <td className={`${s.td} ${s.right}`}>
         <div className={s.cellStack}>

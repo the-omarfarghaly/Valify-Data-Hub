@@ -13,10 +13,12 @@ interface Props {
   preset: RangePreset;
   range: DateRange;
   today: string;
+  /** The client search box (Level 1). Default true. */
+  search?: boolean;
 }
 
-/** Right side of the header row: environment, date range, search. */
-export function HeaderControls({ env, preset, range, today }: Props) {
+/** Right side of the header row: environment, date range and, on Level 1, search. */
+export function HeaderControls({ env, preset, range, today, search = true }: Props) {
   const { go } = useClientsNav();
   return (
     <div className={c.controls}>
@@ -35,7 +37,7 @@ export function HeaderControls({ env, preset, range, today }: Props) {
         ))}
       </div>
       <DateRangeControl env={env} preset={preset} range={range} today={today} />
-      <ClientSearch />
+      {search && <ClientSearch />}
     </div>
   );
 }

@@ -3,13 +3,13 @@ import { logQueryFailure } from "@/lib/bigquery/errors";
 import { getClientsPortfolio, type ClientsPortfolio } from "@/lib/data/clients";
 import type { DateRange, Environment } from "@/lib/data/service-performance-types";
 import { formatCairoDateTime } from "@/lib/dates";
-import { rangeToQuery, type ClientsFilters } from "@/lib/clients/range";
+import type { ClientsFilters } from "@/lib/clients/range";
 import { ClientsError } from "./ClientsStates";
 import { ClientsView } from "./ClientsView";
 import c from "./clients.module.css";
 
 /** Load the portfolio; log the cause on failure (the page shows a plain message). */
-export async function loadPortfolio(env: Environment, range: DateRange, tier: DateRange): Promise<ClientsPortfolio | null> {
+async function loadPortfolio(env: Environment, range: DateRange, tier: DateRange): Promise<ClientsPortfolio | null> {
   try {
     return await getClientsPortfolio(env, range, tier);
   } catch (err) {
@@ -31,13 +31,13 @@ export async function ClientsResults({ filters, tier }: { filters: ClientsFilter
   }
   return (
     <>
-      <ClientsView clients={data.clients} summary={data.summary} days={filters.days} linkQuery={rangeToQuery(filters)} />
+      <ClientsView clients={data.clients} summary={data.summary} days={filters.days} />
       <UpdatedLine queriedAt={data.queriedAt} />
     </>
   );
 }
 
-function UpdatedLine({ queriedAt }: { queriedAt: string }) {
+export function UpdatedLine({ queriedAt }: { queriedAt: string }) {
   return (
     <p className={c.updated}>
       <span>Updated {formatCairoDateTime(queriedAt)} (Cairo time)</span>

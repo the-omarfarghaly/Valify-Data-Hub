@@ -4,7 +4,8 @@ import { ClientsResults } from "@/components/clients/ClientsSections";
 import { ClientsLoading } from "@/components/clients/ClientsStates";
 import { HeaderControls } from "@/components/clients/HeaderControls";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
-import { clientsToday, parseClientsUrl, tierWindow } from "@/lib/clients/range";
+import { todayCairo } from "@/lib/dates";
+import { parseClientsUrl, tierWindow } from "@/lib/clients/range";
 import s from "@/components/pulse/pulse.module.css";
 import c from "@/components/clients/clients.module.css";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ClientsPage({ searchParams }: { searchParams: SearchParams }) {
-  const today = clientsToday();
+  const today = todayCairo();
   const filters = parseClientsUrl(await searchParams, today);
   const key = `${filters.env}:${filters.range.start}:${filters.range.end}`;
 

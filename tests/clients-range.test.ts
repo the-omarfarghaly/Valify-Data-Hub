@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientsToday, comparisonPhrase, failuresHref, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
+import { comparisonPhrase, failuresHref, parseClientsUrl, rangeToQuery, tierWindow } from "@/lib/clients/range";
 
 const TODAY = "2026-12-16";
 
@@ -61,17 +61,12 @@ describe("Clients date range", () => {
     expect(comparisonPhrase(30)).toBe("the previous 30 days");
     expect(comparisonPhrase(90)).toBe("the previous 90 days");
   });
-});
 
-describe("clientsToday", () => {
-  const now = new Date("2026-12-16T23:30:00Z"); // 01:30 on 17 Dec in Cairo
-  it("is the Cairo date, unless PP_TODAY pins it outside production builds", () => {
-    expect(clientsToday({}, now)).toBe("2026-12-17");
-    expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "development" }, now)).toBe("2026-12-16");
-    expect(clientsToday({ PP_TODAY: "2026-12-16", NODE_ENV: "production" }, now)).toBe("2026-12-17");
-    expect(clientsToday({ PP_TODAY: "yesterday", NODE_ENV: "development" }, now)).toBe("2026-12-17");
+  it("can also filter Failures to one service (Client Profile)", () => {
+    expect(failuresHref(parseClientsUrl({}, TODAY), "klivvr-CF", "ocr")).toBe("/failures?service=ocr&tab=clients&client=klivvr-CF");
   });
 });
+
 
 describe("link to the Failures page", () => {
   it("opens the By client tab for the account, with the same environment and dates", () => {
@@ -82,5 +77,9 @@ describe("link to the Failures page", () => {
     expect(failuresHref(parseClientsUrl({ from: "2026-11-25", to: "2026-12-06" }, TODAY), "thndr")).toBe(
       "/failures?period=custom&from=2026-11-25&to=2026-12-06&tab=clients&client=thndr",
     );
+  });
+
+  it("can also filter Failures to one service (Client Profile)", () => {
+    expect(failuresHref(parseClientsUrl({}, TODAY), "klivvr-CF", "ocr")).toBe("/failures?service=ocr&tab=clients&client=klivvr-CF");
   });
 });
