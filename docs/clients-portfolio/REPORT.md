@@ -77,4 +77,4 @@ C-01 branch and base (no `main`; base is the default branch) · C-02 six confirm
 
 ## Pull request and preview
 
-Pull request: see the link in the session summary (base `claude/zen-curie-ygc18s`). To view locally without a credential: save fixtures as in `.claude/skills/verify-product-pulse/SKILL.md`, then `PP_TODAY=2026-12-16 .claude/skills/verify-product-pulse/scripts/launch.sh 3100` and open `http://localhost:3100/clients`. With a credential, `npm run dev` shows live data. A Vercel preview builds only if the Vercel project deploys branches other than production; I did not deploy.
+Pull request: [the-omarfarghaly/Valify-Data-Hub#5](https://github.com/the-omarfarghaly/Valify-Data-Hub/pull/5) (base `claude/zen-curie-ygc18s`). To view locally without a credential: save fixtures as in `.claude/skills/verify-product-pulse/SKILL.md`, then `PP_TODAY=2026-12-16 .claude/skills/verify-product-pulse/scripts/launch.sh 3100` and open `http://localhost:3100/clients`. With a credential, `npm run dev` shows live data. A Vercel preview builds only if the Vercel project deploys branches other than production; I did not deploy.

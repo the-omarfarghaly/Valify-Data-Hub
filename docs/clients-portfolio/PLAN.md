@@ -23,4 +23,4 @@ Small tasks in order. Each ends with tests passing, then a commit.
 | 17 | 4 | `/definitions` page | Done |
 | 18 | 4 | Verify skill feature map for Clients Portfolio, end-to-end script | Done |
 | 19 | 5 | Audit and polish rounds, screenshots | Done (1 round of fixes; round 2 found nothing new to fix) |
-| 20 | 5 | Diff review, report, push, pull request | In progress |
+| 20 | 5 | Diff review, report, push, pull request | Done |
