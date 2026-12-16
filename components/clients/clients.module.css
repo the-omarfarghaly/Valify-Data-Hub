@@ -67,7 +67,9 @@
 .toolbarNote { color: var(--pp-muted); display: inline-flex; gap: 8px; align-items: center; }
 .toolbarEnd { margin-left: auto; }
 .tableCard { border-radius: 14px; background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card); overflow: hidden; }
-.scroll { overflow-x: auto; }
+/* position: relative keeps absolutely positioned screen-reader text inside the scroll box, so it
+   cannot widen the page on phones. */
+.scroll { position: relative; overflow-x: auto; }
 .table { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .th {
   padding: 8px 16px; text-align: left; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--pp-muted);
@@ -123,10 +125,17 @@
 .skelRow { display: grid; grid-template-columns: 2fr 1fr 3fr 1fr 1fr; gap: 24px; padding: 16px; border-bottom: 1px solid var(--pp-border); }
 
 /* Rolling digits */
-.roll { display: inline-flex; white-space: nowrap; }
-.digit { display: inline-block; height: 1.45em; overflow: hidden; vertical-align: bottom; }
-.strip { display: flex; flex-direction: column; transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
-.strip span { height: 1.45em; line-height: 1.45em; }
+.roll { white-space: nowrap; }
+/* The real digit sets the width and stays as text (transparent). The 0 to 9 column is the digit's
+   ::before, so it is never part of the text: copying or reading the line gives the plain number. */
+.digit { position: relative; display: inline-block; height: 1.45em; line-height: 1.45em; overflow: hidden; vertical-align: bottom; color: transparent; }
+.digit::before {
+  content: "0\00000A1\00000A2\00000A3\00000A4\00000A5\00000A6\00000A7\00000A8\00000A9";
+  position: absolute; left: 0; top: 0; width: 100%; text-align: center; color: var(--pp-text); white-space: pre;
+  transform: translateY(calc(var(--at, 0) * -10%));
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
 
 /* Client page */
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }

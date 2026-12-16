@@ -5,11 +5,13 @@
  *
  * Each journey prints PASS or FAIL lines and saves screenshots to --out (default .verify/evidence).
  * --mask replaces client names with "Client 01", "Client 02" in the page before each screenshot.
- * Exit code 1 if any check failed. Journeys live in ./journeys/*.ts.
+ * Exit code 1 if any check failed. Journeys live in ./journeys/*.ts. "all" skips journeys whose
+ * name ends in "-synthetic": they need a server started on synthetic fixtures (features/clients.md).
  */
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { clientsJourneys } from "./journeys/clients";
 import { servicePerformanceJourneys } from "./journeys/service-performance";
 import type { Ctx, Journey } from "./journeys/types";
 
@@ -17,7 +19,7 @@ const require = createRequire(import.meta.url);
 // Playwright is provided by the cloud image (NODE_PATH), not a project dependency.
 const { chromium } = require("playwright");
 
-const JOURNEYS: Record<string, Journey> = { ...servicePerformanceJourneys };
+const JOURNEYS: Record<string, Journey> = { ...servicePerformanceJourneys, ...clientsJourneys };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(name);
@@ -29,7 +31,7 @@ const out = path.resolve(arg("--out") ?? ".verify/evidence");
 const mask = process.argv.includes("--mask");
 
 async function main() {
-  const names = which === "all" ? Object.keys(JOURNEYS) : [which];
+  const names = which === "all" ? Object.keys(JOURNEYS).filter((n) => !n.endsWith("-synthetic")) : [which];
   if (!which || names.some((n) => !JOURNEYS[n])) {
     console.error(`Usage: drive.ts <${["all", ...Object.keys(JOURNEYS)].join("|")}> [--port n] [--out dir] [--mask]`);
     process.exit(2);

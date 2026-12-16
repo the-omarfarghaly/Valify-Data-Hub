@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SearchIcon } from "@/components/pulse/icons";
 import { replaceSearch } from "./useClientsNav";
 import c from "./clients.module.css";
@@ -15,8 +15,19 @@ export const OPEN_SINGLE_EVENT = "clients:open-single";
  */
 export function ClientSearch() {
   const params = useSearchParams();
-  const value = params.get("q") ?? "";
+  const urlQ = params.get("q") ?? "";
+  // The box keeps its own text: the URL updates a moment after each key, so reading the box from
+  // the URL would drop letters. It only takes a URL value it did not write (for example a reset).
+  const [value, setValue] = useState(urlQ);
+  const written = useRef(urlQ);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (urlQ !== written.current) {
+      written.current = urlQ;
+      setValue(urlQ);
+    }
+  }, [urlQ]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -31,6 +42,8 @@ export function ClientSearch() {
   }, []);
 
   const set = (q: string) => {
+    setValue(q);
+    written.current = q;
     const next = new URLSearchParams(window.location.search);
     if (q) next.set("q", q);
     else next.delete("q");

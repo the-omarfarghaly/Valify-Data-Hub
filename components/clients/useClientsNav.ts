@@ -26,7 +26,10 @@ export function useClientsNav() {
   return { go, pending };
 }
 
-/** Replace the browser-side list parameters in the URL without a server round trip. */
+/**
+ * Replace the browser-side list parameters in the URL without a server round trip. The state must
+ * be null: Next.js skips syncing useSearchParams when it is handed its own history state.
+ */
 export function replaceSearch(search: string) {
-  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
+  window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
 }

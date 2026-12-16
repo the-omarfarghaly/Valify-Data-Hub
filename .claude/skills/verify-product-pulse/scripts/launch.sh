@@ -17,6 +17,9 @@ if pgrep -f "next dev" >/dev/null && ! pgrep -f "next dev -p $PORT" >/dev/null; 
   exit 1
 fi
 cd "$ROOT"
+# Cached BigQuery results survive restarts in .next/cache (HANDOVER 8.3): clear the data cache so
+# this run serves its own fixtures. Only the cache is removed.
+rm -rf "$ROOT/.next/cache/fetch-cache"
 export PP_FIXTURE_DIR="${PP_FIXTURE_DIR:-$ROOT/fixtures}"
 setsid npx next dev -p "$PORT" >"$RUN/$PORT.log" 2>&1 < /dev/null &
 echo $! >"$RUN/$PORT.pid"
