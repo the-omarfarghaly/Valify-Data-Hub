@@ -9,7 +9,7 @@ const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const SUMMARY = /^\d[\d,]* active clients? · \d[\d,]* needs? attention · Top 5 clients make up [\d.]+% of volume$/;
 
-async function open(page: Page, url: string) {
+export async function open(page: Page, url: string) {
   await page.goto(url);
   await page.getByRole("heading", { level: 1 }).waitFor();
   // Let the card fade and the rolling digits finish (300 ms plus 40 ms per digit).
@@ -18,7 +18,7 @@ async function open(page: Page, url: string) {
 
 const summaryText = async (page: Page) => (await page.getByTestId("summary-line").innerText()).replace(/\s+/g, " ").trim();
 
-async function axe(ctx: Ctx, label: string) {
+export async function axe(ctx: Ctx, label: string) {
   await ctx.page.addScriptTag({ content: AXE });
   const result = await ctx.page.evaluate(async () => {
     // @ts-expect-error axe is injected above

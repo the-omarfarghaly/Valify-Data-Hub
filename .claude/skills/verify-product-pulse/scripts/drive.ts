@@ -10,6 +10,7 @@
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { clientProfileJourneys } from "./journeys/client-profile";
 import { clientsJourneys } from "./journeys/clients";
 import { servicePerformanceJourneys } from "./journeys/service-performance";
 import type { Ctx, Journey } from "./journeys/types";
@@ -18,7 +19,7 @@ const require = createRequire(import.meta.url);
 // Playwright is provided by the cloud image (NODE_PATH), not a project dependency.
 const { chromium } = require("playwright");
 
-const JOURNEYS: Record<string, Journey> = { ...servicePerformanceJourneys, ...clientsJourneys };
+const JOURNEYS: Record<string, Journey> = { ...servicePerformanceJourneys, ...clientsJourneys, ...clientProfileJourneys };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(name);
