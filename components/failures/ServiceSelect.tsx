@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceText } from "@/config/services";
 import { usePathname, useRouter } from "next/navigation";
 import { useId, useTransition } from "react";
 import s from "@/components/pulse/pulse.module.css";
@@ -33,7 +34,7 @@ export function ServiceSelect({ options, value }: { options: string[]; value: st
         <option value="">All services</option>
         {options.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {serviceText(o)}
           </option>
         ))}
       </select>

@@ -34,6 +34,7 @@
 
 /* Services table */
 .serviceCell { display: flex; flex-direction: column; gap: 2px; }
+.serviceName { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .rowLinks { display: flex; gap: 12px; font-size: 12px; }
 .rowLink { color: var(--pp-muted); text-decoration: underline; text-underline-offset: 3px; }
 .rowLink:hover { color: var(--pp-text); }

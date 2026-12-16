@@ -74,3 +74,10 @@ Verify skill: 13 Client Profile journeys, **37 checks passed**, including axe-co
 ## Pull request and preview
 
 Pull request: [the-omarfarghaly/Valify-Data-Hub#6](https://github.com/the-omarfarghaly/Valify-Data-Hub/pull/6) (base `feature/clients-portfolio`). To view locally without a credential: save the fixtures listed in `.claude/skills/verify-product-pulse/features/client-profile.md`, run `PP_TODAY=2026-12-16 .claude/skills/verify-product-pulse/scripts/launch.sh 3100`, then open `http://localhost:3100/clients/safe-live-bundle`. With a credential, `npm run dev` shows live data. I did not deploy.
+
+## After review (2026-12-16)
+
+- **Service usage labels** (P-14): "Not adopted" for eight rarely used services, "No longer used" for `aml_general_inquiry` (heavily used until Dec 2024). Display names now also on Service health and Failures.
+- **Refresh proven** (P-15): "Refresh now" and a browser reload run every BigQuery query again (2 on Clients Portfolio, 4 on the Client Profile); a normal visit uses the 12-hour cache. Each real query is logged.
+- Results: 222 tests, lint, types and build pass; every verify journey passes.
+

@@ -56,3 +56,14 @@ Level 1's decisions (`docs/clients-portfolio/DECISIONS.md`) still apply unless c
 - **Kept as stored:** links, URL filters (`/failures?service=`) and row IDs use `service_name`, so the Failures filter still matches.
 - **Not changed yet:** Service health and Failures still show the stored names; they can use the same list in a follow-up.
 - **Owner answer on Nawy and Valify:** keep them separate (Level 1 C-02 unchanged).
+
+## P-14 Service usage labels (owner, 2026-12-16)
+- **Evidence (BigQuery, production, all time, 2026-12-16):** of the services without a display name, eight never passed 500 calls in a month (for example `egy_car_license_ocr`: 174 calls, best month 76). `aml_general_inquiry` had 424,124 calls (best month 39,816 in Aug 2023) and none since 12 Dec 2024. `id_cropper` is new (first call 7 Dec 2026, 1,425 calls in its first week).
+- **Choice:** `config/services.ts` marks "Not adopted" (never 1,000 calls in a month, older than 90 days) and "No longer used" (a month of 10,000 calls or more, none in the last 90 days). Shown on every page that names services: a small neutral label in the Client Profile table, "(not adopted)" in text elsewhere (Clients Portfolio, Service health, Failures). New services are not marked.
+- **Services with names that dropped a lot but are still used:** `cropper` (best month 88,816 in Aug 2023, about 6,000 a month now), `transliteration` (73,771 in May 2023, about 4,700 a month now), `ocr_conf` (171,606 in Sep 2023, about 57,000 a month now). Not labelled: they are still in use.
+- **Also:** Service health and Failures now show the shared display names too.
+- **Re-check:** the labels are a dated snapshot; update the list when usage changes.
+
+## P-15 Refresh proven to query BigQuery (owner, 2026-12-16)
+- `runQuery` logs one line per real call ("BigQuery query <id>: N rows in X ms"); cache hits never reach it, so the Vercel logs show every real BigQuery call.
+- Verify journeys `refresh-clients` and `refresh-profile` count those lines: a normal visit adds none (12-hour cache); "Refresh now" adds 2 (Clients Portfolio) and 4 (Client Profile: clients, SDK use, Failures base, lifetime); a browser reload adds the same.

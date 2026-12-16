@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { serviceLabel } from "@/config/services";
+import { serviceLabel, serviceUsage } from "@/config/services";
 import { InfoTip } from "@/components/journey/InfoTip";
 import { StatusPill } from "@/components/clients/StatusPill";
 import { VolumeChange } from "@/components/clients/VolumeChange";
@@ -41,7 +41,10 @@ export function ServicesTable({ services, failuresHref, journeyHref }: Props) {
               <tr key={s.name} id={rowId(s.name)} tabIndex={-1} className={`pp-row pp-focus ${p.row}`} data-testid="service-row" data-service={s.name}>
                 <td className={c.td}>
                   <span className={p.serviceCell}>
-                    {serviceLabel(s.name)}
+                    <span className={p.serviceName}>
+                      {serviceLabel(s.name)}
+                      {serviceUsage(s.name) && <span className={p.label}>{serviceUsage(s.name)}</span>}
+                    </span>
                     <span className={p.rowLinks}>
                       <Link className={`pp-focus ${p.rowLink}`} href={failuresHref(s.name)} data-testid="view-failures">
                         View failures

@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceText } from "@/config/services";
 import { useCallback, useMemo, useState } from "react";
 import { CATEGORY_BY_ID, NO_CODE_SERVICES, type CategoryId } from "@/config/error-categories";
 import { InfoIcon, StatusIcon } from "@/components/pulse/icons";
@@ -95,7 +96,7 @@ export function FailuresView({ env, range, service, initial, summary, errorLog, 
         <div role="note" className={s.banner}>
           <InfoIcon className={s.icon18} />
           <div className={s.bannerBody}>
-            <strong>Error codes do not explain {service}</strong>
+            <strong>Error codes do not explain {serviceText(service)}</strong>
             <span>{NO_CODE_SERVICES[service]}</span>
           </div>
         </div>
@@ -283,7 +284,7 @@ function TileGroup({
               <span className={f.tileSub}>{fmtPct(c.share)} of failures</span>
               {id === "no_code" && noCodeTop && c.current.count > 0 && (
                 <span className={f.tileSub}>
-                  Mostly {noCodeTop.service} ({fmtPct(noCodeTop.share)})
+                  Mostly {serviceText(noCodeTop.service)} ({fmtPct(noCodeTop.share)})
                 </span>
               )}
               <ChangeLine status={c.change} pct={c.rateChangePct} days={days} />
