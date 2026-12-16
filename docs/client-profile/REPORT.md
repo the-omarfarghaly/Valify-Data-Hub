@@ -73,4 +73,4 @@ Verify skill: 13 Client Profile journeys, **37 checks passed**, including axe-co
 
 ## Pull request and preview
 
-Pull request: see below (base `feature/clients-portfolio`). To view locally without a credential: save the fixtures listed in `.claude/skills/verify-product-pulse/features/client-profile.md`, run `PP_TODAY=2026-12-16 .claude/skills/verify-product-pulse/scripts/launch.sh 3100`, then open `http://localhost:3100/clients/safe-live-bundle`. With a credential, `npm run dev` shows live data. I did not deploy.
+Pull request: [the-omarfarghaly/Valify-Data-Hub#6](https://github.com/the-omarfarghaly/Valify-Data-Hub/pull/6) (base `feature/clients-portfolio`). To view locally without a credential: save the fixtures listed in `.claude/skills/verify-product-pulse/features/client-profile.md`, run `PP_TODAY=2026-12-16 .claude/skills/verify-product-pulse/scripts/launch.sh 3100`, then open `http://localhost:3100/clients/safe-live-bundle`. With a credential, `npm run dev` shows live data. I did not deploy.
