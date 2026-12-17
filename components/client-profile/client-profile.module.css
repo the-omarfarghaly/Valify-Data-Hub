@@ -16,7 +16,8 @@
 .cardLine { display: flex; align-items: flex-start; gap: 8px; }
 .cardLine > span:first-child { margin-top: 5px; }
 
-/* Chart */
+/* Charts: production, then stage on the same dates */
+.charts { display: flex; flex-direction: column; gap: 16px; }
 .chart { position: relative; padding: 16px; border-radius: 14px; background: var(--pp-card); border: 1px solid var(--pp-border); box-shadow: var(--shadow-card); }
 .chartTitle { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--pp-muted); }
 .plot { display: block; width: 100%; overflow: visible; }

@@ -16,7 +16,11 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
     items: [
       {
         term: STATUS_LABEL.churned,
-        text: `No calls for ${cfg.churnDays} days or more. Clients that stopped up to ${cfg.churnLookbackDays} days before the end of the selected period are listed.`,
+        text: `No calls for ${cfg.churnDays} days or more, in production and in stage. Clients that stopped up to ${cfg.churnLookbackDays} days before the end of the selected period are listed.`,
+      },
+      {
+        term: STATUS_LABEL.stage_only,
+        text: `No production calls for ${cfg.churnDays} days or more, but the client's stage accounts were used in that time: likely testing or integration. Not churned, but worth watching.`,
       },
       {
         term: STATUS_LABEL.at_risk,
@@ -60,6 +64,10 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
       { term: "Success rate", text: "Calls that succeeded divided by all calls, the same rule as on Service health." },
       { term: "API or SDK", text: `${SOURCE_COPY.app.label}: used our mobile SDK in the last ${cfg.tierDays} days. ${SOURCE_COPY.server.label}: calls our API directly.` },
       { term: "Account names", text: "A few clients moved to a new account name. Their old and new account names are shown as one client." },
+      {
+        term: "Stage accounts",
+        text: "Each client's stage (testing) accounts are linked to it by name, as BigQuery has no shared ID. Only clear matches are linked.",
+      },
     ],
   },
   {

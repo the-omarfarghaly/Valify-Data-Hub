@@ -88,7 +88,7 @@ describe("buildPortfolio", () => {
   });
 
   it("sums up the page: active clients, clients needing attention, top 5 share", () => {
-    expect(p.summary).toEqual({ activeClients: 4, flaggedCount: 2, churnedCount: 0, top5VolumeShare: 100 });
+    expect(p.summary).toEqual({ activeClients: 4, flaggedCount: 2, churnedCount: 0, stageOnlyCount: 0, top5VolumeShare: 100 });
   });
 
   it("puts important clients first on the cards, then the most severe", () => {
@@ -109,7 +109,7 @@ describe("buildPortfolio", () => {
   it("returns an empty portfolio for a range with no activity", () => {
     const empty = buildPortfolio([row("Old Client", "ocr", { calls_tier: 400, last_day: null, last_at: null })], [], RANGE);
     expect(empty.clients).toEqual([]);
-    expect(empty.summary).toEqual({ activeClients: 0, flaggedCount: 0, churnedCount: 0, top5VolumeShare: null });
+    expect(empty.summary).toEqual({ activeClients: 0, flaggedCount: 0, churnedCount: 0, stageOnlyCount: 0, top5VolumeShare: null });
   });
 
   it("keeps link IDs unique when two names make the same ID", () => {
@@ -173,5 +173,35 @@ describe("churned clients and rank", () => {
       ["fresh-bank", 4],
       ["khazna", 5],
     ]);
+  });
+});
+
+describe("stage only: production stopped, stage still used", () => {
+  const LIFE = [
+    { account: "Khazna", first_at: "2023-01-17T12:20:41Z", last_at: "2026-10-14T09:27:11Z" },
+    { account: "Midbank", first_at: "2022-09-27T22:38:42Z", last_at: "2026-10-14T09:29:32Z" },
+  ];
+  // Stage lifetime: Khazna's stage accounts were used until 8 Dec; Midbank's stage account stopped in 2025.
+  const STAGE = [
+    { account: "Khazna_UAT__81239", first_at: "2026-11-18T10:00:00Z", last_at: "2026-12-08T15:29:14Z" },
+    { account: "Midbank2", first_at: "2025-01-05T10:00:00Z", last_at: "2025-08-26T10:00:00Z" },
+  ];
+  const p = buildPortfolio(ROWS, [], RANGE, LIFE, STAGE);
+  const byName = Object.fromEntries(p.clients.map((c) => [c.name, c]));
+
+  it("is not churned but needs monitoring when stage calls continue", () => {
+    expect(byName.Khazna.status).toBe("stage_only");
+    expect(byName.Khazna.signals[0]).toMatchObject({
+      severity: "watch",
+      sentence: "No production calls for 62 days; stage calls until 8 Dec 2026",
+    });
+  });
+
+  it("stays churned when stage stopped too", () => {
+    expect(byName.Midbank.status).toBe("churned");
+  });
+
+  it("counts stage-only clients under need attention, apart from churned", () => {
+    expect(p.summary).toMatchObject({ flaggedCount: 4, churnedCount: 1, stageOnlyCount: 1 });
   });
 });

@@ -4,8 +4,8 @@
  */
 import type { DateRange } from "@/lib/data/service-performance-types";
 import { periodStats } from "@/lib/data/service-performance-types";
-import { addDays, cairoDate } from "@/lib/dates";
-import { clientKey, isHandoverKey, slugify } from "./client-accounts";
+import { addDays, cairoDate, daysInRange, formatDay } from "@/lib/dates";
+import { clientKey, isHandoverKey, slugify, stageAccountsFor } from "./client-accounts";
 import type { LifetimeRow } from "./identity";
 import { clientsConfig } from "./clients.config";
 import { evaluate, type ClientStatus, type Signal } from "./signals";
@@ -64,6 +64,8 @@ export interface PortfolioSummary {
   flaggedCount: number;
   /** Clients needing attention that churned (no calls for churnDays or more). */
   churnedCount: number;
+  /** Clients needing attention whose production stopped while their stage accounts are still used. */
+  stageOnlyCount: number;
   /** Share of the selected range's volume made by the largest clients (topShareCount), 0 to 100. null with no volume. */
   top5VolumeShare: number | null;
 }
@@ -93,6 +95,8 @@ export function buildPortfolio(
   { range, days }: { range: DateRange; days: number },
   /** First and last call per account name, all time: adds clients that churned 60 to 365 days ago. */
   lifetime: LifetimeRow[] = [],
+  /** The same for stage accounts: a churned client still using stage is "Stage only", not churned. */
+  stageLifetime: LifetimeRow[] = [],
 ): { clients: PortfolioClient[]; summary: PortfolioSummary; tiers: Record<string, Tier>; sdkKeys: string[] } {
   const sdk = new Set(sdkAccounts.map((a) => clientKey(a).key));
   const groups = new Map<string, Acc>();
@@ -126,9 +130,15 @@ export function buildPortfolio(
     .filter((g) => g.cur.calls > 0 || g.prev.calls > 0 || g.churned)
     .sort((a, b) => b.cur.calls - a.cur.calls || a.key.localeCompare(b.key));
 
+  const stageLast = new Map(stageLifetime.map((r) => [r.account.trim(), r.last_at]));
   const usedIds = new Set<string>();
   const clients = listed.map((g): PortfolioClient => {
-    const { status, signals } = evaluate({ previous: g.prev, current: g.cur, lastActiveDay: g.lastDay, rangeEnd: range.end, days });
+    const { status, signals } = stageOnly(
+      evaluate({ previous: g.prev, current: g.cur, lastActiveDay: g.lastDay, rangeEnd: range.end, days }),
+      g,
+      stageLast,
+      range,
+    );
     const rate = periodStats(g.cur.calls, g.cur.successful).successRate;
     const byCalls = [...g.accounts.entries()].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]);
     return {
@@ -166,16 +176,18 @@ export function buildPortfolio(
       activeClients: clients.filter((c) => c.totalVolume > 0).length,
       flaggedCount: clients.filter(isFlagged).length,
       churnedCount: clients.filter((c) => c.status === "churned").length,
+      stageOnlyCount: clients.filter((c) => c.status === "stage_only").length,
       top5VolumeShare: total > 0 ? (top5 / total) * 100 : null,
     },
   };
 }
 
-export const isFlagged = (c: PortfolioClient) => c.status === "churned" || c.status === "at_risk" || c.status === "declining";
+const FLAGGED: ClientStatus[] = ["churned", "stage_only", "at_risk", "declining"];
+export const isFlagged = (c: PortfolioClient) => FLAGGED.includes(c.status);
 
 /** Flagged clients for the cards: most important first, then most severe, then largest. */
 export function attentionClients(clients: PortfolioClient[], limit: number): PortfolioClient[] {
-  const severity = (c: PortfolioClient) => (c.status === "declining" ? 1 : 0);
+  const severity = (c: PortfolioClient) => (c.status === "declining" || c.status === "stage_only" ? 1 : 0);
   return clients
     .filter(isFlagged)
     .sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || severity(a) - severity(b) || b.tierVolume - a.tierVolume || a.name.localeCompare(b.name))
@@ -229,4 +241,31 @@ function addChurned(groups: Map<string, Acc>, lifetime: LifetimeRow[], range: Da
       churned: true,
     });
   }
+}
+
+/**
+ * A churned client whose linked stage accounts had a call within churnDays of the range end is
+ * testing or integrating, not churned: "Stage only", needs monitoring (decision S-02).
+ */
+function stageOnly(
+  r: { status: ClientStatus; signals: Signal[] },
+  g: Acc,
+  stageLast: Map<string, string>,
+  range: DateRange,
+): { status: ClientStatus; signals: Signal[] } {
+  if (r.status !== "churned" || !g.lastDay) return r;
+  const last = stageAccountsFor(g.key)
+    .map((a) => stageLast.get(a))
+    .filter((x): x is string => Boolean(x))
+    .sort()
+    .at(-1);
+  if (!last) return r;
+  // Stage used within churnDays of the range end (a later stage call also counts).
+  const stageDay = cairoDate(last);
+  if (stageDay <= addDays(range.end, -clientsConfig.churnDays)) return r;
+  const quiet = daysInRange({ start: g.lastDay, end: range.end }) - 1;
+  return {
+    status: "stage_only",
+    signals: [{ id: "stageOnly", label: "Stage only", severity: "watch", sentence: `No production calls for ${quiet} days; stage calls until ${formatDay(stageDay)}` }],
+  };
 }

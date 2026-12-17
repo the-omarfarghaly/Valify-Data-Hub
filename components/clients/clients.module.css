@@ -63,6 +63,8 @@
   border: 1px solid var(--st-red-bd); background: var(--st-red-bg); color: var(--st-red-fg); font: inherit; font-size: 12px; font-weight: 600;
 }
 .statSub:hover { text-decoration: underline; text-underline-offset: 3px; }
+.statSubs { display: flex; flex-wrap: wrap; gap: 6px; }
+.statSub.statSubWatch { border-color: var(--st-amber-bd); background: var(--st-amber-bg); color: var(--st-warn-fg); }
 .shareTrack { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--tone-soft); overflow: hidden; }
 .shareFill { display: block; height: 100%; background: var(--tone); transform-origin: left; transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
 

@@ -24,7 +24,7 @@ interface Props {
  * roll; the bar scales from its last value. Reduced motion: all at once.
  */
 export function SummaryBanner({ summary, onShow }: Props) {
-  const { activeClients: active, flaggedCount: flagged, churnedCount: churned, top5VolumeShare: share } = summary;
+  const { activeClients: active, flaggedCount: flagged, churnedCount: churned, stageOnlyCount: stageOnly, top5VolumeShare: share } = summary;
   const top = clientsConfig.topShareCount;
   const [bar, setBar] = useState(lastShare);
   useEffect(() => {
@@ -54,12 +54,20 @@ export function SummaryBanner({ summary, onShow }: Props) {
           </span>
           <span className={c.statLabel}>{flagged === 1 ? "needs" : "need"} attention</span>
         </button>
-        {churned > 0 && (
-          <button type="button" className={`pp-btn pp-focus ${c.statSub}`} onClick={() => onShow("churned")} data-testid="banner-churned">
-            <span className={`${c.dot} ${c.dotRisk}`} aria-hidden="true" />
-            of which {formatCount(churned)} churned
-          </button>
-        )}
+        <span className={c.statSubs}>
+          {churned > 0 && (
+            <button type="button" className={`pp-btn pp-focus ${c.statSub}`} onClick={() => onShow("churned")} data-testid="banner-churned">
+              <span className={`${c.dot} ${c.dotRisk}`} aria-hidden="true" />
+              of which {formatCount(churned)} churned
+            </button>
+          )}
+          {stageOnly > 0 && (
+            <button type="button" className={`pp-btn pp-focus ${c.statSub} ${c.statSubWatch}`} onClick={() => onShow("stage")} data-testid="banner-stage">
+              <span className={`${c.dot} ${c.dotWatch}`} aria-hidden="true" />
+              {formatCount(stageOnly)} stage only
+            </button>
+          )}
+        </span>
       </div>
       {share !== null && (
         <div className={`${c.stat} ${c.tonePurple}`} style={{ animationDelay: "60ms" }}>

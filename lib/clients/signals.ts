@@ -18,10 +18,11 @@ export interface Signal {
   sentence: string;
 }
 
-export type ClientStatus = "churned" | "at_risk" | "declining" | "healthy" | "new" | "not_enough_data";
+export type ClientStatus = "churned" | "stage_only" | "at_risk" | "declining" | "healthy" | "new" | "not_enough_data";
 
 export const STATUS_LABEL: Record<ClientStatus, string> = {
   churned: "Churned",
+  stage_only: "Stage only",
   at_risk: "At risk",
   declining: "Declining",
   healthy: "Healthy",

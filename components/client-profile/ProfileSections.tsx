@@ -57,7 +57,14 @@ export async function ProfileSections({ rawId, filters, tier, today, backHref }:
     );
   }
 
-  const { client, profile } = data;
+  const { client, profile, stage } = data;
+  // Production and stage on the same dates, one under the other, so their patterns line up.
+  const charts = (
+    <div className={p.charts}>
+      <DailyVolumeChart chart={profile.chart} label="Production" />
+      {stage && <DailyVolumeChart chart={stage.chart} label="Stage" testId="stage-chart" />}
+    </div>
+  );
   const labels = (
     <span className={p.labels} data-testid="client-labels">
       <span className={p.label}>{IMPORTANCE_LABEL[data.tier]} importance</span>
@@ -80,14 +87,18 @@ export async function ProfileSections({ rawId, filters, tier, today, backHref }:
         {hasTraffic ? (
           <>
             <ServiceAttentionCards signals={profile.signals} />
-            <DailyVolumeChart chart={profile.chart} />
+            {charts}
             <ServicesTable services={profile.services} failuresHref={(s) => failuresHref(filters, client.mainAccount, s)} journeyHref={journeyHref} />
             <UpdatedLine queriedAt={data.queriedAt} />
           </>
         ) : (
-          <p className={c.empty} data-testid="client-no-traffic">
-            No transactions for this client in this period.{client.lastAt && ` Last transaction: ${formatDay(cairoDate(client.lastAt))}.`}
-          </p>
+          <>
+            <p className={c.empty} data-testid="client-no-traffic">
+              No production transactions for this client in this period.{client.lastAt && ` Last transaction: ${formatDay(cairoDate(client.lastAt))}.`}
+            </p>
+            {/* With stage accounts, both lines still show, so production stopping and stage going on line up. */}
+            {stage && charts}
+          </>
         )}
       </main>
     </>
