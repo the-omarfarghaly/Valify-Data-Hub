@@ -90,11 +90,14 @@ const STAGE_ACCOUNTS: Record<string, string[]> = {
   "new mirage": ["Mirage__22068"],
   palm_live_bundle: ["Palm__24488"],
   paymob_v1: ["Paymob"],
+  paymob_v2: ["Paymob"], // owner: the stage account serves both; V1 and V2 stay separate clients
   premiumcard: ["Premium_Card_UAT__55990"],
   rabbit_live_bundle: ["Rabbit Mobility__58377", "Rabbit Mobility__92087"],
   rhodaa: ["Rhodaa"],
   sabika_live_bundle: ["sabika__91376"],
+  "safe live bundle": ["investinsafe__88624"], // owner confirmed
   shari_live_bundle: ["shari__40757"],
+  sylndr: ["sylnder_UAT__32838"], // owner confirmed (spelling differs)
   thndr: ["Thndr_UAT_Bundle"],
   wilzy: ["act finance Wilzy__94769"],
 };

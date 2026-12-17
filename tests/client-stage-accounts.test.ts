@@ -18,6 +18,14 @@ describe("stage accounts", () => {
     expect(stageAccountsFor(clientKey("Nawy Partners").key)).toEqual(["Nawy Partners__52799"]);
   });
 
+  it("applies the owner's answers (2026-12-17)", () => {
+    expect(stageAccountsFor(clientKey("Paymob_V1").key)).toEqual(["Paymob"]);
+    expect(stageAccountsFor(clientKey("Paymob_V2").key)).toEqual(["Paymob"]);
+    expect(stageAccountsFor(clientKey("Sylndr").key)).toEqual(["sylnder_UAT__32838"]);
+    expect(stageAccountsFor(clientKey("Safe live bundle").key)).toEqual(["investinsafe__88624"]);
+    expect(stageAccountsFor(clientKey("RayaCorp-CF").key)).toEqual([]);
+  });
+
   it("returns nothing for a client with no confirmed stage account", () => {
     expect(stageAccountsFor(clientKey("Dahab Masr").key)).toEqual(["Dahab Masr__97796"]);
     expect(stageAccountsFor(clientKey("Uber").key)).toEqual([]);

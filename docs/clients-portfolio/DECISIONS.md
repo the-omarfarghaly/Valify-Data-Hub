@@ -115,3 +115,10 @@ Choices made while building without the owner present. Each says what was chosen
 
 ### S-03 Production and stage charts on the client page
 - The client page shows the production chart and, for clients with linked stage accounts, a stage chart under it on the same dates (titles "Production: daily transactions (N in this period)" and "Stage: ..."). Both also show when production had no calls in the period. Stage data reuses the Failures query run for stage (same cache as `/failures?env=stage`).
+
+### S-04 Owner answers on the uncertain matches (2026-12-17)
+- Paymob: the stage account "Paymob" counts for both Paymob_V1 and Paymob_V2; V1 and V2 stay separate clients.
+- Sylndr to sylnder_UAT__32838: linked (same client, spelling differs).
+- Safe live bundle to investinsafe__88624: linked.
+- Raya to RayaTrade and Rayashop: kept separate, not linked.
+- Dahab Masr to Madinet_Masr_UAT: not the same client, not linked.
