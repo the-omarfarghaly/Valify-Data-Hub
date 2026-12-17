@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clientsConfig } from "@/lib/clients/clients.config";
-import { CLIENTS_DEFINITIONS } from "@/lib/clients/definitions";
+import { CLIENTS_DEFINITIONS, statusRuleText } from "@/lib/clients/definitions";
 import { STATUS_LABEL } from "@/lib/clients/signals";
 
 const text = CLIENTS_DEFINITIONS.flatMap((g) => g.items.map((i) => `${i.term} ${i.text}`)).join(" ");
@@ -17,6 +17,12 @@ describe("Clients definitions", () => {
     expect(terms).toEqual(expect.arrayContaining(["Other clients", "Service stopped", "Weekly points", "Our side and User side"]));
     expect(text).toContain(`at least ${clientsConfig.peerMinClients} other clients`);
     expect(text).toContain(`longer than ${clientsConfig.dailyChartMaxDays} days`);
+  });
+
+  it("explains every status in one text for the Status column note, with the config numbers", () => {
+    const t = statusRuleText();
+    for (const label of Object.values(STATUS_LABEL)) expect(t).toContain(label);
+    expect(t).toContain(`${clientsConfig.churnDays} days`);
   });
 
   it("takes every threshold from the config", () => {

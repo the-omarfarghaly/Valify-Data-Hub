@@ -7,7 +7,7 @@ import type { Ctx, Journey, Page } from "./types";
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
-const SUMMARY = /^\d[\d,]* active clients? · \d[\d,]* needs? attention · Top 5 clients make up [\d.]+% of volume$/;
+const SUMMARY = /^\d[\d,]* active clients? \d[\d,]* needs? attention( of which \d+ churned)? [\d.]+% of volume from the top 5 clients$/;
 
 export async function open(page: Page, url: string) {
   await page.goto(url);
@@ -16,7 +16,7 @@ export async function open(page: Page, url: string) {
   await page.waitForTimeout(900);
 }
 
-const summaryText = async (page: Page) => (await page.getByTestId("summary-line").innerText()).replace(/\s+/g, " ").trim();
+const summaryText = async (page: Page) => (await page.getByTestId("summary-banner").innerText()).replace(/\s+/g, " ").trim();
 
 export async function axe(ctx: Ctx, label: string) {
   await ctx.page.addScriptTag({ content: AXE });
@@ -33,11 +33,11 @@ export const clientsJourneys: Record<string, Journey> = {
     const { page, base, check, shot } = ctx;
     await open(page, `${base}/clients`);
     check((await page.getByRole("heading", { level: 1 }).innerText()) === "Clients Portfolio", "H1 is Clients Portfolio");
-    check(SUMMARY.test(await summaryText(page)), `summary line reads as specified: "${await summaryText(page)}"`);
+    check(SUMMARY.test(await summaryText(page)), `summary banner reads as specified: "${await summaryText(page)}"`);
     const cards = await page.getByTestId("attention-card").count();
     check(cards >= 1 && cards <= 5, `1 to 5 attention cards (saw ${cards})`);
     check((await page.getByTestId("client-row").count()) === 25, "first page shows 25 rows");
-    const vols = await page.locator("[data-testid=client-row] td:nth-child(4)").allInnerTexts();
+    const vols = await page.locator("[data-testid=client-volume]").allInnerTexts();
     const nums = vols.map((v: string) => Number(v.split("\n")[0].replace(/,/g, "")));
     check(nums.every((n: number, i: number) => i === 0 || nums[i - 1] >= n), "default sort is Volume, highest first");
     await shot("clients-default");
@@ -50,7 +50,7 @@ export const clientsJourneys: Record<string, Journey> = {
     check(await page.getByTestId("client-search").evaluate((el: Element) => el === document.activeElement), '"/" focuses the search box');
     await page.keyboard.type("nawy");
     await page.waitForURL(/q=nawy/);
-    const names = await page.locator("[data-testid=client-row] td:first-child").allInnerTexts();
+    const names = await page.locator("[data-testid=client-row] [data-client-name]").allInnerTexts();
     check(names.length > 1 && names.every((n: string) => n.toLowerCase().includes("nawy")), `search filters the list instantly (${names.join(", ")})`);
     await shot("clients-search");
     await page.getByTestId("client-search").fill("zzzz");
@@ -66,7 +66,7 @@ export const clientsJourneys: Record<string, Journey> = {
     const before = await summaryText(page);
     await page.getByTestId("range-90d").click();
     await page.waitForURL(/range=90d/);
-    await page.getByTestId("summary-line").waitFor();
+    await page.getByTestId("summary-banner").waitFor();
     await page.waitForTimeout(900);
     const after = await summaryText(page);
     check(after !== before && SUMMARY.test(after), `summary follows the range ("${before}" to "${after}")`);
@@ -82,7 +82,7 @@ export const clientsJourneys: Record<string, Journey> = {
     await page.getByLabel("End date").fill("2026-12-06");
     await page.getByTestId("range-apply").click();
     await page.waitForURL(/from=2026-11-25&to=2026-12-06/);
-    await page.getByTestId("summary-line").waitFor();
+    await page.getByTestId("summary-banner").waitFor();
     await page.waitForTimeout(900);
     const sentences = await page.getByTestId("attention-card").allInnerTexts();
     check(sentences.some((s: string) => s.includes("previous 12 days")), `a 12-day range says "previous 12 days" (${sentences.length} cards)`);
@@ -116,7 +116,7 @@ export const clientsJourneys: Record<string, Journey> = {
   "clients-row": async (ctx) => {
     const { page, base, check, shot } = ctx;
     await open(page, `${base}/clients?q=klivvr`);
-    await page.locator("[data-testid=client-row] td:nth-child(2)").first().click();
+    await page.getByTestId("client-importance").first().click();
     await page.waitForURL(/\/clients\/klivvr/);
     await page.getByTestId("client-labels").waitFor();
     check((await page.getByRole("heading", { level: 1 }).innerText()) === "Klivvr", "row click opens the Client Profile of Klivvr");
@@ -132,8 +132,54 @@ export const clientsJourneys: Record<string, Journey> = {
     const n = Number((await page.getByTestId("see-all-flagged").innerText()).match(/\d+/)?.[0]);
     await page.getByTestId("see-all-flagged").click();
     await page.waitForURL(/show=flagged/);
+    // The list shows 25 rows a page: read every page.
+    const statuses: string[] = [];
+    for (;;) {
+      statuses.push(...(await page.getByTestId("status-pill").allInnerTexts()));
+      const next = page.getByTestId("page-next");
+      if (!(await next.count()) || (await next.isDisabled())) break;
+      await next.click();
+    }
+    check(statuses.length === n && statuses.every((s: string) => /Churned|At risk|Declining/.test(s)), `"See all ${n} flagged clients" lists exactly those ${n}`);
+  },
+
+  "clients-rank": async ({ page, base, check }) => {
+    await open(page, `${base}/clients`);
+    const nawyRow = page.locator("[data-testid=client-row]", { has: page.locator('[data-client-name="Nawy"]') });
+    const before = await nawyRow.getByTestId("client-rank").innerText();
+    await page.getByTestId("client-search").fill("nawy");
+    await page.waitForURL(/q=nawy/);
+    check((await nawyRow.getByTestId("client-rank").innerText()) === before && before !== "1", `rank by volume stays ${before} while searching`);
+  },
+
+  "clients-service-filter": async ({ page, base, check, shot }) => {
+    await open(page, `${base}/clients`);
+    await page.getByTestId("service-filter").click();
+    await page.getByTestId("service-filter-list").waitFor();
+    await page.locator('[data-testid=service-option][data-service="otp"]').check();
+    await page.waitForURL(/services=otp/);
+    const services = await page.getByTestId("client-services").allInnerTexts();
+    check(services.length > 0 && services.every((t: string) => /Phone OTP|\+\d+ more/.test(t)), `only clients using Phone OTP (${services.length})`);
+    await shot("clients-service-filter");
+    await page.keyboard.press("Escape");
+    check((await page.getByTestId("service-filter-list").count()) === 0 && (await page.getByTestId("service-filter").innerText()).startsWith("Services (1)"), "Escape closes the list; the button shows 1 selected");
+  },
+
+  "clients-churned": async ({ page, base, check, shot }) => {
+    await open(page, `${base}/clients?range=90d`);
+    const n = Number((await page.getByTestId("banner-churned").innerText()).match(/\d+/)?.[0]);
+    await page.getByTestId("banner-churned").click();
+    await page.waitForURL(/show=churned/);
     const statuses = await page.getByTestId("status-pill").allInnerTexts();
-    check(statuses.length === n && statuses.every((s: string) => /At risk|Declining/.test(s)), `"See all ${n} flagged clients" lists exactly those ${n}`);
+    check(n > 0 && statuses.length === n && statuses.every((s: string) => s.trim() === "Churned"), `"of which ${n} churned" lists exactly ${n} churned clients`);
+    await shot("clients-churned");
+  },
+
+  "clients-status-note": async ({ page, base, check }) => {
+    await open(page, `${base}/clients`);
+    await page.getByRole("button", { name: "About Status" }).focus();
+    const tip = await page.getByRole("tooltip").filter({ hasText: "Churned" }).first().innerText();
+    check(/At risk/.test(tip) && /Declining/.test(tip) && /60 days/.test(tip), "the Status note explains every status and its numbers");
   },
 
   "clients-tooltip": async ({ page, base, check }) => {

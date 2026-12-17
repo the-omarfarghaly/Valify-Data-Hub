@@ -8,7 +8,8 @@ import { applyView, IMPORTANCE_FILTERS, nextSort, paginate, parseView, viewToSea
 import { AttentionCards } from "./AttentionCards";
 import { OPEN_SINGLE_EVENT } from "./ClientSearch";
 import { ClientsTable } from "./ClientsTable";
-import { SummaryLine } from "./SummaryLine";
+import { ServiceFilter } from "./ServiceFilter";
+import { SummaryBanner } from "./SummaryBanner";
 import { replaceSearch } from "./useClientsNav";
 import c from "./clients.module.css";
 
@@ -42,29 +43,33 @@ export function ClientsView({ clients, summary, days }: Props) {
     return () => window.removeEventListener(OPEN_SINGLE_EVENT, open);
   });
 
+  // Show only flagged or churned clients: other filters are cleared so the list matches the count.
+  const show = (s: ViewState["show"]) => {
+    setView({ show: s, importance: "all", q: "", services: [] });
+    document.getElementById("clients-list")?.scrollIntoView({ block: "start" });
+  };
+  const serviceOptions = [...clients.flatMap((cl) => cl.services.map((s) => s.name)).reduce((m, n) => m.set(n, (m.get(n) ?? 0) + 1), new Map<string, number>())]
+    .map(([name, n]) => ({ name, clients: n }))
+    .sort((a, b) => b.clients - a.clients || a.name.localeCompare(b.name));
+
   return (
     <>
-      <SummaryLine summary={summary} />
-      <AttentionCards
-        clients={cards}
-        flaggedCount={summary.flaggedCount}
-        hrefFor={hrefFor}
-        onSeeAll={() => {
-          setView({ flagged: true, importance: "all", q: "" });
-          document.getElementById("clients-list")?.scrollIntoView({ block: "start" });
-        }}
-      />
+      <SummaryBanner summary={summary} onShow={show} />
+      <AttentionCards clients={cards} flaggedCount={summary.flaggedCount} hrefFor={hrefFor} onSeeAll={() => show("flagged")} />
       <section className={c.listBlock} id="clients-list" aria-label="All clients">
         <div className={c.toolbar}>
-          {view.flagged && (
+          {view.show !== "all" && (
             <span className={c.toolbarNote} data-testid="flagged-note">
-              Showing flagged clients only.
-              <button type="button" className={`pp-btn pp-focus ${c.textLink}`} onClick={() => setView({ flagged: false })}>
+              {view.show === "churned" ? "Showing churned clients only." : "Showing clients that need attention only."}
+              <button type="button" className={`pp-btn pp-focus ${c.textLink}`} onClick={() => setView({ show: "all" })}>
                 Show all clients
               </button>
             </span>
           )}
-          <div role="group" aria-label="Importance" className={`${c.seg} ${c.toolbarEnd}`}>
+          <div className={c.toolbarEnd}>
+            <ServiceFilter options={serviceOptions} selected={view.services} onChange={(services) => setView({ services })} />
+          </div>
+          <div role="group" aria-label="Importance" className={c.seg}>
             {IMPORTANCE_FILTERS.map((f) => (
               <button
                 key={f.id}

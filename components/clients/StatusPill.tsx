@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AlertIcon, CheckIcon, StatusIcon } from "@/components/pulse/icons";
+import { AlertIcon, CheckIcon, ClockIcon, StatusIcon } from "@/components/pulse/icons";
 import { STATUS_LABEL, type ClientStatus } from "@/lib/clients/signals";
 import c from "./clients.module.css";
 
 const LOOK: Partial<Record<ClientStatus, { cls: string; icon: React.ReactNode }>> = {
+  churned: { cls: c.risk, icon: <ClockIcon className={c.pillIcon} /> },
   at_risk: { cls: c.risk, icon: <AlertIcon className={c.pillIcon} /> },
   declining: { cls: c.watch, icon: <StatusIcon status="red" className={c.pillIcon} /> },
   healthy: { cls: c.healthy, icon: <CheckIcon className={c.pillIcon} /> },

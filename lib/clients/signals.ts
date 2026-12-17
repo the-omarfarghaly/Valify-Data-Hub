@@ -18,9 +18,10 @@ export interface Signal {
   sentence: string;
 }
 
-export type ClientStatus = "at_risk" | "declining" | "healthy" | "new" | "not_enough_data";
+export type ClientStatus = "churned" | "at_risk" | "declining" | "healthy" | "new" | "not_enough_data";
 
 export const STATUS_LABEL: Record<ClientStatus, string> = {
+  churned: "Churned",
   at_risk: "At risk",
   declining: "Declining",
   healthy: "Healthy",
@@ -47,10 +48,12 @@ const rate = (p: { calls: number; successful: number }) => (p.successful / p.cal
 /** Change in percentage points, rounded as shown (2 decimals), so the wording and the rule agree. */
 export const pointsChange = (now: number, before: number) => Math.round((now - before) * 100) / 100;
 
+const daysSince = (f: ClientFacts) => (f.lastActiveDay ? daysInRange({ start: f.lastActiveDay, end: f.rangeEnd }) - 1 : 0);
+
 /** No traffic for `silentDays` days or more before the end of the range, after being active. */
 export const goneSilent: SignalFn = (f) => {
   if (!f.lastActiveDay) return null;
-  const days = daysInRange({ start: f.lastActiveDay, end: f.rangeEnd }) - 1;
+  const days = daysSince(f);
   if (days < cfg.silentDays) return null;
   return f.subject
     ? { id: "goneSilent", label: "Service stopped", severity: "risk", sentence: `No traffic for ${f.subject} in the last ${days} days` }
@@ -94,6 +97,9 @@ export const SEVERITY_RANK: Record<Severity, number> = { risk: 0, watch: 1 };
 
 /** Status and signals (strongest first). New and Not enough data are never flagged. */
 export function evaluate(f: ClientFacts, signals: SignalFn[] = SIGNALS): { status: ClientStatus; signals: Signal[] } {
+  // A client (not a single service) quiet for churnDays or more has churned, whatever its volume.
+  const silent = goneSilent(f);
+  if (!f.subject && silent && daysSince(f) >= cfg.churnDays) return { status: "churned", signals: [silent] };
   if (f.previous.calls === 0) return { status: "new", signals: [] };
   if (f.previous.calls < cfg.minPrevVolume) return { status: "not_enough_data", signals: [] };
   const found = signals

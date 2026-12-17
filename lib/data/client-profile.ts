@@ -1,22 +1,20 @@
 import "server-only";
 import { cache } from "react";
-import { cached, runQuery } from "@/lib/bigquery";
 import { clientKey } from "@/lib/clients/client-accounts";
-import { resolveClient, type ClientIdentity, type LifetimeRow } from "@/lib/clients/identity";
+import { resolveClient, type ClientIdentity } from "@/lib/clients/identity";
 import type { IntegrationType } from "@/lib/clients/portfolio";
 import { buildServiceProfile, type ServiceProfileResult } from "@/lib/clients/profile";
-import { LIFETIME_SQL } from "@/lib/clients/sql";
 import type { Tier } from "@/lib/clients/tier";
 import { daysInRange } from "@/lib/dates";
-import { getClientsPortfolio } from "./clients";
+import { getClientsPortfolio, lifetimeQuery } from "./clients";
 import { getFailureBase } from "./failures";
-import { ENVIRONMENTS, type DateRange, type Environment } from "./service-performance-types";
+import type { DateRange, Environment } from "./service-performance-types";
 
 /**
  * Client Profile data. Reuses two cached results (no new copy of their logic):
  * - the Clients Portfolio (importance, API or SDK, status rules), and
  * - the Failures base (calls per day, service, client and failure reason), shared with /failures.
- * Plus one small cached query: first and last call per account name, all time (about 1.7 GB).
+ * Plus the lifetime list (first and last call per account name), shared with the Clients Portfolio.
  */
 
 export type ClientProfileData =
@@ -30,15 +28,6 @@ export type ClientProfileData =
       /** When BigQuery was queried for the services (cache time, not data time). */
       queriedAt: string;
     };
-
-const lifetimeQuery = cached(
-  "clients:lifetime:v1",
-  async (env: Environment) => {
-    if (!ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment: ${env}`);
-    return runQuery<LifetimeRow>(LIFETIME_SQL, { environment: env });
-  },
-  ["clients"],
-);
 
 const perRequest = cache(async (env: Environment, start: string, end: string, tierStart: string, tierEnd: string, rawId: string) => {
   const range = { start, end };

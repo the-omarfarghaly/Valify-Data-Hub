@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cached, runQuery } from "@/lib/bigquery";
 import { buildPortfolio, type ClientRow, type PortfolioClient, type PortfolioSummary } from "@/lib/clients/portfolio";
-import { CLIENTS_SQL, INTEGRATION_SQL } from "@/lib/clients/sql";
+import type { LifetimeRow } from "@/lib/clients/identity";
+import { CLIENTS_SQL, INTEGRATION_SQL, LIFETIME_SQL } from "@/lib/clients/sql";
 import type { Tier } from "@/lib/clients/tier";
 import { daysInRange, isIsoDate } from "@/lib/dates";
 import { ENVIRONMENTS, TIMEZONE, type DateRange, type Environment } from "./service-performance-types";
@@ -60,11 +61,21 @@ const sdkQuery = cached(
   ["clients"],
 );
 
+/** First and last call per account name, all time (about 1.7 GB, cached 12 hours). Shared with the Client Profile. */
+export const lifetimeQuery = cached(
+  "clients:lifetime:v1",
+  async (env: Environment) => {
+    if (!ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment: ${env}`);
+    return runQuery<LifetimeRow>(LIFETIME_SQL, { environment: env });
+  },
+  ["clients"],
+);
+
 const perRequest = cache(async (env: Environment, start: string, end: string, tierStart: string, tierEnd: string) => {
   const range = { start, end };
   const tier = { start: tierStart, end: tierEnd };
-  const [{ rows, queriedAt }, sdk] = await Promise.all([rowsQuery(env, range, tier), sdkQuery(env, tier)]);
-  return { ...buildPortfolio(rows, sdk, { range, days: daysInRange(range) }), queriedAt };
+  const [{ rows, queriedAt }, sdk, lifetime] = await Promise.all([rowsQuery(env, range, tier), sdkQuery(env, tier), lifetimeQuery(env)]);
+  return { ...buildPortfolio(rows, sdk, { range, days: daysInRange(range) }, lifetime), queriedAt };
 });
 
 /** Every client with calls in the selected or previous range, with the page summary. */

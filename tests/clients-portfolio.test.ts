@@ -88,7 +88,7 @@ describe("buildPortfolio", () => {
   });
 
   it("sums up the page: active clients, clients needing attention, top 5 share", () => {
-    expect(p.summary).toEqual({ activeClients: 4, flaggedCount: 2, top5VolumeShare: 100 });
+    expect(p.summary).toEqual({ activeClients: 4, flaggedCount: 2, churnedCount: 0, top5VolumeShare: 100 });
   });
 
   it("puts important clients first on the cards, then the most severe", () => {
@@ -109,7 +109,7 @@ describe("buildPortfolio", () => {
   it("returns an empty portfolio for a range with no activity", () => {
     const empty = buildPortfolio([row("Old Client", "ocr", { calls_tier: 400, last_day: null, last_at: null })], [], RANGE);
     expect(empty.clients).toEqual([]);
-    expect(empty.summary).toEqual({ activeClients: 0, flaggedCount: 0, top5VolumeShare: null });
+    expect(empty.summary).toEqual({ activeClients: 0, flaggedCount: 0, churnedCount: 0, top5VolumeShare: null });
   });
 
   it("keeps link IDs unique when two names make the same ID", () => {
@@ -140,5 +140,38 @@ describe("review fixes", () => {
     expect(findClient(p.clients, "klivvr")?.name).toBe("Klivvr");
     expect(findClient(p.clients, "fresh%2Dbank")?.name).toBe("Fresh Bank");
     expect(findClient(p.clients, "%E0%A4%A")).toBeUndefined();
+  });
+});
+
+describe("churned clients and rank", () => {
+  // Lifetime first and last call (all time). Khazna stopped 62 days before the range end; Valu in 2022.
+  const LIFE = [
+    { account: "Khazna", first_at: "2023-01-17T12:20:41Z", last_at: "2026-10-14T09:27:11Z" },
+    { account: "valu", first_at: "2020-02-08T20:31:12Z", last_at: "2022-04-20T04:41:38Z" },
+    { account: "Klivvr", first_at: "2023-03-01T00:31:13Z", last_at: "2026-11-10T12:28:34Z" },
+    { account: "klivvr-CF", first_at: "2026-11-10T12:28:51Z", last_at: "2026-12-15T21:40:00Z" },
+  ];
+  const p = buildPortfolio(ROWS, [], RANGE, LIFE);
+
+  it("adds clients that stopped 60 to 365 days ago, as Churned and needing attention", () => {
+    const khazna = p.clients.find((c) => c.name === "Khazna");
+    expect(khazna).toMatchObject({ status: "churned", totalVolume: 0, volumeChangePct: null });
+    expect(khazna?.signals[0].sentence).toBe("No traffic for 62 days");
+    expect(p.clients.some((c) => c.name === "valu")).toBe(false);
+    expect(p.summary).toMatchObject({ activeClients: 4, flaggedCount: 3, churnedCount: 1 });
+  });
+
+  it("does not call a client churned when it moved to a new account name", () => {
+    expect(p.clients.find((c) => c.id === "klivvr")?.status).toBe("healthy");
+  });
+
+  it("ranks every client by volume in the range, 1 for the largest", () => {
+    expect(p.clients.map((c) => [c.id, c.rank])).toEqual([
+      ["klivvr", 1],
+      ["nawy", 2],
+      ["sahl", 3],
+      ["fresh-bank", 4],
+      ["khazna", 5],
+    ]);
   });
 });

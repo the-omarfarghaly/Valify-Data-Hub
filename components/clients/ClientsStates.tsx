@@ -23,7 +23,7 @@ export function ClientsError() {
 export function ClientsLoading() {
   return (
     <div aria-busy="true" aria-label="Loading clients" style={{ display: "contents" }}>
-      <span className="pp-skel" style={{ width: 420, maxWidth: "100%", height: 14 }} aria-hidden="true" />
+      <span className="pp-skel" style={{ height: 118, borderRadius: 14 }} aria-hidden="true" />
       <div className={c.skelCards} aria-hidden="true">
         {Array.from({ length: clientsConfig.maxAttentionCards }, (_, i) => (
           <span key={i} className={`pp-skel ${c.skelCard}`} />
