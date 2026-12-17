@@ -79,7 +79,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
     await page.getByTestId("profile-summary").waitFor();
     await page.waitForTimeout(600);
     check((await page.getByTestId("profile-summary").innerText()) !== before, "90 days: the summary follows the range");
-    check((await page.locator("#volume-chart-title").innerText()) === "Daily transactions", "90 days is still daily (weekly only over 90)");
+    check((await page.getByTestId("volume-chart-title").innerText()).startsWith("Production: daily transactions ("), "90 days is still daily (weekly only over 90)");
     await shot("profile-90d");
     await page.getByTestId("range-custom").click();
     await page.getByLabel("Start date").fill("2026-11-25");
@@ -97,7 +97,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
     await open(page, `${base}/clients/safe-live-bundle`);
     await page.getByTestId("volume-chart-plot").focus();
     await page.keyboard.press("ArrowRight");
-    const tip = await page.getByTestId("chart-tooltip").innerText();
+    const tip = await page.getByTestId("volume-chart-tooltip").innerText();
     check(/^\d+ \w{3} 2026: [\d,]+ transactions$/.test(tip), `arrow key reads a point ("${tip}")`);
   },
 
@@ -141,7 +141,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
 
   "profile-states": async ({ page, base, check }) => {
     await open(page, `${base}/clients/khazna`);
-    check((await page.getByTestId("client-no-traffic").innerText()) === "No transactions for this client in this period. Last transaction: 14 Oct 2026.", "no calls in the period: plain line with the last transaction");
+    check((await page.getByTestId("client-no-traffic").innerText()) === "No production transactions for this client in this period. Last transaction: 14 Oct 2026.", "no calls in the period: plain line with the last transaction");
     await open(page, `${base}/clients/no-such-client`);
     check((await page.getByRole("heading", { level: 1 }).innerText()) === "Client not found", "unknown ID: Client not found");
   },
@@ -154,6 +154,15 @@ export const clientProfileJourneys: Record<string, Journey> = {
     const chartW = await page.getByTestId("volume-chart").evaluate((el: Element) => el.getBoundingClientRect().width);
     check(chartW >= 330, `chart keeps the full width (${Math.round(chartW)} px)`);
     await shot("profile-mobile-375");
+  },
+
+  "profile-stage": async ({ page, base, check, shot }) => {
+    await open(page, `${base}/clients/bankfab?range=90d`);
+    await page.getByTestId("stage-chart").waitFor();
+    const prod = await page.getByTestId("volume-chart-title").innerText();
+    const stage = await page.getByTestId("stage-chart-title").innerText();
+    check(/^Production: daily transactions \([\d,]+ in this period\)$/.test(prod) && /^Stage: daily transactions \([\d,]+ in this period\)$/.test(stage), `production and stage charts on the same dates ("${prod}" / "${stage}")`);
+    await shot("profile-stage-bankfab-90d");
   },
 
   "profile-dark": async (ctx) => {

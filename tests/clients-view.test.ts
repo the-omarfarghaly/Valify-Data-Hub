@@ -14,6 +14,7 @@ const CLIENTS = [
   client("nawy-partners", "Nawy Partners", "C", 286),
   client("aman", "Aman", "C", 35, "at_risk"),
   client("gone", "Gone Bank", "C", 0, "churned"),
+  client("testing", "Stage Bank", "C", 0, "stage_only"),
 ];
 CLIENTS[0].services = [{ name: "ocr", volume: 1, sharePct: 50 }, { name: "otp", volume: 1, sharePct: 50 }];
 CLIENTS[1].services = [{ name: "cso_validation", volume: 1, sharePct: 100 }];
@@ -23,7 +24,7 @@ describe("client list view", () => {
   it("defaults to all clients, sorted by volume, highest first", () => {
     const v = parseView(new URLSearchParams());
     expect(v).toEqual({ q: "", importance: "all", show: "all", services: [], sort: "volume", dir: "desc" });
-    expect(applyView(CLIENTS, v).map((c) => c.id)).toEqual(["klivvr", "thndr", "nawy", "nawy-partners", "aman", "gone"]);
+    expect(applyView(CLIENTS, v).map((c) => c.id)).toEqual(["klivvr", "thndr", "nawy", "nawy-partners", "aman", "gone", "testing"]);
   });
 
   it("searches names, IDs and account names, ignoring case", () => {
@@ -37,18 +38,19 @@ describe("client list view", () => {
 
   it("filters by importance, to flagged or churned clients, and by service", () => {
     expect(applyView(CLIENTS, parseView(new URLSearchParams("show=churned"))).map((c) => c.id)).toEqual(["gone"]);
+    expect(applyView(CLIENTS, parseView(new URLSearchParams("show=stage"))).map((c) => c.id)).toEqual(["testing"]);
     expect(applyView(CLIENTS, parseView(new URLSearchParams("services=otp"))).map((c) => c.id)).toEqual(["klivvr", "nawy"]);
     expect(applyView(CLIENTS, parseView(new URLSearchParams("services=otp,cso_validation"))).map((c) => c.id)).toEqual(["klivvr", "thndr", "nawy"]);
-    expect(applyView(CLIENTS, parseView(new URLSearchParams("importance=low"))).map((c) => c.id)).toEqual(["nawy-partners", "aman", "gone"]);
-    expect(applyView(CLIENTS, parseView(new URLSearchParams("show=flagged"))).map((c) => c.id)).toEqual(["thndr", "nawy", "aman", "gone"]);
+    expect(applyView(CLIENTS, parseView(new URLSearchParams("importance=low"))).map((c) => c.id)).toEqual(["nawy-partners", "aman", "gone", "testing"]);
+    expect(applyView(CLIENTS, parseView(new URLSearchParams("show=flagged"))).map((c) => c.id)).toEqual(["thndr", "nawy", "aman", "gone", "testing"]);
   });
 
   it("sorts by client A to Z, and by importance High first, then reverses on the second click", () => {
     const byName = parseView(new URLSearchParams("sort=client&dir=asc"));
-    expect(applyView(CLIENTS, byName).map((c) => c.name)).toEqual(["Aman", "Gone Bank", "Klivvr", "Nawy", "Nawy Partners", "thndr"]);
+    expect(applyView(CLIENTS, byName).map((c) => c.name)).toEqual(["Aman", "Gone Bank", "Klivvr", "Nawy", "Nawy Partners", "Stage Bank", "thndr"]);
     expect(nextSort(byName, "client")).toEqual({ sort: "client", dir: "desc" });
     const byImportance = parseView(new URLSearchParams("sort=importance&dir=asc"));
-    expect(applyView(CLIENTS, byImportance).map((c) => c.id)).toEqual(["klivvr", "thndr", "nawy", "nawy-partners", "aman", "gone"]);
+    expect(applyView(CLIENTS, byImportance).map((c) => c.id)).toEqual(["klivvr", "thndr", "nawy", "nawy-partners", "aman", "gone", "testing"]);
     expect(nextSort(parseView(new URLSearchParams()), "importance")).toEqual({ sort: "importance", dir: "asc" });
     expect(nextSort(parseView(new URLSearchParams()), "volume")).toEqual({ sort: "volume", dir: "asc" });
   });

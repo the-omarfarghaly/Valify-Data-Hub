@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { niceTicks } from "@/lib/clients/chart-scale";
 import { pointLabel, type ServiceProfileResult } from "@/lib/clients/profile";
 import { formatDay } from "@/lib/dates";
@@ -13,12 +13,23 @@ const PAD = { top: 8, right: 12, bottom: 24, left: 56 };
  * One neutral line of transactions per day (or per week over 90 days). Hover snaps to the nearest
  * point; with keyboard focus, arrow keys move between points. A hidden table lists every value.
  */
-export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart"] }) {
+export function DailyVolumeChart({
+  chart,
+  label,
+  testId = "volume-chart",
+}: {
+  chart: ServiceProfileResult["chart"];
+  /** "Production" or "Stage", so two charts on one page say which is which. */
+  label: string;
+  testId?: string;
+}) {
+  const total = chart.points.reduce((a, x) => a + x.value, 0);
+  const headingId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1000);
   const [active, setActive] = useState<number | null>(null);
   const { points, granularity } = chart;
-  const title = granularity === "week" ? "Weekly transactions" : "Daily transactions";
+  const title = `${label}: ${granularity === "week" ? "weekly" : "daily"} transactions (${total.toLocaleString("en-US")} in this period)`;
 
   useEffect(() => {
     const el = box.current;
@@ -52,8 +63,8 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
 
   const shown = active === null ? null : points[active];
   return (
-    <section className={p.chart} aria-labelledby="volume-chart-title" data-testid="volume-chart">
-      <h2 id="volume-chart-title" className={p.chartTitle}>
+    <section className={p.chart} aria-labelledby={headingId} data-testid={testId}>
+      <h2 id={headingId} className={p.chartTitle} data-testid={`${testId}-title`}>
         {title}
       </h2>
       <div ref={box} style={{ position: "relative" }}>
@@ -68,7 +79,7 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
           onPointerLeave={() => setActive(null)}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          data-testid="volume-chart-plot"
+          data-testid={`${testId}-plot`}
         >
           {ticks.map((t) => (
             <g key={t}>
@@ -92,7 +103,7 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
           )}
         </svg>
         {shown && active !== null && (
-          <div className={p.tooltip} style={tooltipPosition(x(active) / width)} data-testid="chart-tooltip">
+          <div className={p.tooltip} style={tooltipPosition(x(active) / width)} data-testid={`${testId}-tooltip`}>
             {pointLabel(shown)}
           </div>
         )}
@@ -100,7 +111,9 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
           {shown ? pointLabel(shown) : ""}
         </span>
       </div>
-      <table className="pp-sr-only">
+      {/* A table ignores the 1px size of pp-sr-only, so the wrapper carries it (else phones scroll sideways). */}
+      <div className="pp-sr-only">
+      <table>
         <caption>{title}</caption>
         <thead>
           <tr>
@@ -117,6 +130,7 @@ export function DailyVolumeChart({ chart }: { chart: ServiceProfileResult["chart
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

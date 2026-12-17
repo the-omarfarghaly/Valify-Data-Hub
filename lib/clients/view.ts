@@ -22,8 +22,8 @@ export type SortDir = "asc" | "desc";
 export interface ViewState {
   q: string;
   importance: ImportanceFilter;
-  /** All clients, only those needing attention, or only churned ones. */
-  show: "all" | "flagged" | "churned";
+  /** All clients, only those needing attention, only churned ones, or only stage-only ones. */
+  show: "all" | "flagged" | "churned" | "stage";
   /** Service names (stored); a client shows when it used any of them in the range. Empty: all. */
   services: string[];
   sort: SortKey;
@@ -41,7 +41,7 @@ export function parseView(p: URLSearchParams): ViewState {
   const dirP = p.get("dir");
   const dir: SortDir = dirP === "asc" || dirP === "desc" ? dirP : FIRST_DIR[sort];
   const showP = p.get("show");
-  const show = showP === "flagged" || showP === "churned" ? showP : "all";
+  const show = showP === "flagged" || showP === "churned" || showP === "stage" ? showP : "all";
   const services = (p.get("services") ?? "").split(",").map((x) => x.trim()).filter((x) => x && x.length <= 80).slice(0, 30);
   return { q: (p.get("q") ?? "").slice(0, 100), importance, show, services, sort, dir };
 }
@@ -87,7 +87,7 @@ export function applyView(clients: PortfolioClient[], v: ViewState): PortfolioCl
       (c) =>
         matchesQuery(c, v.q) &&
         (!tier || c.tier === tier) &&
-        (v.show === "all" || (v.show === "churned" ? c.status === "churned" : isFlagged(c))) &&
+        (v.show === "all" || (v.show === "flagged" ? isFlagged(c) : c.status === (v.show === "churned" ? "churned" : "stage_only"))) &&
         (v.services.length === 0 || c.services.some((s) => v.services.includes(s.name))),
     )
     .sort(compare[v.sort]);

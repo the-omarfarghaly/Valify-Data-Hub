@@ -60,7 +60,7 @@ export function ClientsView({ clients, summary, days }: Props) {
         <div className={c.toolbar}>
           {view.show !== "all" && (
             <span className={c.toolbarNote} data-testid="flagged-note">
-              {view.show === "churned" ? "Showing churned clients only." : "Showing clients that need attention only."}
+              {{ churned: "Showing churned clients only.", stage: "Showing clients using only stage.", flagged: "Showing clients that need attention only." }[view.show]}
               <button type="button" className={`pp-btn pp-focus ${c.textLink}`} onClick={() => setView({ show: "all" })}>
                 Show all clients
               </button>

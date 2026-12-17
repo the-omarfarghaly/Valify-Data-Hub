@@ -7,7 +7,7 @@ import type { Ctx, Journey, Page } from "./types";
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
-const SUMMARY = /^\d[\d,]* active clients? \d[\d,]* needs? attention( of which \d+ churned)? [\d.]+% of volume from the top 5 clients$/;
+const SUMMARY = /^\d[\d,]* active clients? \d[\d,]* needs? attention( of which \d+ churned)?( \d+ stage only)? [\d.]+% of volume from the top 5 clients$/;
 
 export async function open(page: Page, url: string) {
   await page.goto(url);
@@ -140,7 +140,7 @@ export const clientsJourneys: Record<string, Journey> = {
       if (!(await next.count()) || (await next.isDisabled())) break;
       await next.click();
     }
-    check(statuses.length === n && statuses.every((s: string) => /Churned|At risk|Declining/.test(s)), `"See all ${n} flagged clients" lists exactly those ${n}`);
+    check(statuses.length === n && statuses.every((s: string) => /Churned|Stage only|At risk|Declining/.test(s)), `"See all ${n} flagged clients" lists exactly those ${n}`);
   },
 
   "clients-rank": async ({ page, base, check }) => {
@@ -173,6 +173,17 @@ export const clientsJourneys: Record<string, Journey> = {
     const statuses = await page.getByTestId("status-pill").allInnerTexts();
     check(n > 0 && statuses.length === n && statuses.every((s: string) => s.trim() === "Churned"), `"of which ${n} churned" lists exactly ${n} churned clients`);
     await shot("clients-churned");
+  },
+
+  "clients-stage-only": async ({ page, base, check, shot }) => {
+    await open(page, `${base}/clients`);
+    const n = Number((await page.getByTestId("banner-stage").innerText()).match(/\d+/)?.[0]);
+    await page.getByTestId("banner-stage").click();
+    await page.waitForURL(/show=stage/);
+    const statuses = await page.getByTestId("status-pill").allInnerTexts();
+    const names = await page.locator("[data-testid=client-row] [data-client-name]").allInnerTexts();
+    check(n > 0 && statuses.length === n && statuses.every((s: string) => s.trim() === "Stage only") && names.includes("BankFAB"), `"${n} stage only" lists BankFAB and the others, none churned (${names.join(", ")})`);
+    await shot("clients-stage-only");
   },
 
   "clients-status-note": async ({ page, base, check }) => {

@@ -74,8 +74,15 @@ export const lifetimeQuery = cached(
 const perRequest = cache(async (env: Environment, start: string, end: string, tierStart: string, tierEnd: string) => {
   const range = { start, end };
   const tier = { start: tierStart, end: tierEnd };
-  const [{ rows, queriedAt }, sdk, lifetime] = await Promise.all([rowsQuery(env, range, tier), sdkQuery(env, tier), lifetimeQuery(env)]);
-  return { ...buildPortfolio(rows, sdk, { range, days: daysInRange(range) }, lifetime), queriedAt };
+  // Stage lifetime: a production client that stopped but still uses its stage accounts is not churned.
+  const stageEnv: Environment = "stage";
+  const [{ rows, queriedAt }, sdk, lifetime, stageLifetime] = await Promise.all([
+    rowsQuery(env, range, tier),
+    sdkQuery(env, tier),
+    lifetimeQuery(env),
+    env === "production" ? lifetimeQuery(stageEnv) : Promise.resolve([]),
+  ]);
+  return { ...buildPortfolio(rows, sdk, { range, days: daysInRange(range) }, lifetime, stageLifetime), queriedAt };
 });
 
 /** Every client with calls in the selected or previous range, with the page summary. */

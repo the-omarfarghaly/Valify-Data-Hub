@@ -101,3 +101,24 @@ Choices made while building without the owner present. Each says what was chosen
 - **References:** Tremor's KPI card (a brand-color accent bar on one side, `decoration="top"`); Shopify Polaris (color on small indicators rather than whole surfaces; a warning color always with an icon).
 - **Choice:** three separate cards, each with a 3 px top accent and a tinted icon chip: teal for active clients, amber (warning role) for need attention, purple for the top-5 share, whose bar also fills purple. "Of which N churned" is a small red badge with its dot. Numbers and labels stay neutral (WCAG AA checked with axe in light and dark). Dark mode has its own tints.
 - **Rule change:** this relaxes "color only for status" (Level 1 design) for the summary banner only. Elsewhere color is still used only for status.
+
+## Round 4 (owner request, 2026-12-17): production and stage together
+
+### S-01 Linking production clients to their stage accounts
+- **Evidence:** BigQuery has no shared organization ID (`INFORMATION_SCHEMA`: only `organization_name` in every table). Since 2025 there are 78 production and 618 stage account names.
+- **Method:** names normalized (stage suffix `__12345`, "UAT", "live bundle", "CF", "test" and case removed), candidates generated, then every pair reviewed. The result is an explicit list, `STAGE_ACCOUNTS` in `lib/clients/client-accounts.ts` (41 production clients). BankFAB to FAB added as the owner named it; ABCBank to Bank ABC added (same words, production stopped Feb 2025, stage still used).
+- **Left out (owner check):** Dahab Masr to Madinet_Masr_UAT (only "Masr" shared); Raya to RayaTrade and Rayashop (maybe other Raya companies); Safe live bundle to investinsafe; Sylndr to sylnder_UAT (spelling); Paymob's stage account is linked to Paymob_V1 only, not Paymob_V2.
+
+### S-02 "Stage only" instead of churned
+- **Choice:** a client with no production calls for 60 days or more (churned by U-01) whose linked stage accounts were used within those 60 days is "Stage only": amber, counted under need attention as "N stage only" in the banner (filters the list with `?show=stage`), not churned. Sentence: "No production calls for 62 days; stage calls until 16 Dec 2026". Stage use comes from the lifetime query run for stage (cached, about 1.7 GB per uncached run).
+- **Default view on 2026-12-16:** BankFAB, Khazna and Rabbit_live_bundle are Stage only; churned went from 14 to 11.
+
+### S-03 Production and stage charts on the client page
+- The client page shows the production chart and, for clients with linked stage accounts, a stage chart under it on the same dates (titles "Production: daily transactions (N in this period)" and "Stage: ..."). Both also show when production had no calls in the period. Stage data reuses the Failures query run for stage (same cache as `/failures?env=stage`).
+
+### S-04 Owner answers on the uncertain matches (2026-12-17)
+- Paymob: the stage account "Paymob" counts for both Paymob_V1 and Paymob_V2; V1 and V2 stay separate clients.
+- Sylndr to sylnder_UAT__32838: linked (same client, spelling differs).
+- Safe live bundle to investinsafe__88624: linked.
+- Raya to RayaTrade and Rayashop: kept separate, not linked.
+- Dahab Masr to Madinet_Masr_UAT: not the same client, not linked.
