@@ -32,7 +32,7 @@ export function ServiceAttentionCards({ signals }: { signals: ServiceSignal[] })
           <button
             type="button"
             className={`pp-focus ${c.card} ${p.cardButton}`}
-            style={{ animationDelay: `${i * 40}ms` }}
+            style={{ animationDelay: `${i * 30}ms` }}
             onClick={() => jumpToRow(s.service)}
             data-testid="service-card"
             data-service={s.service}

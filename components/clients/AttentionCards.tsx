@@ -25,9 +25,9 @@ export function AttentionCards({ clients, flaggedCount, hrefFor, onSeeAll }: Pro
       <ul className={c.cards} aria-label="Clients that need attention" data-testid="attention-cards">
         {clients.map((cl, i) => (
           <li key={cl.id} className={c.cardItem}>
-            <Link href={hrefFor(cl)} className={`pp-focus ${c.card}`} style={{ animationDelay: `${i * 40}ms` }} data-testid="attention-card">
+            <Link href={hrefFor(cl)} className={`pp-focus ${c.card}`} style={{ animationDelay: `${i * 30}ms` }} data-testid="attention-card">
               <span className={c.cardName}>
-                <span className={`${c.dot} ${cl.status === "at_risk" ? c.dotRisk : c.dotWatch}`} aria-hidden="true" />
+                <span className={`${c.dot} ${cl.status === "declining" ? c.dotWatch : c.dotRisk}`} aria-hidden="true" />
                 <span className="pp-sr-only">{STATUS_LABEL[cl.status]}: </span>
                 <span data-client-name={cl.name}>{cl.name}</span>
               </span>

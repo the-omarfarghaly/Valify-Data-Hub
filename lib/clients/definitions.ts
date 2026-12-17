@@ -15,6 +15,10 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
     title: "Status",
     items: [
       {
+        term: STATUS_LABEL.churned,
+        text: `No calls for ${cfg.churnDays} days or more. Clients that stopped up to ${cfg.churnLookbackDays} days before the end of the selected period are listed.`,
+      },
+      {
         term: STATUS_LABEL.at_risk,
         text: `The success rate dropped by ${cfg.qualityDropPts} percentage points or more, the client had no traffic for ${cfg.silentDays} days or more, or volume dropped ${cfg.volumeDropRisk}% or more.`,
       },
@@ -77,3 +81,9 @@ export const CLIENTS_DEFINITIONS: DefinitionGroup[] = [
     ],
   },
 ];
+
+/** One plain text for the Status column note: what each status means and how it is decided. */
+export function statusRuleText(): string {
+  const status = CLIENTS_DEFINITIONS[0].items.map((i) => `${i.term}: ${i.text}`).join(" ");
+  return `Each client is compared with the previous period of the same length. ${status}`;
+}

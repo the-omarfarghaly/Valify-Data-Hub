@@ -72,3 +72,13 @@ Same frame. H1 with the client name. A short list: Importance, API or SDK, Volum
 ## Definitions page (`/definitions`)
 
 Shared frame with a lead line, as other pages. One section per page; this work adds "Clients Portfolio": statuses, signals, importance, the date comparison, active clients, volume, success rate, API or SDK. Every number comes from `clients.config.ts`.
+
+## Round 3 changes (2026-12-17, decisions U-01 to U-05)
+
+- Block 2 is now a summary banner (three large numbers, filters on "need attention" and "of which N churned", top-5 share bar).
+- New status Churned (no calls for 60 days or more), red with a clock icon.
+- Table: a muted Rank column first; Status header note; a Services filter (popover list of checkboxes) beside the importance filter.
+- Stagger 30 ms per item (transitions skill).
+
+
+- Summary banner restyled as three KPI cards with brand-colored top accents and icon chips (decision U-06).

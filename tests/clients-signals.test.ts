@@ -116,3 +116,15 @@ describe("signals for one service (Client Profile)", () => {
     expect(s).toEqual({ id: "goneSilent", label: "Service stopped", severity: "risk", sentence: "No traffic for ocr in the last 9 days" });
   });
 });
+
+describe("churned", () => {
+  it("a client with no calls for 60 days or more is Churned, whatever its earlier volume", () => {
+    const r = evaluate(facts({ previous: { calls: 40, successful: 40 }, current: { calls: 0, successful: 0 }, lastActiveDay: "2026-10-14" }));
+    expect(r.status).toBe("churned");
+    expect(r.signals[0].sentence).toBe("No traffic for 62 days");
+  });
+
+  it("59 days without calls is still At risk, not Churned", () => {
+    expect(evaluate(facts({ current: { calls: 0, successful: 0 }, lastActiveDay: "2026-10-17" })).status).toBe("at_risk");
+  });
+});

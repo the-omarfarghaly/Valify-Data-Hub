@@ -1,6 +1,7 @@
 /**
- * Browser-side view of the client list: search, importance filter, flagged-only, sort. All kept in
- * the URL (?q=&importance=&show=flagged&sort=&dir=) next to the server filters, so views can be shared.
+ * Browser-side view of the client list: search, importance filter, flagged or churned only, services,
+ * sort. All kept in the URL (?q=&importance=&show=flagged|churned&services=a,b&sort=&dir=) next to the
+ * server filters, so views can be shared.
  */
 import { isFlagged, type PortfolioClient } from "./portfolio";
 import { TIER_ORDER, type Tier } from "./tier";
@@ -21,22 +22,28 @@ export type SortDir = "asc" | "desc";
 export interface ViewState {
   q: string;
   importance: ImportanceFilter;
-  flagged: boolean;
+  /** All clients, only those needing attention, or only churned ones. */
+  show: "all" | "flagged" | "churned";
+  /** Service names (stored); a client shows when it used any of them in the range. Empty: all. */
+  services: string[];
   sort: SortKey;
   dir: SortDir;
 }
 
 /** First click on a heading: Client A to Z, Importance High first, Volume highest first. */
 const FIRST_DIR: Record<SortKey, SortDir> = { client: "asc", importance: "asc", volume: "desc" };
-const DEFAULT: ViewState = { q: "", importance: "all", flagged: false, sort: "volume", dir: "desc" };
-const VIEW_KEYS = ["q", "importance", "show", "sort", "dir"];
+const DEFAULT: ViewState = { q: "", importance: "all", show: "all", services: [], sort: "volume", dir: "desc" };
+const VIEW_KEYS = ["q", "importance", "show", "services", "sort", "dir"];
 
 export function parseView(p: URLSearchParams): ViewState {
   const importance = IMPORTANCE_FILTERS.find((f) => f.id === p.get("importance"))?.id ?? DEFAULT.importance;
   const sort = (["client", "importance", "volume"] as const).find((k) => k === p.get("sort")) ?? DEFAULT.sort;
   const dirP = p.get("dir");
   const dir: SortDir = dirP === "asc" || dirP === "desc" ? dirP : FIRST_DIR[sort];
-  return { q: (p.get("q") ?? "").slice(0, 100), importance, flagged: p.get("show") === "flagged", sort, dir };
+  const showP = p.get("show");
+  const show = showP === "flagged" || showP === "churned" ? showP : "all";
+  const services = (p.get("services") ?? "").split(",").map((x) => x.trim()).filter((x) => x && x.length <= 80).slice(0, 30);
+  return { q: (p.get("q") ?? "").slice(0, 100), importance, show, services, sort, dir };
 }
 
 /** The current query string with the view written in, defaults left out. Without "?". */
@@ -45,7 +52,8 @@ export function viewToSearch(v: ViewState, current: URLSearchParams): string {
   for (const k of VIEW_KEYS) q.delete(k);
   if (v.q) q.set("q", v.q);
   if (v.importance !== "all") q.set("importance", v.importance);
-  if (v.flagged) q.set("show", "flagged");
+  if (v.show !== "all") q.set("show", v.show);
+  if (v.services.length) q.set("services", v.services.join(","));
   if (v.sort !== DEFAULT.sort || v.dir !== DEFAULT.dir) {
     q.set("sort", v.sort);
     q.set("dir", v.dir);
@@ -75,7 +83,13 @@ export function applyView(clients: PortfolioClient[], v: ViewState): PortfolioCl
     volume: (a, b) => sign * (a.totalVolume - b.totalVolume) || a.name.localeCompare(b.name),
   };
   return clients
-    .filter((c) => matchesQuery(c, v.q) && (!tier || c.tier === tier) && (!v.flagged || isFlagged(c)))
+    .filter(
+      (c) =>
+        matchesQuery(c, v.q) &&
+        (!tier || c.tier === tier) &&
+        (v.show === "all" || (v.show === "churned" ? c.status === "churned" : isFlagged(c))) &&
+        (v.services.length === 0 || c.services.some((s) => v.services.includes(s.name))),
+    )
     .sort(compare[v.sort]);
 }
 

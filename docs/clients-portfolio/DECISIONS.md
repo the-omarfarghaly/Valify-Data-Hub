@@ -74,3 +74,30 @@ Choices made while building without the owner present. Each says what was chosen
 ## Owner answers (2026-12-16)
 - **C-02, Nawy and Valify accounts:** keep them as separate clients. No change needed.
 - **C-17, service display names:** yes. The Clients pages now show the display names the Journey page already used, moved to one shared list in `config/services.ts` (Client Profile decision P-13).
+
+## Round 3 (owner requests, 2026-12-17)
+
+### U-01 Churned: no calls for 60 days or more
+- **Market:** no industry standard. Closest published rules: Zapier counts a user churned after 28 days with no successful use following earlier activity; Amplitude describes 30-day windows; Stripe says each business must define its own.
+- **Valify data (production, 2024-01-01 to 2026-12-16, account names in lower case):** of clients quiet for 30 days or more, about half came back (28 spells ended in a return, 33 clients still quiet); at 60 days about a third (13 against 29); at 90 days about a fifth (7 against 26). 30 days would mislabel about half; 60 marks clients that mostly do not return.
+- **Choice:** `churnDays: 60` in `clients.config.ts`. Churned is a status of its own (red, clock icon) and counts under "need attention". Clients whose last call (all time, grouped across account names) was 60 to 365 days before the end of the range are listed even with no calls in either period (`churnLookbackDays: 365`). Applies to clients, not to single services (those keep "Service stopped").
+- **Data:** the lifetime query now feeds the Clients Portfolio too (shared cache with the Client Profile, about 1.7 GB per uncached run).
+- **Note:** test accounts that stopped (for example `Android_Testing`) are counted like any client.
+
+### U-02 Rank
+- A first column, small and muted: rank by volume in the selected range among all clients (1 is the largest). Fixed per client, so it stays the same while searching or filtering. Header note explains it.
+
+### U-03 Service filter
+- A "Services" button next to the importance filter opens a list of checkboxes (a popover: nothing on the page moves) with each service's display name and how many clients use it. A client shows when it used any selected service in the range. Kept in the URL (`?services=a,b`). Escape or a click outside closes it.
+
+### U-04 Summary banner
+- The summary line became a banner card: three large numbers (30 px, the H1 size, so still three text sizes) with labels: active clients; need attention, with "of which N churned"; share of volume from the top 5 clients, with a thin neutral bar. "Need attention" and "of which N churned" filter the list. Motion (motion and transitions skills): the three stats fade in 30 ms apart, digits roll, the bar scales (transform only, 300 ms) from its last value; reduced motion shows everything at once. Card stagger went from 40 to 30 ms per the transitions skill.
+
+### U-05 Status note
+- The Status column header has an "i" note listing every status and its rule, built from the same text as the Definitions page (`statusRuleText`).
+
+### U-06 Colored summary cards (owner, 2026-12-17)
+- **Request:** the three summary numbers should be more colored, after successful dashboard summary panels.
+- **References:** Tremor's KPI card (a brand-color accent bar on one side, `decoration="top"`); Shopify Polaris (color on small indicators rather than whole surfaces; a warning color always with an icon).
+- **Choice:** three separate cards, each with a 3 px top accent and a tinted icon chip: teal for active clients, amber (warning role) for need attention, purple for the top-5 share, whose bar also fills purple. "Of which N churned" is a small red badge with its dot. Numbers and labels stay neutral (WCAG AA checked with axe in light and dark). Dark mode has its own tints.
+- **Rule change:** this relaxes "color only for status" (Level 1 design) for the summary banner only. Elsewhere color is still used only for status.

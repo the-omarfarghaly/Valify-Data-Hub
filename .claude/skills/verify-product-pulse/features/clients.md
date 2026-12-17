@@ -20,9 +20,13 @@ Nav "Clients". Press "/" and type a name to find a client; click a card or a row
 | `clients-tooltip` | focusing a `status-pill` shows the reason sentence |
 | `clients-mobile` | 375 px: no page-wide scroll, cards in one column |
 | `clients-dark` | dark theme screenshot and axe |
+| `clients-rank` | the rank of a client stays the same while searching |
+| `clients-service-filter` | the Services list filters to clients using Phone OTP (`?services=otp`); Escape closes it |
+| `clients-churned` | "of which N churned" lists exactly N Churned clients (90 days) |
+| `clients-status-note` | the Status note explains every status with its numbers |
 | `clients-no-flags-synthetic` | the no-flags line; needs the synthetic server (below); skipped by `all` |
 
-Stable handles: `data-testid` `client-search`, `range-30d`, `range-90d`, `range-custom`, `range-apply`, `env-production`, `env-stage`, `summary-line`, `attention-card`, `see-all-flagged`, `no-flags`, `importance-all|high|medium|low`, `sort-client|importance|volume`, `client-row`, `services-toggle`, `status-pill`, `no-match`, `page-next`, `client-facts`, `link-failures`, `link-journey`, `back-to-clients`. Client names carry `data-client-name`.
+Stable handles: `data-testid` `summary-banner`, `banner-flagged`, `banner-churned`, `client-rank`, `client-importance`, `client-services`, `client-volume`, `service-filter`, `service-filter-list`, `service-option` (`data-service`), `client-search`, `range-30d`, `range-90d`, `range-custom`, `range-apply`, `env-production`, `env-stage`, `summary-line`, `attention-card`, `see-all-flagged`, `no-flags`, `importance-all|high|medium|low`, `sort-client|importance|volume`, `client-row`, `services-toggle`, `status-pill`, `no-match`, `page-next`, `client-facts`, `link-failures`, `link-journey`, `back-to-clients`. Client names carry `data-client-name`.
 
 ## Gotchas
 - Fixtures needed with `PP_TODAY=2026-12-16`: production `clients` for 16 Nov to 15 Dec, 17 Sep to 15 Dec and 25 Nov to 6 Dec 2026 (importance window 17 Sep to 15 Dec), and `clients-integration` for 17 Sep to 15 Dec. Without them the page shows "The client data could not be loaded." and the log names the missing key.

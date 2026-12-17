@@ -11,6 +11,14 @@ export const clientsConfig = {
   qualityDropPts: 2,
   /** No traffic for this many days or more, after being active: "At risk". */
   silentDays: 7,
+  /**
+   * Churned: no calls for this many days or more. Market practice is 28 to 30 days (Zapier, Amplitude);
+   * Valify data (2024 to 2026) shows about half of clients quiet for 30 days come back, against about
+   * a third at 60 days, so 60 (decision U-01).
+   */
+  churnDays: 60,
+  /** Churned clients are listed when their last call is at most this many days before the range end. */
+  churnLookbackDays: 365,
   /** A client needs at least this many calls in the previous period to be judged. */
   minPrevVolume: 100,
   /** The summary line names the volume share of this many largest clients ("Top 5 clients"). */

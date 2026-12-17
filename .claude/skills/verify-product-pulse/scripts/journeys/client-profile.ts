@@ -14,9 +14,11 @@ export const clientProfileJourneys: Record<string, Journey> = {
     const card = page.getByTestId("attention-card").first();
     const name = (await card.locator("[data-client-name]").innerText()).trim();
     await card.click();
-    await page.getByTestId("profile-summary").waitFor();
+    // A churned client's page shows the no-transactions state instead of the summary line.
+    await page.locator('[data-testid="profile-summary"], [data-testid="client-no-traffic"]').first().waitFor();
     check((await page.getByRole("heading", { level: 1 }).innerText()) === name, `a Level 1 card opens ${name}`);
-    check(SUMMARY.test(await page.getByTestId("profile-summary").innerText()), "summary line reads as specified");
+    const summary = page.getByTestId("profile-summary");
+    check((await summary.count()) === 0 || SUMMARY.test(await summary.innerText()), "summary line reads as specified, or the client has no calls in the period");
   },
 
   "profile-from-search": async (ctx) => {
@@ -51,7 +53,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
 
   "profile-healthy": async ({ page, base, check, shot }) => {
     await open(page, `${base}/clients?q=klivvr`);
-    await page.locator("[data-testid=client-row] td:nth-child(2)").first().click();
+    await page.getByTestId("client-importance").first().click();
     await page.waitForURL(/\/clients\/klivvr\?q=klivvr/);
     await page.getByTestId("no-signals").waitFor();
     check((await page.getByTestId("no-signals").innerText()) === "Nothing needs attention for this client in this period.", "healthy client: no cards, one muted line");
@@ -122,7 +124,7 @@ export const clientProfileJourneys: Record<string, Journey> = {
   "profile-back": async ({ page, base, check, shot }) => {
     const level1 = "range=90d&q=nawy&importance=low&sort=client&dir=asc";
     await open(page, `${base}/clients?${level1}`);
-    await page.locator("[data-testid=client-row] td:nth-child(2)").first().click();
+    await page.getByTestId("client-importance").first().click();
     await page.waitForURL(/\/clients\/nawy/);
     await page.getByTestId("back-to-clients").click();
     await page.waitForURL(new RegExp(`/clients\\?${level1.replace(/[?&]/g, (m) => `\\${m}`)}$`));

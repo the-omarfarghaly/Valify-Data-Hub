@@ -4,7 +4,9 @@
  */
 import type { DateRange } from "@/lib/data/service-performance-types";
 import { periodStats } from "@/lib/data/service-performance-types";
+import { addDays, cairoDate } from "@/lib/dates";
 import { clientKey, isHandoverKey, slugify } from "./client-accounts";
+import type { LifetimeRow } from "./identity";
 import { clientsConfig } from "./clients.config";
 import { evaluate, type ClientStatus, type Signal } from "./signals";
 import { assignTiers, TIER_ORDER, type Tier } from "./tier";
@@ -53,11 +55,15 @@ export interface PortfolioClient {
   services: ClientService[];
   lastActiveAt: string | null;
   integrationType: IntegrationType;
+  /** 1 for the client with the most calls in the range. Fixed, so it stays the same when the list is filtered. */
+  rank: number;
 }
 
 export interface PortfolioSummary {
   activeClients: number;
   flaggedCount: number;
+  /** Clients needing attention that churned (no calls for churnDays or more). */
+  churnedCount: number;
   /** Share of the selected range's volume made by the largest clients (topShareCount), 0 to 100. null with no volume. */
   top5VolumeShare: number | null;
 }
@@ -75,6 +81,8 @@ interface Acc {
   lastDay: string | null;
   lastAt: string | null;
   sdk: boolean;
+  /** Added from the lifetime list: no calls in either period, last call churnDays to churnLookbackDays ago. */
+  churned?: boolean;
 }
 
 const max = (a: string | null, b: string | null) => (a === null ? b : b === null ? a : a > b ? a : b);
@@ -83,6 +91,8 @@ export function buildPortfolio(
   rows: ClientRow[],
   sdkAccounts: string[],
   { range, days }: { range: DateRange; days: number },
+  /** First and last call per account name, all time: adds clients that churned 60 to 365 days ago. */
+  lifetime: LifetimeRow[] = [],
 ): { clients: PortfolioClient[]; summary: PortfolioSummary; tiers: Record<string, Tier>; sdkKeys: string[] } {
   const sdk = new Set(sdkAccounts.map((a) => clientKey(a).key));
   const groups = new Map<string, Acc>();
@@ -110,9 +120,10 @@ export function buildPortfolio(
     g.lastAt = max(g.lastAt, r.last_at);
   }
 
+  addChurned(groups, lifetime, range, sdk);
   const tiers = assignTiers(new Map([...groups.values()].map((g) => [g.key, g.tier])));
   const listed = [...groups.values()]
-    .filter((g) => g.cur.calls > 0 || g.prev.calls > 0)
+    .filter((g) => g.cur.calls > 0 || g.prev.calls > 0 || g.churned)
     .sort((a, b) => b.cur.calls - a.cur.calls || a.key.localeCompare(b.key));
 
   const usedIds = new Set<string>();
@@ -139,8 +150,10 @@ export function buildPortfolio(
         .map(([name, volume]) => ({ name, volume, sharePct: (volume / g.cur.calls) * 100 })),
       lastActiveAt: g.lastAt,
       integrationType: g.sdk ? "sdk" : "api",
+      rank: 0,
     };
   });
+  clients.forEach((c, i) => (c.rank = i + 1));
 
   const total = clients.reduce((a, c) => a + c.totalVolume, 0);
   const top5 = clients.slice(0, clientsConfig.topShareCount).reduce((a, c) => a + c.totalVolume, 0);
@@ -152,16 +165,17 @@ export function buildPortfolio(
     summary: {
       activeClients: clients.filter((c) => c.totalVolume > 0).length,
       flaggedCount: clients.filter(isFlagged).length,
+      churnedCount: clients.filter((c) => c.status === "churned").length,
       top5VolumeShare: total > 0 ? (top5 / total) * 100 : null,
     },
   };
 }
 
-export const isFlagged = (c: PortfolioClient) => c.status === "at_risk" || c.status === "declining";
+export const isFlagged = (c: PortfolioClient) => c.status === "churned" || c.status === "at_risk" || c.status === "declining";
 
 /** Flagged clients for the cards: most important first, then most severe, then largest. */
 export function attentionClients(clients: PortfolioClient[], limit: number): PortfolioClient[] {
-  const severity = (c: PortfolioClient) => (c.status === "at_risk" ? 0 : 1);
+  const severity = (c: PortfolioClient) => (c.status === "declining" ? 1 : 0);
   return clients
     .filter(isFlagged)
     .sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || severity(a) - severity(b) || b.tierVolume - a.tierVolume || a.name.localeCompare(b.name))
@@ -191,4 +205,28 @@ function uniqueId(base: string, used: Set<string>): string {
   for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
   used.add(id);
   return id;
+}
+
+/** Add clients with no calls in either period whose last call (all time) was churnDays to churnLookbackDays ago. */
+function addChurned(groups: Map<string, Acc>, lifetime: LifetimeRow[], range: DateRange, sdk: Set<string>) {
+  const latest = new Map<string, { name: string; fixed: boolean; account: string; at: string }>();
+  for (const r of lifetime) {
+    const { key, name } = clientKey(r.account);
+    const seen = latest.get(key);
+    if (!seen || r.last_at > seen.at) latest.set(key, { name, fixed: isHandoverKey(key), account: r.account.trim(), at: r.last_at });
+  }
+  const newest = addDays(range.end, -clientsConfig.churnDays);
+  const oldest = addDays(range.end, -clientsConfig.churnLookbackDays);
+  for (const [key, l] of latest) {
+    const day = cairoDate(l.at);
+    const g = groups.get(key);
+    if (g && (g.cur.calls > 0 || g.prev.calls > 0)) continue;
+    if (day > newest || day < oldest) continue;
+    groups.set(key, {
+      ...(g ?? { key, name: l.name, fixedName: l.fixed, accounts: new Map([[l.account, [0, 0]]]), services: new Map(), cur: { calls: 0, successful: 0 }, prev: { calls: 0, successful: 0 }, tier: 0, sdk: sdk.has(key) }),
+      lastDay: day,
+      lastAt: l.at,
+      churned: true,
+    });
+  }
 }
