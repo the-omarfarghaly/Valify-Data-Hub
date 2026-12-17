@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AlertIcon, PieIcon, UsersIcon } from "@/components/pulse/icons";
 import { clientsConfig } from "@/lib/clients/clients.config";
 import { formatCount, formatPercent } from "@/lib/clients/format";
 import type { PortfolioSummary } from "@/lib/clients/portfolio";
@@ -34,13 +35,19 @@ export function SummaryBanner({ summary, onShow }: Props) {
 
   return (
     <section className={c.banner} aria-label="Summary" data-testid="summary-banner">
-      <div className={c.stat} style={{ animationDelay: "0ms" }}>
+      <div className={`${c.stat} ${c.toneTeal}`} style={{ animationDelay: "0ms" }}>
+        <span className={c.chip}>
+          <UsersIcon className={c.chipIcon} />
+        </span>
         <span className={c.statNumber}>
           <RollingNumber slot="active" text={formatCount(active)} />
         </span>
         <span className={c.statLabel}>active {active === 1 ? "client" : "clients"}</span>
       </div>
-      <div className={c.stat} style={{ animationDelay: "30ms" }}>
+      <div className={`${c.stat} ${c.toneAmber}`} style={{ animationDelay: "30ms" }}>
+        <span className={c.chip}>
+          <AlertIcon className={c.chipIcon} />
+        </span>
         <button type="button" className={`pp-btn pp-focus ${c.statButton}`} onClick={() => onShow("flagged")} data-testid="banner-flagged">
           <span className={c.statNumber}>
             <RollingNumber slot="flagged" text={formatCount(flagged)} />
@@ -55,7 +62,10 @@ export function SummaryBanner({ summary, onShow }: Props) {
         )}
       </div>
       {share !== null && (
-        <div className={c.stat} style={{ animationDelay: "60ms" }}>
+        <div className={`${c.stat} ${c.tonePurple}`} style={{ animationDelay: "60ms" }}>
+          <span className={c.chip}>
+            <PieIcon className={c.chipIcon} />
+          </span>
           <span className={c.statNumber}>
             <RollingNumber slot="top5" text={formatPercent(share)} />
           </span>

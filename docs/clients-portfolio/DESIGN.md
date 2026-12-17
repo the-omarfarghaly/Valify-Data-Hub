@@ -80,3 +80,5 @@ Shared frame with a lead line, as other pages. One section per page; this work a
 - Table: a muted Rank column first; Status header note; a Services filter (popover list of checkboxes) beside the importance filter.
 - Stagger 30 ms per item (transitions skill).
 
+
+- Summary banner restyled as three KPI cards with brand-colored top accents and icon chips (decision U-06).

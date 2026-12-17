@@ -95,3 +95,9 @@ Choices made while building without the owner present. Each says what was chosen
 
 ### U-05 Status note
 - The Status column header has an "i" note listing every status and its rule, built from the same text as the Definitions page (`statusRuleText`).
+
+### U-06 Colored summary cards (owner, 2026-12-17)
+- **Request:** the three summary numbers should be more colored, after successful dashboard summary panels.
+- **References:** Tremor's KPI card (a brand-color accent bar on one side, `decoration="top"`); Shopify Polaris (color on small indicators rather than whole surfaces; a warning color always with an icon).
+- **Choice:** three separate cards, each with a 3 px top accent and a tinted icon chip: teal for active clients, amber (warning role) for need attention, purple for the top-5 share, whose bar also fills purple. "Of which N churned" is a small red badge with its dot. Numbers and labels stay neutral (WCAG AA checked with axe in light and dark). Dark mode has its own tints.
+- **Rule change:** this relaxes "color only for status" (Level 1 design) for the summary banner only. Elsewhere color is still used only for status.

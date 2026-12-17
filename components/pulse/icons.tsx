@@ -102,3 +102,22 @@ export function SearchIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function UsersIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" className={className}>
+      <circle cx="6" cy="5.5" r="2.5" />
+      <path d="M1.5 13.5c.6-2.4 2.3-3.5 4.5-3.5s3.9 1.1 4.5 3.5" />
+      <path d="M10.5 3.2a2.5 2.5 0 0 1 0 4.6M12 10.3c1.3.4 2.1 1.5 2.5 3.2" />
+    </svg>
+  );
+}
+
+export function PieIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" className={className}>
+      <path d="M8 2a6 6 0 1 0 6 6H8V2Z" />
+      <path d="M10 1.5A5 5 0 0 1 14.5 6H10V1.5Z" />
+    </svg>
+  );
+}
