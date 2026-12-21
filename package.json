@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "tsx scripts/db-migrate.ts && next build --turbopack",
+    "db:migrate": "tsx scripts/db-migrate.ts",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -12,21 +13,24 @@
   },
   "dependencies": {
     "@google-cloud/bigquery": "^9.6.1",
-    "next": "15.5.29",
+    "better-auth": "^1.7.31",
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "axe-core": "^4.10.3",
     "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "eslint-config-next": "^15.5.31",
     "tsx": "^4.20.6",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

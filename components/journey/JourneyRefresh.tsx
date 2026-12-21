@@ -1,25 +1,10 @@
-"use client";
+import { getIdentity } from "@/lib/auth/guard";
+import { canRefresh } from "@/lib/auth/rules";
+import { JourneyRefreshClient } from "./JourneyRefreshClient";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { refreshJourney } from "@/app/journey/actions";
-import s from "@/components/pulse/pulse.module.css";
-
-/**
- * Runs the Journey queries in BigQuery now (decision D-21). Unlike Service Performance, a browser
- * reload does not refresh: each run scans about 44.8 GB.
- */
-export function JourneyRefresh() {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const refresh = () =>
-    startTransition(async () => {
-      await refreshJourney();
-      router.refresh();
-    });
-  return (
-    <button type="button" className={`pp-btn ${s.linkBtn}`} disabled={pending} onClick={refresh} aria-live="polite">
-      {pending ? "Refreshing from BigQuery, about a minute" : "Refresh now"}
-    </button>
-  );
+/** Admins and super admins only, like Service Performance's refresh. The action checks again. */
+export async function JourneyRefresh() {
+  const id = await getIdentity();
+  if (id.state !== "ok" || !canRefresh(id.role)) return null;
+  return <JourneyRefreshClient />;
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertAccess } from "@/lib/auth/guard";
 import { getCodeDetail, type CodeDetail } from "@/lib/data/failures";
 import { ENVIRONMENTS, type Environment } from "@/lib/data/service-performance-types";
 
@@ -16,6 +17,7 @@ export async function loadCodeDetail(
   service: string,
   key: string,
 ): Promise<CodeDetail | null> {
+  await assertAccess();
   if (!ENVIRONMENTS.includes(env) || !ISO_DATE.test(start) || !ISO_DATE.test(end) || key.length > 100) {
     throw new Error("Invalid detail request");
   }

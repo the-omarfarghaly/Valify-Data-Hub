@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import { Suspense } from "react";
 import { ClientsResults } from "@/components/clients/ClientsSections";
 import { ClientsLoading } from "@/components/clients/ClientsStates";
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ClientsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAccess("/clients");
   const today = todayCairo();
   const filters = parseClientsUrl(await searchParams, today);
   const key = `${filters.env}:${filters.range.start}:${filters.range.end}`;

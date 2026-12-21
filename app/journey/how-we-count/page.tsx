@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import Link from "next/link";
 import { SOURCE_NOTE } from "@/lib/journey/copy";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
@@ -7,6 +8,8 @@ import s from "@/components/pulse/pulse.module.css";
 import j from "@/components/journey/journey.module.css";
 
 export const metadata: Metadata = { title: "How we count: Journey: Product Pulse" };
+// Checked per request: who is signed in decides whether the page shows.
+export const dynamic = "force-dynamic";
 
 const t = journeyThresholds;
 
@@ -42,7 +45,8 @@ const ITEMS: { term: string; text: string }[] = [
   },
 ];
 
-export default function HowWeCount() {
+export default async function HowWeCount() {
+  await requireAccess("/journey/how-we-count");
   return (
     <div className={s.page}>
       <PulseHeader

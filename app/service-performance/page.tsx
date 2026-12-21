@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import { Suspense } from "react";
 import { PulseHeader } from "@/components/pulse/PulseHeader";
 import { Results, UpdatedLine, UpdatedLineFallback } from "@/components/service-performance/DataSections";
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ServicePerformancePage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAccess("/service-performance");
   const today = todayCairo();
   const params = await searchParams;
   const { env, period, range } = parseFilters(params, today);

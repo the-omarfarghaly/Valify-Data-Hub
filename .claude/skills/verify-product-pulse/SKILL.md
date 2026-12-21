@@ -28,6 +28,7 @@ error state and the log says `No local fixture ... <key>.json`.
 
 - Runs `npx next dev -p 3100` in its own session with `PP_FIXTURE_DIR=./fixtures`.
 - Ready signal: `READY http://localhost:3100 ...`, printed only once `/service-performance` returns HTML with an `<h1>`.
+- Sign-in is skipped as `PP_DEV_USER` (default `verify@valify.me:super`). Set `PP_DEV_USER=name@valify.me:viewer` to check what a viewer sees (no Refresh, no Settings). Ignored in production builds. `/settings` also needs `DATABASE_URL` (a local Postgres is enough; run `npm run db:migrate` first).
 - Pin "today" on every page with `PP_TODAY=YYYY-MM-DD` (dev only, in `todayCairo`), so default ranges match saved fixtures after Cairo midnight.
 - One instance per checkout: two dev servers share `.next/cache`. The script refuses if another `next dev` is running, and clears the data cache (`.next/cache/fetch-cache`) so results come from this run's fixtures.
 

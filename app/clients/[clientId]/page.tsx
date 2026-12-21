@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import { Suspense } from "react";
 import { ProfileLoading } from "@/components/client-profile/ProfileLoading";
 import { ProfileSections } from "@/components/client-profile/ProfileSections";
@@ -19,6 +20,7 @@ type Props = {
 
 /** Client Profile (Level 2): what is going on with this client, and where to look next. */
 export default async function ClientPage({ params, searchParams }: Props) {
+  await requireAccess("/clients");
   const today = todayCairo();
   const [{ clientId }, query] = await Promise.all([params, searchParams]);
   const filters = parseClientsUrl(query, today);

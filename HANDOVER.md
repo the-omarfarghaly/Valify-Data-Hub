@@ -451,11 +451,47 @@ If key creation is blocked by org policy (`iam.disableServiceAccountKeyCreation`
 - A Vercel token is saved as a network secret on the Claude cloud environment "Valify-Data-Hub" (host `api.vercel.com`). It can read the user but **cannot create projects or list teams**, and it did not see the owner's project, so it is not useful for deploys. Create a token with full scope for the right team if a Claude session should deploy.
 - Pushes to the linked branch deploy automatically if the project is linked to `claude/zen-curie-ygc18s`. Otherwise use Deployments, then Redeploy.
 - Environment variables only apply to new deployments.
-- **Turn on Deployment Protection** (Settings, Deployment Protection, Vercel Authentication): the page exposes internal volumes and runs queries as the owner.
+- **Deployment Protection** (Settings, Deployment Protection, Vercel Authentication) is still worth turning on for preview URLs. On Hobby it does not cover the production domain; the sign-in in 7.5 protects production.
+
+### 7.5 Sign-in and access (built 2026-12-21)
+
+**What people see.** Every page needs sign-in with a Valify Google account. Only verified `@valify.me` accounts can sign in, and only people on the access list (or super admins) see any page. Access is all pages or nothing.
+
+| Role | Set where | Can |
+|---|---|---|
+| Super admin | `SUPER_ADMIN_EMAIL` in Vercel | Everything; add, change and remove admins. Cannot be removed from the UI. |
+| Admin | Settings | All pages, Refresh now (BigQuery), add, pause and remove viewers, approve requests. |
+| Viewer | Settings | All pages. No Refresh, no Settings. Fresh data still comes from the 12-hour cache and the weekly cron. |
+
+People who sign in without access see `/no-access` and can request access; requests appear in Settings. Settings also shows the activity log (sign-ins, refused sign-ins, every access change).
+
+**How it is built.**
+- Better Auth (`lib/auth/options.ts`, `lib/auth/auth.ts`) with Google only and `hd=valify.me` (Better Auth checks the hosted domain claim), plus our own check of a verified `@valify.me` email before a user or session is created.
+- Postgres (Neon, `DATABASE_URL`): Better Auth tables plus `pp_access`, `pp_access_request`, `pp_audit` (`lib/auth/schema.ts`). `npm run build` runs `scripts/db-migrate.ts` first, so each deploy creates or updates the tables. Safe to run again.
+- Sessions live in the database, with no cookie cache, so pausing or removing someone signs them out on their next click. A session expires after 30 days without use, and after 90 days in any case.
+- `lib/auth/guard.ts` checks every page (`requireAccess`), Settings (`requireAdmin`) and every server action (`assertAccess`, `assertRefresh`, `assertAdmin`). `middleware.ts` only redirects early when there is no cookie. It is never the only check, because Next.js middleware has been bypassed before (CVE-2025-29927, CVE-2026-44575).
+- Refresh buttons render only for admins (`RefreshButton.tsx` and `JourneyRefresh.tsx` wrap the client buttons), and the actions check the role again.
+- The weekly cron route needs `CRON_SECRET` (`lib/auth/cron.ts`); without it, the route refuses every call.
+- Security headers in `next.config.ts`: `frame-ancestors 'none'` and `X-Frame-Options: DENY` (no embedding), HSTS, `nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy`, `X-Robots-Tag: noindex`; `robots.txt` disallows everything. Keep `same-origin`: `no-referrer` makes browsers send `Origin: null` on our own POSTs, which breaks sign-in and server actions.
+- Fail closed: when any sign-in setting is missing, the sign-in page says it is not set up and every page stays locked.
+
+**Setup (owner).**
+1. Google OAuth client. In console.cloud.google.com, signed in with @valify.me, create a project under the valify.me organization (not `valify-cloud`). Google Auth Platform: app name Product Pulse, audience **Internal**. Clients: create a **Web application** client with:
+   - Authorized JavaScript origin: the production address, for example `https://<project>.vercel.app`
+   - Authorized redirect URI: the same address plus `/api/auth/callback/google`
+   If creating the project is blocked, ask IT to do these steps.
+2. Vercel, Settings, Environment Variables (Production): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_URL` (the production address, no trailing slash), `BETTER_AUTH_SECRET` and `CRON_SECRET` (random, see step 3), `SUPER_ADMIN_EMAIL` (your @valify.me address). `DATABASE_URL` comes from the Neon integration; check that it is there.
+3. Random secret in Windows PowerShell (run once for each secret):
+   `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`
+4. Redeploy. Open the site, sign in, open Settings, add people.
+
+**Preview deployments.** Google only returns to the redirect addresses registered on the client, so sign-in works on the production address only. Preview URLs stay locked, which is intended.
+
+**Local checks.** `PP_DEV_USER=email:role` skips sign-in outside production builds (the verify skill sets `verify@valify.me:super`).
 
 ### 7.4 Cost and terms
 
-Everything is $0 to the owner. BigQuery is billed to Valify. Vercel Hobby is free, but **Vercel's terms limit Hobby to non-commercial personal use**; an internal company tool may need a company Vercel team or another internal host. Raise this with IT.
+Everything is $0 to the owner. BigQuery is billed to Valify. Vercel Hobby is free, but **Vercel's terms limit Hobby to non-commercial personal use**; an internal company tool may need a company Vercel team or another internal host. Owner decision (2026-12-21): stay on Hobby for now. Recommended later: a Valify-owned Vercel Pro team.
 
 ---
 

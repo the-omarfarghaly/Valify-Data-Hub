@@ -33,7 +33,8 @@ Never commit `.env.local` or any key file. `.gitignore` already excludes them.
 
 1. In Vercel, import the GitHub repository `the-omarfarghaly/Valify-Data-Hub`. The framework preset is Next.js and the defaults work.
 2. In Project > Settings > Environment Variables, add `GOOGLE_SERVICE_ACCOUNT_KEY` (and any optional `BQ_*` overrides from `.env.example`) for Production and Preview.
-3. Every push to the production branch deploys automatically.
+3. Add the sign-in settings (`DATABASE_URL` from the Neon integration, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SUPER_ADMIN_EMAIL`, `CRON_SECRET`). Steps are in `HANDOVER.md` 7.5. Until they are set, every page stays locked.
+4. Every push to the production branch deploys automatically. The build creates or updates the sign-in tables first.
 
 CLI alternative:
 ```bash

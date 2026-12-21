@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isCronRequest } from "@/lib/auth/cron";
 import { getJourney } from "@/lib/data/journey";
 
 /**
@@ -9,7 +10,11 @@ import { getJourney } from "@/lib/data/journey";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Only Vercel's scheduler may start this run (about 44.8 GB a run).
+  if (!isCronRequest(request.headers.get("authorization"))) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const d = await getJourney();
   return NextResponse.json({ source: d.source, dataThrough: d.snapshot.dataThrough, queriedAt: d.snapshot.queriedAt, fallback: d.fallback !== null });
 }

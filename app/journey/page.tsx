@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import Link from "next/link";
 import { Footnotes, JourneyEmpty, JourneyNotice } from "@/components/journey/JourneyStates";
 import { JourneyFilters } from "@/components/journey/JourneyFilters";
@@ -24,6 +25,7 @@ export const maxDuration = 300;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function JourneyPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAccess("/journey");
   const params = await searchParams;
   const data = await getJourney();
   const { snapshot } = data;

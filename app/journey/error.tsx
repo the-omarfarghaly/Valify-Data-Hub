@@ -1,7 +1,7 @@
 "use client";
 
 import { JourneyError } from "@/components/journey/JourneyStates";
-import { PulseHeader } from "@/components/pulse/PulseHeader";
+import { PulseHeaderBase as PulseHeader } from "@/components/pulse/PulseHeaderBase";
 import s from "@/components/pulse/pulse.module.css";
 
 export default function JourneyErrorPage({ reset }: { error: Error; reset: () => void }) {

@@ -79,6 +79,13 @@
   background: var(--pp-nav-active-bg);
   color: var(--pp-nav-active-text);
 }
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 .themeBtn {
   display: inline-flex;
   align-items: center;

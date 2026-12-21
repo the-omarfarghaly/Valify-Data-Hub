@@ -21,6 +21,8 @@ cd "$ROOT"
 # this run serves its own fixtures. Only the cache is removed.
 rm -rf "$ROOT/.next/cache/fetch-cache"
 export PP_FIXTURE_DIR="${PP_FIXTURE_DIR:-$ROOT/fixtures}"
+# Sign-in is skipped in development as this user (lib/auth/rules.ts devUser). Role: super, admin or viewer.
+export PP_DEV_USER="${PP_DEV_USER:-verify@valify.me:super}"
 setsid npx next dev -p "$PORT" >"$RUN/$PORT.log" 2>&1 < /dev/null &
 echo $! >"$RUN/$PORT.pid"
 # Ready = a real page answers with its H1, not just an open port.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/lib/auth/guard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footnotes, JourneyNotice } from "@/components/journey/JourneyStates";
@@ -51,6 +52,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const n = (x: number) => x.toLocaleString("en-US");
 
 export default async function JourneyReport({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  await requireAccess("/journey");
   const { client, product } = await params;
   const sp = await searchParams;
   const data = await getJourney();

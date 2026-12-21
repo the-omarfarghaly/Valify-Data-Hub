@@ -49,3 +49,5 @@ Product and Tech teams. They open this page when something looks wrong and need 
 | Design | Claude Design handoff in `design/service-performance/`. Differences listed in `docs/design-gaps.md` | Project owner |
 | Design tokens | Valify tokens from the handoff, in `styles/tokens.css` | Design handoff |
 | Fault mapping ("Cause" column) | Only 5015 is confirmed. What is missing is in `docs/error-code-fault-mapping.md` | Pending project owner |
+| Sign-in (2026-12-21) | Google only, verified @valify.me, plus an access list. Roles: super admin (server setting), admin (refresh and manage viewers), viewer (read only). All pages or nothing. See HANDOVER 7.5 | Project owner |
+| Hosting plan (2026-12-21) | Stay on Vercel Hobby for now | Project owner |
